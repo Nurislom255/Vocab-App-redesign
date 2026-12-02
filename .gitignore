@@ -1,0 +1,5 @@
+node_modules/
+data/vocabapp.db*
+*.pem
+.env
+.DS_Store

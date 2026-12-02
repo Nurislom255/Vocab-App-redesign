@@ -1,0 +1,10 @@
+# /etc/caddy/Caddyfile - Caddy gets a free HTTPS certificate from Let's Encrypt by itself
+# and sends http:// visitors to https://. The live game stream (SSE) passes through unbuffered.
+vocabapp.tech {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.vocabapp.tech {
+	redir https://vocabapp.tech{uri} permanent
+}

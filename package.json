@@ -1,0 +1,12 @@
+{
+  "name": "vocabapp-online",
+  "version": "2.0.0",
+  "description": "VocabApp Online - vocabulary learning and multiplayer word games for CS students (team Atlas, CAU)",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings server.js"
+  },
+  "license": "MIT"
+}

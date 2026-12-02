@@ -1,0 +1,372 @@
+// players.js - accounts, coins, libraries, favourites, learning progress, dashboard, leaderboard.
+// Drafted with help from Claude (AI); reviewed and modified by the team.
+"use strict";
+
+const crypto = require("crypto");
+const { one, all, run, transaction } = require("./db");
+const W = require("./words");
+
+// ---- Settings (starting values; tune after play-testing) ----
+const STARTER_PICKS = 2;          // free first-year libraries for a new player
+const BASE_PRICE = 100;           // first library you buy
+const PRICE_STEP = 50;            // each later library costs this much more
+const MASTERED_IN_A_ROW = 3;      // correct answers in a row to count a word as mastered
+const REVIEW_DAYS = [0, 1, 2, 4, 8, 16];   // spaced repetition: days until a word comes back, per box
+const DAY_MS = 24 * 60 * 60 * 1000;
+const TZ_OFFSET_MIN = Number(process.env.TZ_OFFSET_MIN || 300);   // Tashkent is UTC+5
+
+class UserError extends Error {}   // a message that is safe to show to the player
+
+// ---------------------------------------------------------------------------
+// Dates: "today" and "this week" in the players' time zone
+// ---------------------------------------------------------------------------
+function localDate(ms = Date.now()) {
+  return new Date(ms + TZ_OFFSET_MIN * 60000);
+}
+function dayKey(ms = Date.now()) {
+  return localDate(ms).toISOString().slice(0, 10);
+}
+function weekKey(ms = Date.now()) {
+  const d = localDate(ms);
+  const day = (d.getUTCDay() + 6) % 7;                 // Monday = 0
+  const thursday = new Date(d.getTime() + (3 - day) * DAY_MS);
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1);
+  const week = 1 + Math.floor((thursday.getTime() - yearStart) / (7 * DAY_MS));
+  return thursday.getUTCFullYear() + "-W" + String(week).padStart(2, "0");
+}
+
+// ---------------------------------------------------------------------------
+// Accounts and sessions
+// ---------------------------------------------------------------------------
+function hashPassword(password, salt) {
+  return crypto.scryptSync(password, salt, 64).toString("hex");
+}
+
+function cleanName(name) {
+  return String(name || "").replace(/\s+/g, " ").trim().slice(0, 20);
+}
+
+function newSession(userId) {
+  const token = crypto.randomBytes(24).toString("hex");
+  run("INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)", token, userId, Date.now());
+  return token;
+}
+
+function createGuest(name) {
+  const clean = cleanName(name);
+  if (clean.length < 2) throw new UserError("Choose a name with at least 2 characters.");
+  const info = run("INSERT INTO users (name, is_guest, created_at) VALUES (?, 1, ?)", clean, Date.now());
+  const id = Number(info.lastInsertRowid);
+  return { token: newSession(id), user: getUser(id) };
+}
+
+// Turns the current guest into a real account, keeping all progress.
+function register(user, username, password, name) {
+  const uname = String(username || "").trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(uname)) throw new UserError("Usernames use 3–20 letters, numbers or _.");
+  if (String(password || "").length < 6) throw new UserError("Use a password with at least 6 characters.");
+  if (!user.is_guest) throw new UserError("You already have an account.");
+  if (one("SELECT id FROM users WHERE username = ?", uname)) throw new UserError("That username is taken.");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const display = cleanName(name) || user.name;
+  run("UPDATE users SET username = ?, pass_hash = ?, salt = ?, is_guest = 0, name = ? WHERE id = ?",
+    uname, hashPassword(String(password), salt), salt, display, user.id);
+  return getUser(user.id);
+}
+
+function login(username, password) {
+  const u = one("SELECT * FROM users WHERE username = ?", String(username || "").trim().toLowerCase());
+  if (!u || !u.salt) throw new UserError("Wrong username or password.");
+  const given = Buffer.from(hashPassword(String(password || ""), u.salt), "hex");
+  if (!crypto.timingSafeEqual(given, Buffer.from(u.pass_hash, "hex"))) throw new UserError("Wrong username or password.");
+  return { token: newSession(u.id), user: getUser(u.id) };
+}
+
+function logout(token) {
+  run("DELETE FROM sessions WHERE token = ?", token);
+}
+
+function userFromToken(token) {
+  if (!token) return null;
+  const row = one("SELECT user_id FROM sessions WHERE token = ?", String(token));
+  return row ? getUser(row.user_id) : null;
+}
+
+function getUser(id) {
+  return one("SELECT * FROM users WHERE id = ?", id) || null;
+}
+
+function publicUser(u) {
+  return {
+    id: u.id, name: u.name, username: u.username, guest: !!u.is_guest, coins: u.coins,
+    rating: u.rating, streak: currentStreak(u), todayCount: u.today_day === dayKey() ? u.today_count : 0,
+    dailyGoal: u.daily_goal, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Libraries and coins
+// ---------------------------------------------------------------------------
+function unlockedIds(userId) {
+  return all("SELECT subject_id FROM unlocks WHERE user_id = ?", userId).map((r) => r.subject_id);
+}
+
+function nextPrice(user) {
+  return BASE_PRICE + PRICE_STEP * user.libraries_bought;
+}
+
+function chooseStarter(user, ids) {
+  if (unlockedIds(user.id).length) throw new UserError("You already chose your starter libraries.");
+  const valid = [...new Set(ids || [])].filter((id) => W.SUBJECT_BY_ID.get(id)?.year === 1);
+  if (valid.length < 1 || valid.length > STARTER_PICKS) throw new UserError("Pick 1 or 2 first-year libraries.");
+  transaction(() => valid.forEach((id) => run("INSERT INTO unlocks (user_id, subject_id) VALUES (?, ?)", user.id, id)));
+  return unlockedIds(user.id);
+}
+
+function buyLibrary(user, subjectId) {
+  if (!W.SUBJECT_BY_ID.has(subjectId)) throw new UserError("That library doesn't exist.");
+  if (unlockedIds(user.id).includes(subjectId)) throw new UserError("You already own that library.");
+  const price = nextPrice(user);
+  if (user.coins < price) throw new UserError("You need " + (price - user.coins) + " more coins. Play a round to earn them.");
+  transaction(() => {
+    run("UPDATE users SET coins = coins - ?, libraries_bought = libraries_bought + 1 WHERE id = ?", price, user.id);
+    run("INSERT INTO unlocks (user_id, subject_id) VALUES (?, ?)", user.id, subjectId);
+  });
+  return getUser(user.id);
+}
+
+function spendCoins(userId, amount) {
+  const res = run("UPDATE users SET coins = coins - ? WHERE id = ? AND coins >= ?", amount, userId, amount);
+  return res.changes === 1;
+}
+
+function addCoins(userId, amount) {
+  if (amount) run("UPDATE users SET coins = coins + ? WHERE id = ?", amount, userId);
+}
+
+function addXP(userId, xp) {
+  if (!xp) return;
+  run(`INSERT INTO weekly_xp (user_id, week, xp) VALUES (?, ?, ?)
+       ON CONFLICT(user_id, week) DO UPDATE SET xp = xp + excluded.xp`, userId, weekKey(), xp);
+}
+
+function library(user) {
+  const owned = new Set(unlockedIds(user.id));
+  const mastered = new Map(all(`SELECT subject_id, COUNT(*) AS n FROM word_stats
+      WHERE user_id = ? AND mastered = 1 GROUP BY subject_id`, user.id).map((r) => [r.subject_id, r.n]));
+  return {
+    price: nextPrice(user), coins: user.coins, starterDone: owned.size > 0, starterPicks: STARTER_PICKS,
+    subjects: W.SUBJECTS.map((s) => ({
+      id: s.id, name: s.name, year: s.year, semester: s.semester, elective: s.elective,
+      words: s.words.length, unlocked: owned.has(s.id), mastered: mastered.get(s.id) || 0,
+    })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Favourites and word cards
+// ---------------------------------------------------------------------------
+function isLockedFor(userId, uuid) {
+  const w = W.WORDS.get(uuid);
+  return !!(w && w.subject && !unlockedIds(userId).includes(w.subject));
+}
+
+function wordCard(userId, uuid) {
+  const locked = isLockedFor(userId, uuid);
+  const c = W.card(uuid, { locked });
+  if (!c) return null;
+  c.favourite = !!one("SELECT 1 AS f FROM favourites WHERE user_id = ? AND word_uuid = ?", userId, uuid);
+  c.subjectName = c.subject ? W.SUBJECT_BY_ID.get(c.subject).name : null;
+  return c;
+}
+
+function searchWords(userId, q) {
+  const { exact, similar } = W.search(q);
+  const owned = new Set(unlockedIds(userId));
+  const favs = new Set(all("SELECT word_uuid FROM favourites WHERE user_id = ?", userId).map((r) => r.word_uuid));
+  const toCard = (uuid) => {
+    const w = W.WORDS.get(uuid);
+    const c = W.card(uuid, { locked: !!(w.subject && !owned.has(w.subject)) });
+    c.favourite = favs.has(uuid);
+    c.subjectName = c.subject ? W.SUBJECT_BY_ID.get(c.subject).name : null;
+    return c;
+  };
+  return { query: String(q || "").trim(), exact: exact.map(toCard), similar: similar.map(toCard) };
+}
+
+function setFavourite(userId, uuid, on) {
+  if (!W.WORDS.has(uuid)) throw new UserError("That word doesn't exist.");
+  if (isLockedFor(userId, uuid)) throw new UserError("Unlock this library to save its words.");
+  if (on) run("INSERT OR IGNORE INTO favourites (user_id, word_uuid, added_at) VALUES (?, ?, ?)", userId, uuid, Date.now());
+  else run("DELETE FROM favourites WHERE user_id = ? AND word_uuid = ?", userId, uuid);
+  return on;
+}
+
+function favourites(userId) {
+  return all("SELECT word_uuid FROM favourites WHERE user_id = ? ORDER BY added_at DESC", userId)
+    .map((r) => wordCard(userId, r.word_uuid)).filter(Boolean);
+}
+
+// ---------------------------------------------------------------------------
+// Learning progress: every answer in every mode goes through recordAnswer
+// ---------------------------------------------------------------------------
+function currentStreak(u) {
+  if (!u.last_day) return 0;
+  const today = dayKey();
+  const yesterday = dayKey(Date.now() - DAY_MS);
+  return u.last_day === today || u.last_day === yesterday ? u.streak : 0;
+}
+
+function recordAnswer(userId, uuid, correct) {
+  const w = W.WORDS.get(uuid);
+  if (!w) return;
+  const now = Date.now();
+  const s = one("SELECT * FROM word_stats WHERE user_id = ? AND word_uuid = ?", userId, uuid)
+    || { correct: 0, wrong: 0, in_a_row: 0, box: 0 };
+  const inARow = correct ? s.in_a_row + 1 : 0;
+  const box = correct ? Math.min(s.box + 1, REVIEW_DAYS.length - 1) : 0;
+  const due = correct ? now + REVIEW_DAYS[box] * DAY_MS : now;
+  run(`INSERT INTO word_stats (user_id, word_uuid, subject_id, correct, wrong, in_a_row, box, due_at, mastered, last_seen)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, word_uuid) DO UPDATE SET correct = excluded.correct, wrong = excluded.wrong,
+         in_a_row = excluded.in_a_row, box = excluded.box, due_at = excluded.due_at,
+         mastered = excluded.mastered, last_seen = excluded.last_seen`,
+    userId, uuid, w.subject, s.correct + (correct ? 1 : 0), s.wrong + (correct ? 0 : 1),
+    inARow, box, due, inARow >= MASTERED_IN_A_ROW ? 1 : 0, now);
+
+  // Daily goal and streak
+  const u = getUser(userId);
+  const today = dayKey(now);
+  const yesterday = dayKey(now - DAY_MS);
+  let streak = u.streak;
+  if (u.last_day !== today) streak = u.last_day === yesterday ? u.streak + 1 : 1;
+  const todayCount = u.today_day === today ? u.today_count + 1 : 1;
+  run("UPDATE users SET streak = ?, last_day = ?, today_day = ?, today_count = ? WHERE id = ?",
+    streak, today, today, todayCount, userId);
+}
+
+// Flashcards: words that are due first (lowest box first), then words never seen.
+function learnCards(user, subjectId, count = 20) {
+  if (!unlockedIds(user.id).includes(subjectId)) throw new UserError("Unlock this library first.");
+  const subject = W.SUBJECT_BY_ID.get(subjectId);
+  const now = Date.now();
+  const seen = new Map(all("SELECT word_uuid, due_at, box FROM word_stats WHERE user_id = ? AND subject_id = ?",
+    user.id, subjectId).map((r) => [r.word_uuid, r]));
+  const due = subject.words.filter((u) => seen.has(u) && seen.get(u).due_at <= now)
+    .sort((a, b) => seen.get(a).box - seen.get(b).box);
+  const fresh = W.shuffle(subject.words.filter((u) => !seen.has(u)));
+  const cards = due.concat(fresh).slice(0, count).map((uuid) => ({ ...W.card(uuid), box: seen.get(uuid)?.box || 0 }));
+  const later = subject.words.filter((u) => seen.has(u) && seen.get(u).due_at > now).length;
+  return { subject: { id: subject.id, name: subject.name }, cards, dueCount: due.length, newCount: fresh.length, laterCount: later };
+}
+
+function reviewCard(user, uuid, knew) {
+  const w = W.WORDS.get(uuid);
+  if (!w || !w.subject || !unlockedIds(user.id).includes(w.subject)) throw new UserError("That card isn't in your libraries.");
+  recordAnswer(user.id, uuid, !!knew);
+  addXP(user.id, knew ? 2 : 1);
+  return one("SELECT box, in_a_row, mastered FROM word_stats WHERE user_id = ? AND word_uuid = ?", user.id, uuid);
+}
+
+// ---------------------------------------------------------------------------
+// Games: results, rating
+// ---------------------------------------------------------------------------
+function recordGame(userId, g) {
+  run(`INSERT INTO games (user_id, mode, opponents, score, place, players, correct, coins, xp, rating_change, played_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    userId, g.mode, g.opponents, g.score, g.place ?? null, g.players ?? null, g.correct || 0,
+    g.coins || 0, g.xp || 0, g.ratingChange || 0, Date.now());
+  run("UPDATE users SET games_played = games_played + 1 WHERE id = ?", userId);
+  addCoins(userId, g.coins || 0);
+  addXP(userId, g.xp || 0);
+  if (g.ratingChange) run("UPDATE users SET rating = MAX(100, rating + ?) WHERE id = ?", g.ratingChange, userId);
+}
+
+// Chess-style (Elo) rating between real players, ranked by place. Bots never count.
+function ratingChanges(results) {
+  const K = 32;
+  const out = new Map(results.map((r) => [r.userId, 0]));
+  for (const a of results) {
+    let change = 0;
+    for (const b of results) {
+      if (a === b) continue;
+      const expected = 1 / (1 + Math.pow(10, (b.rating - a.rating) / 400));
+      const actual = a.place < b.place ? 1 : a.place === b.place ? 0.5 : 0;
+      change += K * (actual - expected);
+    }
+    out.set(a.userId, Math.round(change / Math.max(1, results.length - 1)));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+function dashboard(user) {
+  const totals = one(`SELECT COUNT(*) AS seen, COALESCE(SUM(mastered), 0) AS mastered,
+      COALESCE(SUM(correct), 0) AS correct, COALESCE(SUM(wrong), 0) AS wrong
+      FROM word_stats WHERE user_id = ?`, user.id);
+  const subjects = all(`SELECT subject_id, SUM(correct) AS correct, SUM(wrong) AS wrong, COUNT(*) AS seen,
+      SUM(mastered) AS mastered FROM word_stats WHERE user_id = ? AND subject_id IS NOT NULL
+      GROUP BY subject_id`, user.id).map((r) => ({
+    id: r.subject_id, name: W.SUBJECT_BY_ID.get(r.subject_id)?.name, answered: r.correct + r.wrong,
+    accuracy: r.correct + r.wrong ? Math.round((100 * r.correct) / (r.correct + r.wrong)) : 0,
+    mastered: r.mastered, seen: r.seen,
+  }));
+  const weakest = subjects.filter((s) => s.answered >= 5).sort((a, b) => a.accuracy - b.accuracy).slice(0, 3);
+  const weakWords = all(`SELECT word_uuid, wrong, correct FROM word_stats WHERE user_id = ? AND wrong > 0
+      ORDER BY (wrong - correct) DESC, wrong DESC LIMIT 6`, user.id)
+    .map((r) => ({ uuid: r.word_uuid, word: W.WORDS.get(r.word_uuid)?.word, wrong: r.wrong, correct: r.correct }));
+  const recent = all(`SELECT mode, opponents, score, place, players, coins, xp, rating_change, played_at
+      FROM games WHERE user_id = ? ORDER BY played_at DESC LIMIT 5`, user.id);
+  const dueNow = one("SELECT COUNT(*) AS n FROM word_stats WHERE user_id = ? AND due_at <= ? AND mastered = 0",
+    user.id, Date.now()).n;
+  const week = one("SELECT xp FROM weekly_xp WHERE user_id = ? AND week = ?", user.id, weekKey());
+  const rank = user.is_guest ? null : leaderboardRank("weekly", user.id);
+  return {
+    user: publicUser(user),
+    totals: { ...totals, accuracy: totals.correct + totals.wrong ? Math.round((100 * totals.correct) / (totals.correct + totals.wrong)) : null },
+    subjects, weakest, weakWords, recent, dueNow, weeklyXP: week ? week.xp : 0, weeklyRank: rank,
+    favourites: one("SELECT COUNT(*) AS n FROM favourites WHERE user_id = ?", user.id).n,
+    libraries: { owned: unlockedIds(user.id).length, total: W.SUBJECTS.length },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Leaderboard (accounts only; guests don't appear)
+// ---------------------------------------------------------------------------
+const BOARDS = {
+  rating:   { sql: "SELECT u.id, u.name, u.rating AS value FROM users u WHERE u.is_guest = 0 AND u.games_played > 0 ORDER BY value DESC, u.id", label: "Rating" },
+  weekly:   { sql: "SELECT u.id, u.name, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN weekly_xp x ON x.user_id = u.id AND x.week = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP this week", week: true },
+  mastered: { sql: "SELECT u.id, u.name, (SELECT COUNT(*) FROM word_stats s WHERE s.user_id = u.id AND s.mastered = 1) AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Words mastered" },
+  coins:    { sql: "SELECT u.id, u.name, u.coins AS value FROM users u WHERE u.is_guest = 0 AND u.coins > 0 ORDER BY value DESC, u.id", label: "Coins" },
+};
+
+function leaderboardRows(tab) {
+  const b = BOARDS[tab];
+  if (!b) throw new UserError("Unknown leaderboard.");
+  return b.week ? all(b.sql, weekKey()) : all(b.sql);
+}
+
+function leaderboardRank(tab, userId) {
+  const i = leaderboardRows(tab).findIndex((r) => r.id === userId);
+  return i === -1 ? null : i + 1;
+}
+
+function leaderboard(tab, userId, limit = 50) {
+  const rows = leaderboardRows(tab);
+  const mine = rows.findIndex((r) => r.id === userId);
+  return {
+    tab, label: BOARDS[tab].label, week: weekKey(),
+    rows: rows.slice(0, limit).map((r, i) => ({ rank: i + 1, name: r.name, value: r.value, me: r.id === userId })),
+    me: mine === -1 ? null : { rank: mine + 1, value: rows[mine].value },
+    total: rows.length,
+  };
+}
+
+module.exports = {
+  UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser,
+  unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
+  wordCard, searchWords, setFavourite, favourites, recordAnswer, learnCards, reviewCard,
+  recordGame, ratingChanges, dashboard, leaderboard, dayKey, weekKey,
+};
