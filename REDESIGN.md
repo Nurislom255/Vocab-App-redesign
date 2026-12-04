@@ -110,6 +110,11 @@ pilot induction lesson: propositional and predicate logic, proof methods, sets, 
 counting (sum/product rules, permutations, combinations, pigeonhole, inclusion–exclusion), discrete probability
 (with Bayes), recurrences (characteristic equation, master theorem), graphs, trees, and number theory with RSA.
 
+**Build 1.13 (2026-12-04), Data Structures and Algorithm Analysis, to review:** 14 weeks with C++ examples: Big-O and
+amortised analysis, dynamic arrays, linked lists, stacks and queues, recursion, elementary and efficient sorting,
+hashing, BSTs, balanced trees (AVL, red-black, B-trees), heaps, BFS/DFS and topological sort, shortest paths and MSTs
+(Dijkstra, Bellman-Ford, Prim, Kruskal), and design strategies (divide and conquer, greedy, dynamic programming).
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
