@@ -126,6 +126,12 @@ continuous distributions (uniform, exponential, normal), joint distributions and
 and MLE, confidence intervals (z, t, bootstrap), hypothesis tests, chi-square/ANOVA/A-B tests, linear regression, and
 simulation with an introduction to Bayesian inference.
 
+**Build 1.16 (2026-12-04), Software Engineering, to review:** 14 weeks: the software crisis and lifecycle, process
+models (waterfall, Scrum, Kanban), requirements and user stories, UML modelling, architecture styles and REST, SOLID and
+design patterns, Git collaboration, project proposals and scheduling, unit testing and TDD, integration testing, test
+doubles and coverage, CI/CD and Docker, code quality and refactoring, project management (PERT, velocity, risk, earned
+value), and deployment, maintenance and security.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
