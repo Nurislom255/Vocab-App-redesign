@@ -120,6 +120,12 @@ and keys, relational algebra, SQL (basics, joins and aggregation, subqueries, vi
 normalisation to BCNF, storage and B+ tree/hash indexes, query plans and join costs, transactions and serialisability,
 locking/2PL/deadlocks/WAL recovery, and NoSQL, security and SQL injection.
 
+**Build 1.15 (2026-12-04), Probability and Statistics, to review:** 14 weeks: descriptive statistics, probability axioms,
+conditional probability and Bayes, discrete random variables and distributions (binomial, geometric, Poisson),
+continuous distributions (uniform, exponential, normal), joint distributions and correlation, LLN and CLT, estimation
+and MLE, confidence intervals (z, t, bootstrap), hypothesis tests, chi-square/ANOVA/A-B tests, linear regression, and
+simulation with an introduction to Bayesian inference.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
