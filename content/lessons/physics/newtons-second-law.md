@@ -1,10 +1,10 @@
 ---
-title: Newton's second law
+title: Forces and Newton's laws
 word: Newton's second law
 week: 2
-topic: Forces, energy, momentum and numerical integration
-tier: full
-minutes: 4
+topic: Forces and Newton's laws
+tier: hard
+minutes: 6
 ---
 ## Core idea
 
@@ -21,6 +21,22 @@ A force does not keep things moving; it *changes* how they move. Push harder and
 - **Acceleration** $\vec{a}$: the rate of change of velocity, in m/s². It points the same way as the net force.
 
 One newton is the force that gives 1 kg an acceleration of 1 m/s², so $1\ \text{N} = 1\ \text{kg·m/s}^2$.
+
+## Newton's three laws
+
+1. **First law:** with zero net force, an object keeps its velocity (stays at rest, or moves in a straight line at constant speed).
+2. **Second law:** $\vec{F}_{\text{net}} = m\vec{a}$.
+3. **Third law:** if A pushes on B, B pushes back on A with an equal force in the opposite direction. The two forces act on *different* objects, so they never cancel each other.
+
+## Weight, normal force and friction
+
+Draw a **free-body diagram**: the object as a dot, with an arrow for every force on it. The usual ones:
+
+- **Weight** $W = mg$, straight down, with $g = 9.8\ \text{m/s}^2$.
+- **Normal force** $N$ from a surface, perpendicular to it. On a flat floor with no vertical push, $N = mg$.
+- **Friction** $f$ along the surface, against the sliding. For a sliding object $f = \mu N$, where $\mu$ (the coefficient of friction) depends on the two surfaces.
+
+Example: a 10 kg box slides on a floor with $\mu = 0.3$: $f = 0.3 \cdot 10 \cdot 9.8 = 29.4$ N.
 
 ## Worked example
 
@@ -51,6 +67,7 @@ print(round(v, 2), "m/s")    # 10.0 m/s after 5 s
 - Use the *net* force: add all forces as vectors first.
 - Acceleration points in the direction of the net force.
 - In a simulation: force, then acceleration, then velocity, then position.
+- Weight $mg$; on a flat floor $N = mg$; sliding friction $f = \mu N$.
 
 ## Check yourself
 
@@ -125,6 +142,23 @@ Require: m != n
 - [ ] $[[a*dt]]$ m/s
 Why: $a = [[F]]/[[m]] = [[a]]$ m/s². Each step adds $a \cdot dt = [[a*dt]]$ m/s, so after [[n]] steps $v = [[a*dt*n]]$ m/s.
 
+### What is the weight of a $[[m]]$ kg object ($g = 9.8\ \text{m/s}^2$)?
+Given: m = 2..90
+- [x] $[[9.8*m]]$ N
+- [ ] $[[m]]$ N
+- [ ] $[[round(m/9.8, 2)]]$ N
+- [ ] $[[m + 9.8]]$ N
+Why: $W = mg = [[m]] \cdot 9.8 = [[9.8*m]]$ N. Mass ($[[m]]$ kg) and weight (a force, in N) are different things.
+
+### A $[[m]]$ kg box on a flat floor is pulled with $[[P]]$ N. The coefficient of friction is $[[mu]]$ ($g = 9.8\ \text{m/s}^2$). What is its acceleration?
+Given: m = 2..10; mu = one of 0.1, 0.2, 0.3, 0.4, 0.5; a = 1..5; P = m*a + mu*m*9.8
+Require: abs(P/m - a) > 0.01
+- [x] $[[a]]\ \text{m/s}^2$
+- [ ] $[[round(P/m, 2)]]\ \text{m/s}^2$
+- [ ] $[[round((P + mu*m*9.8)/m, 2)]]\ \text{m/s}^2$
+- [ ] $[[round(P/m - mu, 2)]]\ \text{m/s}^2$
+Why: $N = mg = [[m*9.8]]$ N, so $f = \mu N = [[mu]] \cdot [[m*9.8]] = [[mu*m*9.8]]$ N. Net force $[[P]] - [[mu*m*9.8]] = [[m*a]]$ N, and $a = [[m*a]] / [[m]] = [[a]]\ \text{m/s}^2$.
+
 ### What does Newton's second law state?
 - [ ] Every action has an equal and opposite reaction
 - [x] The net force on an object equals its mass times its acceleration
@@ -173,6 +207,20 @@ Why: $F_{\text{net}} = 0$ means $a = 0$, so the velocity doesn't change. Slowing
 - [ ] `F_net = m * v`
 - [ ] `a = a + v * dt`
 Why: Acceleration changes velocity, then velocity changes position. Position is never updated directly with acceleration in this method.
+
+### What does Newton's third law say?
+- [ ] Force equals mass times acceleration
+- [x] If A pushes on B, B pushes on A with an equal and opposite force
+- [ ] Objects at rest stay at rest
+- [ ] Friction always equals weight
+Why: The pair of forces acts on two different objects, so they don't cancel each other.
+
+### How is sliding friction found?
+- [x] $f = \mu N$, where $N$ is the normal force
+- [ ] $f = \mu m$
+- [ ] $f = mg$
+- [ ] $f = ma$
+Why: Friction grows with how hard the surfaces press together ($N$) and with $\mu$, which depends on the surfaces.
 
 ### What is acceleration?
 - [x] The rate of change of velocity

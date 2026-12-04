@@ -68,6 +68,14 @@ polynomials. Dense weeks (5, 7, 10–14) use the hard tier, shown as "Full lesso
 on every attempt and 7–10 theory questions; every question is answerable from that lesson and earlier ones, and
 where a step is needed (e.g. ∫cos kx) the lesson shows it. Fractions in test answers now print full size.
 
+**Build 1.7 (2026-12-04), Physics core and Computer Programming, to review:** Physics gets the 10 weekly topics
+all three majors share (5.8a): units and motion, Newton's laws (the pilot lesson, now with friction and the three
+laws), energy and momentum, oscillations, waves and sound, thermodynamics, heat transfer, electrostatics,
+circuits, magnetism and induction. Computer Programming (C++) gets all 14 lecture weeks of the real syllabus,
+from "Programs, languages and C++" to "Classes and objects"; the pilot For loop lesson became "Loops: for, while
+and do-while" (adds while, do-while, break and continue). Same test rules as Calculus: new numbers on every
+attempt, every question answerable from the lesson and earlier ones.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
@@ -182,6 +190,7 @@ where a step is needed (e.g. ∫cos kx) the lesson shows it. Fractions in test a
 | 5.5a | Users plugging in their own Google AI Studio key: not now, possible later | Decided (later) |
 | 5.7 | Math notation is written in LaTeX in the lesson files and rendered in the app (KaTeX) | Decided |
 | 5.8 | Syllabus source: "CAU Engineering School — Predicted Syllabi (CS, BE, IE · Years 1–2).pdf" (31 courses, 15-week topic tables; CS Computer Programming and CS Engineering Physics are real, the rest predicted). Physics differs per major, so it is not fully shared | Decided |
+| 5.8a | Physics is split per major (CS Engineering Physics vs the BE/IE plans). First the common core all three share, numbered by the BE/IE weeks: 1 foundations, 2 Newton's laws, 3 energy and momentum, 6 oscillations, 7 waves and sound, 10 thermodynamics, 11 heat transfer, 12 electrostatics, 13 circuits, 14 magnetism and induction. Later: CS-only weeks (Maxwell, semiconductors, MOSFETs, CMOS, timing, statistical mechanics) and BE/IE-only weeks (rotation and statics, elasticity, fluids, optics), and showing each major its own week numbers | Decided |
 
 ## 6. Settings
 

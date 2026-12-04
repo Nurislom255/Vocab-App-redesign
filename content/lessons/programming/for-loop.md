@@ -1,10 +1,10 @@
 ---
-title: The for loop
+title: Loops: for, while and do-while
 word: for loop
 week: 6
 topic: Loops
-tier: full
-minutes: 4
+tier: hard
+minutes: 6
 ---
 ## Core idea
 
@@ -59,11 +59,46 @@ for (int r = 0; r < 3; r++) {
 }
 ```
 
+## while and do-while
+
+When you don't know the number of repetitions in advance, repeat **while** a condition holds:
+
+```cpp
+int n = 1;
+while (n < 100) {      // checked before each iteration
+    n = n * 2;
+}
+cout << n;             // 128: the first power of 2 that is not below 100
+```
+
+A `do-while` checks the condition **after** the body, so the body always runs **at least once**. It suits "ask until the input is valid":
+
+```cpp
+int age;
+do {
+    cin >> age;
+} while (age < 0);     // ask again while the input is negative
+```
+
+## break and continue
+
+- `break` leaves the loop immediately.
+- `continue` skips the rest of this iteration and goes on with the next one (in a `for` loop, the update still runs).
+
+```cpp
+for (int i = 1; i <= 10; i++) {
+    if (i % 3 == 0) continue;   // skip 3, 6, 9
+    if (i > 7) break;           // stop at 8
+    cout << i << " ";           // 1 2 4 5 7
+}
+```
+
 ## Common mistakes
 
 - **Off-by-one**: writing `i <= 4` for a 4-element array runs 5 times and reads `marks[4]`, which does not exist.
 - **Stray semicolon**: `for (int i = 0; i < 4; i++);` has an empty body. The block after it runs only once.
 - **Wrong loop**: if you do not know how many times to repeat (for example, "until the user types 0"), a `while` loop is clearer.
+- **Endless loop**: a `while` whose condition never becomes false, for example because the body never changes the variable it tests.
 
 ## Recap
 
@@ -71,6 +106,7 @@ for (int r = 0; r < 3; r++) {
 - Header: initialisation; condition; update.
 - The condition is checked before each iteration.
 - For an array of size `n`, loop with `i = 0; i < n; i++`.
+- `while` checks first; `do-while` runs at least once. `break` leaves the loop; `continue` skips to the next iteration.
 
 ## Check yourself
 
@@ -148,6 +184,23 @@ Given: n = 4..12
 - [ ] Index [[n+1]]
 Why: An array of [[n]] elements has indices 0 to [[n-1]]. With `<=` the loop also reads index [[n]], one past the end. Use `i < n`.
 
+### What does this print? `int n = 1; while (n < [[L]]) n = n * [[k]]; cout << n;`
+Given: k = 2..3; L = 20..200
+Require: L != k^floor(ln(L)/ln(k)) and L != k^ceil(ln(L)/ln(k))
+- [x] `[[k^ceil(ln(L)/ln(k))]]`
+- [ ] `[[k^floor(ln(L)/ln(k))]]`
+- [ ] `[[L]]`
+- [ ] `[[k^(ceil(ln(L)/ln(k)) + 1)]]`
+Why: `n` goes 1, [[k]], [[k^2]], … and the loop stops at the first value that is not below [[L]]: [[k^ceil(ln(L)/ln(k))]]. [[k^floor(ln(L)/ln(k))]] is still below [[L]], so the loop runs once more.
+
+### What is `sum` after `int sum = 0; for (int i = 1; i <= [[n]]; i++) { if (i % [[m]] == 0) continue; sum += i; }`?
+Given: n = 8..20; m = 2..5
+- [x] `[[n*(n+1)/2 - m*floor(n/m)*(floor(n/m)+1)/2]]`
+- [ ] `[[n*(n+1)/2]]`
+- [ ] `[[m*floor(n/m)*(floor(n/m)+1)/2]]`
+- [ ] `[[n*(n+1)/2 - m]]`
+Why: `continue` skips the multiples of [[m]]. The total of 1 to [[n]] is [[n*(n+1)/2]]; the skipped multiples add up to [[m*floor(n/m)*(floor(n/m)+1)/2]], so `sum` is [[n*(n+1)/2 - m*floor(n/m)*(floor(n/m)+1)/2]].
+
 ### When is a for loop the best choice?
 - [x] When you know how many times to repeat before the loop starts
 - [ ] When you repeat until the user types a special value
@@ -208,3 +261,31 @@ Why: The `;` right after the header is an empty body, so the loop repeats nothin
 - [ ] `for (int i = 10; i > 0; i++)`
 - [ ] `for (int i = 1; i <= 10; i++)`
 Why: Start at 10, keep going while `i > 0`, and move down with `i--`. With `i++` the counter moves away from the stopping point; with `i < 1` the body never runs.
+
+### How many times does the body of a `do-while` run at least?
+- [ ] 0 times
+- [x] Once
+- [ ] Twice
+- [ ] It depends on the condition only
+Why: The condition is checked after the body, so the body always runs once before the first check.
+
+### What does `break` do inside a loop?
+- [x] Leaves the loop immediately
+- [ ] Skips to the next iteration
+- [ ] Restarts the loop
+- [ ] Ends the program
+Why: Execution continues with the first statement after the loop. Skipping to the next iteration is `continue`.
+
+### What does `continue` do inside a loop?
+- [ ] Leaves the loop
+- [x] Skips the rest of this iteration and goes on with the next one
+- [ ] Repeats the same iteration
+- [ ] Nothing
+Why: In a `for` loop the update still runs before the condition is checked again.
+
+### When is a `while` loop a better fit than a `for` loop?
+- [x] When you repeat until something happens and don't know the count in advance
+- [ ] When you count from 0 to 9
+- [ ] When you visit every element of an array
+- [ ] Never
+Why: "Until the user types 0" or "until the value reaches 100" has no count known beforehand.
