@@ -115,6 +115,11 @@ amortised analysis, dynamic arrays, linked lists, stacks and queues, recursion, 
 hashing, BSTs, balanced trees (AVL, red-black, B-trees), heaps, BFS/DFS and topological sort, shortest paths and MSTs
 (Dijkstra, Bellman-Ford, Prim, Kruskal), and design strategies (divide and conquer, greedy, dynamic programming).
 
+**Build 1.14 (2026-12-04), Database Systems, to review:** 14 weeks: files vs DBMS, ER modelling, the relational model
+and keys, relational algebra, SQL (basics, joins and aggregation, subqueries, views, triggers), functional dependencies,
+normalisation to BCNF, storage and B+ tree/hash indexes, query plans and join costs, transactions and serialisability,
+locking/2PL/deadlocks/WAL recovery, and NoSQL, security and SQL injection.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
