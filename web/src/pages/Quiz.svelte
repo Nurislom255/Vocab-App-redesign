@@ -1,5 +1,6 @@
 <!-- Quiz.svelte - the running quiz. Each question shows a word (pick its meaning) or a meaning (pick the word).
-     One hint: remove a wrong option, −10 at once, up to twice. A ring shows the 12-second bonus.
+     Everything is counted in XP (one currency): harder words give more, a fast answer adds a bonus,
+     and a hint (remove a wrong option, up to twice) costs 10 XP at once. A ring shows the 12-second bonus.
      After answering, the word can be saved to a folder. Keys: 1–4 pick an answer, H removes an option, Enter goes on.
      Leaving in the middle (the close button, Escape or the back button) asks first, because the quiz then doesn't count.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
@@ -11,7 +12,7 @@
   import Icon from "../lib/Icon.svelte";
   import SaveButton from "../components/SaveButton.svelte";
   import { api, attempt, refreshUser, invalidate, go, session } from "../lib/app.svelte.js";
-  import { quizPrefs, quizDefaults } from "../lib/quizPrefs.svelte.js";
+  import { quizPrefs, quizDefaults, quizOrigin } from "../lib/quizPrefs.svelte.js";
 
   let { useDefaults = false } = $props();
   let phase = $state("loading");   // loading | question | result | summary | error
@@ -75,7 +76,7 @@
   let stayBtn = $state();
   const inProgress = $derived((phase === "question" || phase === "result") && !(result && result.summary));
   async function askLeave() {
-    if (!inProgress) return go("#/play");
+    if (!inProgress) return go(quizOrigin.hash);
     confirmLeave = true;
     await Promise.resolve();
     stayBtn?.focus();
@@ -83,7 +84,7 @@
   function leave() {
     confirmLeave = false;
     // Replace the back-button guard entry (if any) so it doesn't linger in the history.
-    if (guarded) { guarded = false; location.replace("#/play"); } else go("#/play");
+    if (guarded) { guarded = false; location.replace(quizOrigin.hash); } else go(quizOrigin.hash);
   }
   function onBeforeUnload(e) { if (inProgress) { e.preventDefault(); e.returnValue = ""; } }
 
@@ -141,7 +142,7 @@
         <span class="seg" class:done={q && (i < q.number - 1 || (i === q.number - 1 && phase !== "question"))} class:now={q && i === q.number - 1 && phase === "question"}></span>
       {/each}
     </div>
-    <span class="score-pill"><b>{Math.round(score.current)}</b> pts
+    <span class="score-pill" class:neg={score.current < -0.5}><b>{Math.round(score.current)}</b> XP
       {#key charge}{#if charge}<span class="charge" aria-hidden="true">−{q?.hintCost}</span>{/if}{/key}
     </span>
   </header>
@@ -161,16 +162,17 @@
     <div class="body center summary" in:scale={{ start: 0.92, duration: 500, easing: backOut }}>
       <span class="trophy"><Icon name="trophy" size={34} /></span>
       <p class="muted">{title}</p>
-      <h1 class="big-score">{result.summary.score}<small>points</small></h1>
+      <h1 class="big-score">+{result.summary.xp}<small>XP earned</small></h1>
+      {#if result.summary.raw < 0}<p class="muted small debt">Hints cost {-result.summary.raw} XP more than you won, so this quiz gives no XP.</p>{/if}
       <div class="sum-stats">
         <div><b>{result.summary.correct}/{result.summary.total}</b><span>correct</span></div>
         <div><b class="coin"><Icon name="coin" size={20} />{result.summary.coins}</b><span>coins</span></div>
-        <div><b>{result.summary.xp}</b><span>XP</span></div>
       </div>
       <div class="actions">
         <button class="btn primary big" onclick={start}><Icon name="bolt" size={18} />Play again</button>
         <a class="btn big" href="#/play/quiz"><Icon name="target" size={18} />Choose different words</a>
-        <a class="btn big" href="#/"><Icon name="home" size={18} />Home</a>
+        {#if quizOrigin.hash === "#/play"}<a class="btn big" href="#/"><Icon name="home" size={18} />Home</a>
+        {:else}<a class="btn big" href={quizOrigin.hash}><Icon name="back" size={18} />Back to {quizOrigin.label}</a>{/if}
       </div>
     </div>
 
@@ -181,7 +183,7 @@
           <div class="qmeta">
             <span class="pill {levelTone(q.level)}">{q.level || "Course"}</span>
             <span class="pill">{q.pos}</span>
-            <span class="worth">worth <b>{q.points}</b>
+            <span class="worth">worth <b>{q.points}</b> XP
               <svg width="34" height="34" viewBox="0 0 34 34" class="bonus" class:gone={bonusLeft === 0} aria-label="Bonus time left">
                 <circle cx="17" cy="17" r={R} class="b-bg" />
                 <circle cx="17" cy="17" r={R} class="b-fg" stroke-dasharray={C} stroke-dashoffset={C * (1 - bonusLeft)} transform="rotate(-90 17 17)" />
@@ -212,7 +214,7 @@
           <div class="tools" out:fade={{ duration: 120 }}>
             <button class="lifeline" onclick={hint} disabled={left === 0 || !!picked} title="Remove a wrong option (H)">
               <span class="ll-icon"><Icon name="wand" size={18} stroke={2} /></span>
-              <span class="ll-text"><b>Remove an option</b><small>{left === 0 ? "No more this question" : "Costs " + q.hintCost + " points right away"}</small></span>
+              <span class="ll-text"><b>Remove an option</b><small>{left === 0 ? "No more this question" : "Costs " + q.hintCost + " XP right away"}</small></span>
               <span class="ll-cost">−{q.hintCost}</span>
               <span class="pips" aria-label="{left} left">{#each Array(q.maxHints) as _, i}<i class:used={i >= left}></i>{/each}</span>
             </button>
@@ -222,7 +224,7 @@
             <div class="fb-main">
               {#if result.correct}
                 <b>Correct</b>
-                <span class="gain" in:scale={{ start: 0.5, duration: 500, easing: backOut }}>+{result.points}{#if result.bonus} <small>+{result.bonus} bonus</small>{/if}</span>
+                <span class="gain" in:scale={{ start: 0.5, duration: 500, easing: backOut }}>+{result.points} XP{#if result.bonus} <small>+{result.bonus} bonus</small>{/if}</span>
               {:else}
                 <b>Not quite</b>
               {/if}
@@ -251,8 +253,8 @@
       in:scale={{ start: 0.9, duration: 300, easing: backOut }} out:scale={{ start: 0.95, duration: 150 }}>
       <span class="d-icon"><Icon name="door" size={24} /></span>
       <h2 id="leave-title">Leave this quiz?</h2>
-      <p id="leave-text" class="muted">You're on question {q?.number} of {q?.total} with {Math.round(score.current)} points.
-        If you leave now, this quiz won't count: <b>no points, coins or XP</b>.</p>
+      <p id="leave-text" class="muted">You're on question {q?.number} of {q?.total} with {Math.round(score.current)} XP.
+        If you leave now, this quiz won't count: <b>no XP or coins</b>.</p>
       <div class="d-actions">
         <button class="btn primary big" bind:this={stayBtn} onclick={() => (confirmLeave = false)}>Keep playing</button>
         <button class="btn big danger" onclick={leave}>Leave quiz</button>
@@ -369,8 +371,10 @@
 
   .trophy { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, #ffd60a, #ff9f0a); box-shadow: 0 14px 34px rgba(255, 159, 10, 0.35); }
   .big-score { font-size: 4.5rem; line-height: 1; display: grid; font-variant-numeric: tabular-nums; }
+  .debt { max-width: 340px; margin: -0.2rem 0 0; }
+  .score-pill.neg b { color: var(--bad-ink); }
   .big-score small { font-size: 1rem; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
-  .sum-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(360px, 100%); gap: 0.6rem; margin: 0.6rem 0 1rem; }
+  .sum-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(360px, 100%); gap: 0.6rem; margin: 0.6rem 0 1rem; }
   .sum-stats div { display: grid; background: var(--surface); border-radius: 16px; padding: 0.8rem; box-shadow: var(--shadow-1); }
   .sum-stats b { font-size: 1.35rem; font-family: var(--display); display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
   .sum-stats span { font-size: 0.8rem; color: var(--text-2); }

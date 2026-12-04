@@ -10,7 +10,10 @@
   import QuizSetup from "./QuizSetup.svelte";
   import Quiz from "./Quiz.svelte";
 
+  import { quizFrom } from "../lib/quizPrefs.svelte.js";
+
   let { args = [] } = $props();
+  if (!args[0]) quizFrom();     // a Quiz opened from here (or from Home) returns to Play
   const games = [
     { id: "quiz", name: "Quiz", icon: "bolt", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
     { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Blitz or Classic.", ready: false },

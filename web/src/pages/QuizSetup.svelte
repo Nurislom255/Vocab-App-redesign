@@ -8,7 +8,7 @@
   import Icon from "../lib/Icon.svelte";
   import MultiSelect from "../components/MultiSelect.svelte";
   import { resource } from "../lib/app.svelte.js";
-  import { quizPrefs, saveQuizPrefs } from "../lib/quizPrefs.svelte.js";
+  import { quizPrefs, saveQuizPrefs, quizOrigin } from "../lib/quizPrefs.svelte.js";
 
   const opts = resource("/api/quiz/options");
   const DIFF = [[null, "Any"], ["easy", "Easy · A1–B1"], ["medium", "Medium · B1–C1"], ["hard", "Hard · B2–C2"]];
@@ -43,7 +43,7 @@
 </script>
 
 <div class="page narrow">
-  <a class="back" href="#/play"><Icon name="back" size={20} />Play</a>
+  <a class="back" href={quizOrigin.hash}><Icon name="back" size={20} />{quizOrigin.label}</a>
   <header class="page-head">
     <h1>Quiz</h1>
     <p class="muted">10 words, asked both ways. Harder words are worth more, and answering within 12 seconds adds a bonus.</p>
@@ -80,9 +80,9 @@
   <p class="muted small note">{quizPrefs.pos.length ? "Only these kinds of words." : "None picked: all kinds of words, mixed."}</p>
 
   <div class="scoring muted small">
-    <span><b>10 · 20 · 30</b> points for A, B and C level words</span>
-    <span><b>+5</b> for answering within 12 s</span>
-    <span><b>−10</b> each time you remove an option</span>
+    <span><b>10 · 20 · 30</b> XP for A, B and C level words</span>
+    <span><b>+5 XP</b> for answering within 12 s</span>
+    <span><b>−10 XP</b> each time you remove an option</span>
   </div>
 
   <div class="startbar glass" in:fly={{ y: 30, duration: 450, easing: cubicOut }}>

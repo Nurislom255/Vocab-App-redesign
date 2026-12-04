@@ -745,7 +745,7 @@ function quizAnswer(user, choice, deviceMs) {
     const coins = Math.round(final / 10);
     P.recordGame(user.id, { mode: "quiz", opponents: "solo", score: final, correct: quiz.correct,
       coins, xp: final, players: 1, place: 1 });
-    result.summary = { correct: quiz.correct, total: quiz.words.length, score: final, coins, xp: final };
+    result.summary = { correct: quiz.correct, total: quiz.words.length, score: final, raw: quiz.score, coins, xp: final };
     quizzes.delete(user.id);
   }
   return result;

@@ -11,6 +11,7 @@ const W = require("./server/words");
 const P = require("./server/players");
 const G = require("./server/games");
 const live = require("./server/live");
+const L = require("./server/lessons");
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";   // 127.0.0.1 = only Caddy on the same server can reach it
@@ -59,7 +60,11 @@ const routes = [
   ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
   ["GET", "/api/dashboard", true, (u) => P.dashboard(u)],
 
-  ["GET", "/api/library", true, (u) => P.library(u)],
+  ["GET", "/api/library", true, (u) => {
+    const lib = P.library(u), counts = L.countByCourse(), passed = L.passedByCourse(u.id);
+    lib.subjects.forEach((s) => { s.lessons = counts[s.id] || 0; s.lessonsPassed = passed[s.id] || 0; });
+    return lib;
+  }],
   ["POST", "/api/starter", true, (u, b) => ({ unlocked: P.chooseStarter(u, b.subjects) })],
   ["POST", "/api/unlock", true, (u, b) => ({ user: P.publicUser(P.buyLibrary(u, b.subject)) })],
 
@@ -78,6 +83,26 @@ const routes = [
   ["POST", "/api/saved/folder/delete", true, (u, b) => { P.deleteFolder(u.id, b.id); return P.folders(u.id); }],
   ["GET", "/api/leaderboard", true, (u, b, url) => P.leaderboard(url.searchParams.get("tab") || "weekly", u.id)],
 
+  ["GET", "/api/course", true, (u, b, url) => {
+    const s = W.SUBJECT_BY_ID.get(url.searchParams.get("id"));
+    if (!s) throw new P.UserError("That course doesn't exist.");
+    if (!P.unlockedIds(u.id).includes(s.id)) throw new P.UserError("Unlock this course first.");
+    return { id: s.id, name: s.name, year: s.year, semester: s.semester, weeks: L.courseLessons(u.id, s.id) };
+  }],
+  ["GET", "/api/lesson", true, (u, b, url) => {
+    const l = L.lesson(u.id, url.searchParams.get("id"));
+    if (!l) throw new P.UserError("That lesson doesn't exist.");
+    if (!P.unlockedIds(u.id).includes(l.course)) throw new P.UserError("Unlock this course first.");
+    l.courseName = W.SUBJECT_BY_ID.get(l.course)?.name || l.course;
+    return l;
+  }],
+  ["POST", "/api/lesson/answer", true, (u, b) => L.answer(u.id, b.id, b.q, b.choice, P)],
+  ["POST", "/api/lesson/test", true, (u, b) => {
+    const t = L.startTest(u.id, b.id, P);
+    if (!P.unlockedIds(u.id).includes(t.course)) throw new P.UserError("Unlock this course first.");
+    return t;
+  }],
+  ["POST", "/api/lesson/test/submit", true, (u, b) => L.submitTest(u.id, b.id, b.choices, P)],
   ["GET", "/api/learn", true, (u, b, url) => P.learnCards(u, url.searchParams.get("subject"))],
   ["POST", "/api/learn/review", true, (u, b) => P.reviewCard(u, b.id, b.knew)],
   ["GET", "/api/quiz/options", true, (u) => G.quizOptions(u)],

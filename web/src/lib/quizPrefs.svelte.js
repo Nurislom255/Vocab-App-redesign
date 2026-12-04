@@ -15,3 +15,7 @@ export const quizDefaults = () => ({ ...DEFAULTS });
 export function saveQuizPrefs() {
   try { localStorage.setItem("va-quiz", JSON.stringify(quizPrefs)); } catch { /* private mode */ }
 }
+
+// Where the Quiz was opened from, so its back link and "leave" return there (a course page, or Play).
+export const quizOrigin = $state({ hash: "#/play", label: "Play" });
+export function quizFrom(hash = "#/play", label = "Play") { quizOrigin.hash = hash; quizOrigin.label = label; }

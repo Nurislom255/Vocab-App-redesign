@@ -89,6 +89,28 @@ db.exec(`
     PRIMARY KEY (user_id, day)
   );
 
+  -- One row per lesson question a player answered. The first answer counts (and earns the reward).
+  CREATE TABLE IF NOT EXISTS lesson_answers (
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    lesson_id TEXT    NOT NULL,
+    q         INTEGER NOT NULL,
+    choice    INTEGER NOT NULL,
+    correct   INTEGER NOT NULL,
+    at        INTEGER NOT NULL,
+    PRIMARY KEY (user_id, lesson_id, q)
+  );
+
+  -- A lesson's final test: best score and whether it was ever passed (which is what course progress counts).
+  CREATE TABLE IF NOT EXISTS lesson_tests (
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    lesson_id TEXT    NOT NULL,
+    best      INTEGER NOT NULL,
+    attempts  INTEGER NOT NULL,
+    passed_at INTEGER,
+    at        INTEGER NOT NULL,
+    PRIMARY KEY (user_id, lesson_id)
+  );
+
   CREATE TABLE IF NOT EXISTS games (
     id            INTEGER PRIMARY KEY,
     user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

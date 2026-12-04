@@ -28,6 +28,37 @@ button appears after answering (saving before would give the answer away); a new
 folder called "Saved words"; at most 50 folders, names up to 40 characters. The Save menu has no "Manage folders"
 link (it left the quiz); folders are managed from Learn → Saved words.
 
+**Build 1.2 (2026-12-04), Learn lessons pilot, to review:** 5 full lessons, one per course: Calculus → The
+derivative (week 4), Computer Programming → The for loop (week 6, C++), Physics → Newton's second law (week 2,
+with a Python Euler simulation), Linear Algebra → Matrix multiplication (week 3, NumPy), Discrete Math → Proof by
+induction (week 4). Learn → a course shows its lessons by syllabus week with progress; a lesson shows the reading
+(Markdown, KaTeX math, code blocks), then "Check yourself". Defaults used: only the first answer to each question
+counts; a right first answer gives +10 XP and +2 coins; the right answer and "Why" show after answering; lesson
+code (and KaTeX) loads only when a lesson opens, so the app still starts fast.
+
+**Build 1.3 (2026-12-04), after testing the pilot:** every lesson ends with a final test of 10 theory and problem
+questions; passing it finishes the lesson, and course progress (course page and Learn list) counts finished lessons
+only. The test can be taken right after the lesson or from the course page (a check mark when passed, otherwise a
+"Take test" button). A Quiz opened from a course returns there (back link, leaving, end screen). Lesson rows are
+separate cards, so the whole card lifts on hover. Defaults used: pass mark 8 of 10; questions and options are
+shuffled on every attempt; answers are checked when the test is handed in, then every answer is shown with the
+right one and why; retakes any time, the best score is kept; the first pass gives +50 XP and +10 coins; leaving a
+test midway asks first (close, Escape, back button) and the attempt doesn't count. Courses without lessons show
+"Lessons coming soon" instead of a progress bar.
+
+**Build 1.4 (2026-12-04), tests that can't be memorized:** each final test is 6 problems with new numbers on
+every attempt plus 4 theory questions drawn from a pool of about 10, in a shuffled order with shuffled options.
+The answers and the "Why" stay visible after each attempt (with that attempt's numbers), so a failed test still
+teaches, but remembering "the answer was C" doesn't help on a retake. Wrong options in problems are typical
+mistakes (the value instead of the slope, forgetting to divide, rows and columns swapped, ...).
+
+**Build 1.5 (2026-12-04):** test questions audited so each one can be answered from its own lesson: questions
+on things the lessons never taught were cut (break/continue, transpose, identity matrix, strong induction, rules
+for $ax^2$, ...), and two loop topics that belong to the same syllabus week were added to the For loop lesson
+(counting down / other steps, nested loops), plus one sentence on a derivative's units. The Quiz counts XP
+directly (no separate "points"): the bar, word values, bonus and hint cost are all in XP; the end screen shows XP
+earned, correct answers and coins. Learn's course list: hovered rows are rounded and stay inside the card.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
@@ -88,6 +119,7 @@ link (it left the quiz); folders are managed from Learn → Saved words.
 | 3.10e | Quiz asks both ways: show a word and pick its meaning, or show a meaning and pick the word. The server decides (half each, random order); there is no setting for it (fewer choices is better) | Decided |
 | 3.10g | Quiz wrong options, SAT style: only from the chosen topics/courses. Same part of speech as the answer when the chosen words have enough of it (15+); in a small set, other parts of speech are allowed so the same few words don't repeat. Close in level (and in length for meanings), never another form of the answer word, and words already used as wrong options in this quiz are picked last | Decided |
 | 3.10i | Leaving a quiz in the middle (close button, Escape or the browser back button) asks first: "Leave this quiz?", saying it won't count (no points, coins or XP). Keep playing is the default button. Closing or reloading the tab mid-quiz shows the browser's own warning | Decided |
+| 3.10j | One currency in games: the Quiz counts XP (no "points"). Hints cost XP; the running total may dip below 0 during a quiz, but a quiz never takes XP away (the end screen says so). Coins = XP ÷ 10 | Decided |
 | 3.10h | No giveaway questions: a meaning that contains the word or a close form of it (e.g. "of or relating to rhetoric" for *rhetorical*) is never used. Another meaning of the word is used instead; if every meaning gives it away, the word is left out of the Quiz | Decided |
 | 3.10f | Saved words: folders the player can make, rename and delete (like Oxford's Favourites). A split Save button: the main part saves to the default folder, the arrow opens "Save to" (tick folders, make a new one). The folder picked last becomes the default, and the menu says so at the bottom | Decided |
 | 3.10c | Quiz time: how fast you answer doesn't matter, but answering within 12 s gives a bonus | Decided (confirming: no hard cut-off at 12 s?) |
@@ -127,9 +159,15 @@ link (it left the quiz); folders are managed from Learn → Saved words.
 | 5.1c | Majors: Computer Science, Industrial Engineering, Biomedical Engineering — years 1–2 only | Decided |
 | 5.1d | Words are picked from the real curricula (section 9), not from the old database | Decided |
 | 5.1e | Two tiers: full lessons for core concepts; short glossary cards (definition + example) for the other words, linked from lessons | Decided |
-| 5.1f | Number of core lessons per course; where each course's topic list comes from | Open |
+| 5.1f | Number of core lessons per course. Topics come from the syllabi (5.8), by week. Each course meets 3 times a week (1 lecture + 2 labs that practise it), so lessons follow the lecture topics; the count per course is still open until the pilot is reviewed | Open |
+| 5.1g | Lesson length tiers: short (regular), full ≈ 2× short, hard ≈ 3× short, only for really hard topics (e.g. Maxwell's equations). Even a full lesson stays short. The check script caps prose at 200 / 420 / 620 words (code and math not counted) | Decided |
+| 5.1h | Lesson files: `content/lessons/<course>/<name>.md`, a small header (title, word, week, topic, tier, minutes) and Markdown sections. Required: "Core idea", an example section, "Recap", "Check yourself" with 1–3 questions of 3–4 options, exactly one right, each with a "Why:" line, and "Final test" with exactly 10 such questions that don't repeat "Check yourself". `pnpm check:lessons` checks all of this and that every formula renders | Decided |
 | 5.2 | Lesson length: concise-to-balanced, about 1–5 minutes | Decided |
 | 5.3 | Correct lesson questions give coins and XP | Decided |
+| 5.3a | Each lesson ends with a final test: 10 theory and problem questions, a fixed pass mark (default 8/10). Passing finishes the lesson; course progress counts finished lessons only. Take it after the lesson or from the course page (check mark when passed, "Take test" button otherwise) | Decided |
+| 5.3b | Final tests can't be passed by memorizing: problems get new numbers on every attempt (templates with a "Given:" line, 4–8 per lesson, all used every time); theory questions come from a pool at least twice the number drawn. Answers and explanations stay visible after each attempt | Decided |
+| 5.3c | Problem template format (server/template.js): `Given: a = 2..6; b = -5..5 not 0; c = one of 1, 2, 5; d = a*b`, optional `Require:` lines, `[[formula]]` fill-ins in the question, options and Why (`[[+x]]` writes the sign). Formulas use a small safe parser (no code runs from lesson files). `pnpm check:lessons` draws every problem 400 times and fails on equal options, NaN, or math that doesn't render; `--show` prints sample draws | Decided |
+| 5.3d | Fairness: every final-test question (problems and theory) must be answerable from that lesson alone, plus earlier lessons of the same course. Nothing from later topics or other lessons. If a test needs a fact, the lesson must teach it, and only if that fact belongs to the lesson's own syllabus topic; otherwise the question goes | Decided |
 | 5.4 | Also: Quiz (problems) and Flashcards (theory), each with a short description so users know which to pick | Decided |
 | 5.5 | Lesson content is written ahead of time by Claude into project files, then reviewed by the team. One course at a time, flexible template, automatic checks. A pilot batch is reviewed before the rest | Decided |
 | 5.5a | Users plugging in their own Google AI Studio key: not now, possible later | Decided (later) |

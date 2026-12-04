@@ -1,6 +1,7 @@
 <!-- Home.svelte - one big "Play now", where you left off, three numbers, and the two ways in.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import { quizFrom } from "../lib/quizPrefs.svelte.js";
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
@@ -13,6 +14,7 @@
   const goal = $derived(Math.min(1, u.dailyGoal ? u.todayCount / u.dailyGoal : 0));
   const C = 2 * Math.PI * 30;
   const left = $derived(Math.max(0, u.dailyGoal - u.todayCount));
+  quizFrom();   // a Quiz opened from Home returns to Play
 </script>
 
 <div class="page">
