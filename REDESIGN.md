@@ -59,6 +59,15 @@ for $ax^2$, ...), and two loop topics that belong to the same syllabus week were
 directly (no separate "points"): the bar, word values, bonus and hint cost are all in XP; the end screen shows XP
 earned, correct answers and coins. Learn's course list: hovered rows are rounded and stay inside the card.
 
+**Build 1.6 (2026-12-04), Calculus for Engineers complete, to review:** 14 lessons, one per lecture week of the
+syllabus (week 15 is review, no lesson): functions, limits, continuity, the derivative, differentiation rules,
+implicit differentiation and related rates, what derivatives tell about a graph, optimization and L'Hôpital,
+linear approximation and Newton's method, antiderivatives and the definite integral, the Fundamental Theorem,
+integration techniques, areas/volumes/work, numerical integration with improper integrals and Taylor
+polynomials. Dense weeks (5, 7, 10–14) use the hard tier, shown as "Full lesson"; the rest show as "Quick lesson". Each lesson has 6–7 problem templates with new numbers
+on every attempt and 7–10 theory questions; every question is answerable from that lesson and earlier ones, and
+where a step is needed (e.g. ∫cos kx) the lesson shows it. Fractions in test answers now print full size.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
@@ -159,8 +168,8 @@ earned, correct answers and coins. Learn's course list: hovered rows are rounded
 | 5.1c | Majors: Computer Science, Industrial Engineering, Biomedical Engineering — years 1–2 only | Decided |
 | 5.1d | Words are picked from the real curricula (section 9), not from the old database | Decided |
 | 5.1e | Two tiers: full lessons for core concepts; short glossary cards (definition + example) for the other words, linked from lessons | Decided |
-| 5.1f | Number of core lessons per course. Topics come from the syllabi (5.8), by week. Each course meets 3 times a week (1 lecture + 2 labs that practise it), so lessons follow the lecture topics; the count per course is still open until the pilot is reviewed | Open |
-| 5.1g | Lesson length tiers: short (regular), full ≈ 2× short, hard ≈ 3× short, only for really hard topics (e.g. Maxwell's equations). Even a full lesson stays short. The check script caps prose at 200 / 420 / 620 words (code and math not counted) | Decided |
+| 5.1f | One lesson per weekly lecture topic, from the syllabi (5.8): about 14 per course. Labs are practice, covered by each lesson's final test and the course Quiz. Review weeks get no lesson. Dense weeks use the hard tier. First full course: Calculus for Engineers | Decided |
+| 5.1g | Lesson length tiers: short (regular), full ≈ 2× short, hard ≈ 3× short, only for really hard topics (e.g. Maxwell's equations). Even a full lesson stays short. The check script caps prose at 200 / 420 / 620 words (code and math not counted). Students see only two kinds: "Quick lesson" (short and full tiers) and "Full lesson" (hard tier) | Decided |
 | 5.1h | Lesson files: `content/lessons/<course>/<name>.md`, a small header (title, word, week, topic, tier, minutes) and Markdown sections. Required: "Core idea", an example section, "Recap", "Check yourself" with 1–3 questions of 3–4 options, exactly one right, each with a "Why:" line, and "Final test" with exactly 10 such questions that don't repeat "Check yourself". `pnpm check:lessons` checks all of this and that every formula renders | Decided |
 | 5.2 | Lesson length: concise-to-balanced, about 1–5 minutes | Decided |
 | 5.3 | Correct lesson questions give coins and XP | Decided |

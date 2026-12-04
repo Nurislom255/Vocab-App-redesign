@@ -35,6 +35,16 @@ Doing the same steps for any $x$ gives the rule $f'(x) = 2x$.
 
 > **Engineering view.** If $s(t)$ is the position of a car at time $t$, then $s'(t)$ is its velocity, the reading on the speedometer at that instant, not the average speed over the trip. A derivative's units are output units per input unit: metres per second here.
 
+## Tangent line and differentiability
+
+The **tangent line** at $x = a$ passes through $(a, f(a))$ with slope $f'(a)$:
+
+$$y = f(a) + f'(a)(x - a)$$
+
+For $x^2$ at $x = 3$: $y = 9 + 6(x - 3)$.
+
+$f$ is **differentiable** at $a$ when $f'(a)$ exists. That needs $f$ to be continuous there, but continuity is not enough: $|x|$ is continuous at $0$, yet it has a sharp corner. The slope is $-1$ just left of 0 and $1$ just right, so $f'(0)$ does not exist.
+
 ## Common mistake
 
 The derivative is not the function's value. At $x = 3$, $f(3) = 9$ but $f'(3) = 6$. One tells you *where* you are; the other tells you *how fast* you are moving.
@@ -45,6 +55,7 @@ The derivative is not the function's value. At $x = 3$, $f(3) = 9$ but $f'(3) = 
 - Graphically, it is the slope of the tangent line.
 - It is defined as a limit of difference quotients as $h \to 0$.
 - Written $f'(x)$ or $\dfrac{df}{dx}$.
+- Tangent line: $y = f(a) + f'(a)(x - a)$. A corner means not differentiable.
 
 ## Check yourself
 
@@ -173,3 +184,26 @@ Require: t != v
 - [ ] The car's average speed over the first $[[t]]$ s is $[[v]]$ m/s
 - [ ] The car took $[[t]]$ s to drive $[[v]]$ m
 Why: The derivative of position is velocity at that instant, the speedometer reading. The position itself would be $s([[t]])$, and the average speed uses two separate times.
+
+### What is the tangent line to $f(x) = x^2$ at $x = [[p]]$?
+Given: p = -6..6 not 0, 1
+- [x] $y = [[p^2]] [[+2*p]](x [[+-p]])$
+- [ ] $y = [[p^2]] [[+p^2]](x [[+-p]])$
+- [ ] $y = [[2*p]] [[+p^2]](x [[+-p]])$
+- [ ] $y = [[p^2]] [[+2*p]](x [[+p]])$
+Why: The point is $([[p]], f([[p]])) = ([[p]], [[p^2]])$ and the slope is $f'([[p]]) = 2 \cdot ([[p]]) = [[2*p]]$. So $y = f(a) + f'(a)(x - a) = [[p^2]] [[+2*p]](x [[+-p]])$.
+
+### Why is $f(x) = |x|$ not differentiable at $x = 0$?
+- [ ] It is not continuous at $0$
+- [x] It has a sharp corner: the slope is $-1$ on the left and $1$ on the right
+- [ ] $|0|$ is not defined
+- [ ] Its graph is a straight line
+Why: $|x|$ is continuous at 0, but the two sides have different slopes, so there is no single tangent line and $f'(0)$ does not exist.
+
+### If $f$ is differentiable at $a$, what else must be true?
+- [x] $f$ is continuous at $a$
+- [ ] $f(a) = 0$
+- [ ] $f'(a) > 0$
+- [ ] $f$ is a polynomial
+Why: A function needs to be continuous to have a derivative. The reverse fails: $|x|$ is continuous at 0 but not differentiable.
+

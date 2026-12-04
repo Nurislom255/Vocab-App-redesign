@@ -16,7 +16,7 @@
   let busy = $state(false);
 
   const course = id.split("/")[0];
-  const TIER = { short: "Short lesson", full: "Full lesson", hard: "Deep dive" };
+  const TIER = { short: "Quick lesson", full: "Quick lesson", hard: "Full lesson" };
 
   api("/api/lesson?id=" + encodeURIComponent(id))
     .then((l) => {

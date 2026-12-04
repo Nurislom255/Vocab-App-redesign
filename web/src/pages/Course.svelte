@@ -14,7 +14,7 @@
   const passed = $derived(all.filter((l) => l.passed).length);
   const href = (lessonId) => "#/learn/" + lessonId;
   import("./Lesson.svelte");   // warm up the lesson screen (and its math renderer) while the list shows
-  const TIER = { short: "Short", full: "Full", hard: "Deep dive" };
+  const TIER = { short: "Quick lesson", full: "Quick lesson", hard: "Full lesson" };
 
   function quiz() {
     quizPrefs.from = "courses"; quizPrefs.courses = [id]; saveQuizPrefs();

@@ -17,7 +17,12 @@
 //           name = one of 2, 5, 10 / one of "sum", "product"
 //           name = a*b + 1         worked out from earlier values
 // Formulas: + - * / % ^, ( ), comparisons, and/or, abs sqrt round(x, digits) floor ceil min max gcd,
-//           if(condition, a, b), pick(i, first, second, ...) (i counts from 0).
+//           sin cos tan exp ln log10, the constants pi and e,
+//           if(condition, a, b), pick(i, first, second, ...) (i counts from 0), "text" + value joins text.
+// For tidy math:  frac(a, b)   a/b as a reduced LaTeX fraction: frac(4, 6) -> \dfrac{2}{3}, frac(6, 3) -> 2
+//                 co(a)        a coefficient: co(1) -> "", co(-1) -> "-", co(3) -> 3   (for $[[co(a)]]x^2$)
+//                 cofrac(a, b) the same for a fraction: cofrac(1, 3) -> \dfrac{1}{3}, cofrac(3, 3) -> ""
+// A bracket right before a fill-in is fine: $[[[a]], [[b]]]$ gives [2, 5].
 // [[+x]] writes the sign with a space ("+ 3" or "- 3"), for terms like $x [[+b]]$.
 // Numbers print as whole numbers, or with up to 3 decimals.
 // No JavaScript is ever run from a lesson file: formulas go through the small parser below.
@@ -31,7 +36,21 @@ const FUNCS = {
   abs: Math.abs, sqrt: Math.sqrt, floor: Math.floor, ceil: Math.ceil, min: Math.min, max: Math.max,
   round: (x, d = 0) => { const f = 10 ** d; return Math.round(x * f) / f; },
   gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; },
+  sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log, log10: Math.log10,
+  frac: (a, b) => fracTex(a, b),
+  co: (a) => (a === 1 ? "" : a === -1 ? "-" : format(a)),
+  cofrac: (a, b) => { const f = fracTex(a, b); return f === "1" ? "" : f === "-1" ? "-" : f; },
 };
+const CONSTS = { pi: Math.PI, e: Math.E };
+
+function fracTex(a, b) {
+  if (!Number.isInteger(a) || !Number.isInteger(b) || b === 0) throw new Error(`frac needs whole numbers, got ${a}, ${b}`);
+  const g = FUNCS.gcd(a, b) || 1;
+  let n = a / g, d = b / g;
+  if (d < 0) { n = -n; d = -d; }
+  if (d === 1) return String(n);
+  return (n < 0 ? "-" : "") + `\\dfrac{${Math.abs(n)}}{${d}}`;
+}
 
 function tokenize(src) {
   const out = [], re = /\s*(?:(\d+(?:\.\d+)?)|("[^"]*")|([A-Za-z_]\w*)|(<=|>=|==|!=|[-+*/%^(),<>]))/y;
@@ -104,7 +123,7 @@ function evaluate(src, vars) {
         if (!FUNCS[t.v]) throw new Error(`unknown function "${t.v}" in [${src}]`);
         return FUNCS[t.v](...a);
       }
-      if (!(t.v in vars)) throw new Error(`unknown value "${t.v}" in [${src}]`);
+      if (!(t.v in vars)) { if (t.v in CONSTS) return CONSTS[t.v]; throw new Error(`unknown value "${t.v}" in [${src}]`); }
       return vars[t.v];
     }
     throw new Error(`unexpected "${t.v}" in [${src}]`);
@@ -169,7 +188,7 @@ function format(v) {
 }
 
 function fill(text, vars) {
-  return text.replace(/\[\[(\+?)([\s\S]+?)\]\]/g, (_, signed, src) => {
+  return text.replace(/\[\[(?!\[)(\+?)([\s\S]+?)\]\]/g, (_, signed, src) => {
     const v = evaluate(src, vars);
     if (!signed) return format(v);
     return (v < 0 ? "- " : "+ ") + format(Math.abs(v));
