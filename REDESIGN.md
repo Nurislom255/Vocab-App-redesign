@@ -76,6 +76,14 @@ from "Programs, languages and C++" to "Classes and objects"; the pilot For loop 
 and do-while" (adds while, do-while, break and continue). Same test rules as Calculus: new numbers on every
 attempt, every question answerable from the lesson and earlier ones.
 
+**Build 1.8 (2026-12-04), majors and per-major Physics, to review:** every account now has a major (Computer
+Science, Biomedical Engineering or Industrial Engineering; 5.8b). The Physics page asks for it once, and Settings can
+change it at any time without losing progress. Each major sees its own Physics plan with its own week numbers:
+CS 16 lessons (adds Maxwell's equations and transmission lines, semiconductors, diodes and MOSFETs, CMOS logic,
+timing and power, statistical mechanics), BE 15 (adds torque and statics, elasticity, two fluids lessons, optics),
+IE 14 (adds torque and statics, rotational motion, the two fluids lessons). Lesson files mark this with
+`majors:` and `weeks:` lines in their header.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
@@ -190,7 +198,8 @@ attempt, every question answerable from the lesson and earlier ones.
 | 5.5a | Users plugging in their own Google AI Studio key: not now, possible later | Decided (later) |
 | 5.7 | Math notation is written in LaTeX in the lesson files and rendered in the app (KaTeX) | Decided |
 | 5.8 | Syllabus source: "CAU Engineering School — Predicted Syllabi (CS, BE, IE · Years 1–2).pdf" (31 courses, 15-week topic tables; CS Computer Programming and CS Engineering Physics are real, the rest predicted). Physics differs per major, so it is not fully shared | Decided |
-| 5.8a | Physics is split per major (CS Engineering Physics vs the BE/IE plans). First the common core all three share, numbered by the BE/IE weeks: 1 foundations, 2 Newton's laws, 3 energy and momentum, 6 oscillations, 7 waves and sound, 10 thermodynamics, 11 heat transfer, 12 electrostatics, 13 circuits, 14 magnetism and induction. Later: CS-only weeks (Maxwell, semiconductors, MOSFETs, CMOS, timing, statistical mechanics) and BE/IE-only weeks (rotation and statics, elasticity, fluids, optics), and showing each major its own week numbers | Decided |
+| 5.8b | Each account stores a major (cs / be / ie). It is asked once on a course page that differs by major (now Physics) and can be changed in Settings; onboarding (3.13) will reuse it. A course shows only the lessons of that major, numbered by its own weeks; before a major is chosen, only the shared lessons count | Decided |
+| 5.8a | Physics is split per major (CS Engineering Physics vs the BE/IE plans). First the common core all three share, numbered by the BE/IE weeks: 1 foundations, 2 Newton's laws, 3 energy and momentum, 6 oscillations, 7 waves and sound, 10 thermodynamics, 11 heat transfer, 12 electrostatics, 13 circuits, 14 magnetism and induction. Then CS-only weeks (Maxwell, semiconductors, MOSFETs, CMOS, timing, statistical mechanics) and BE/IE-only weeks (rotation and statics, elasticity, fluids, optics), each major with its own week numbers (5.8b, built in 1.8) | Decided |
 
 ## 6. Settings
 

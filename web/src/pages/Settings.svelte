@@ -1,14 +1,23 @@
-<!-- Settings.svelte - preferences. For now: appearance.
+<!-- Settings.svelte - preferences: major and appearance.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
-  import { prefs, setTheme } from "../lib/app.svelte.js";
+  import { prefs, setTheme, session, MAJORS, chooseMajor } from "../lib/app.svelte.js";
   const THEMES = [["system", "Automatic", "monitor"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
 </script>
 
 <div class="page narrow">
   <a class="back mobile-only" href="#/profile"><Icon name="back" size={20} />Profile</a>
   <header class="page-head"><h1>Settings</h1></header>
+
+  <h3 class="section-title">Major</h3>
+  <div class="seg card" role="radiogroup" aria-label="Major">
+    {#each MAJORS as [m, label]}
+      <button role="radio" aria-checked={session.user?.major === m} class:on={session.user?.major === m}
+        onclick={() => session.user?.major !== m && chooseMajor(m)}>{label}</button>
+    {/each}
+  </div>
+  <p class="muted small hint">Your major decides which Physics lessons you see and their week numbers. Your progress is kept when you change it.</p>
 
   <h3 class="section-title">Appearance</h3>
   <div class="themes">
@@ -34,6 +43,10 @@
   .preview.dark { background: #1c1c1e; } .preview.dark span { background: #48484a; }
   .preview.system { background: linear-gradient(135deg, #f5f5f7 50%, #1c1c1e 50%); } .preview.system span { background: #8e8e93; }
   .hint { margin: 0.8rem 0.2rem; }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem; padding: 0.3rem; }
+  .seg button { border: 0; background: none; color: inherit; font: inherit; font-weight: 560; font-size: 0.92rem; padding: 0.7rem 0.5rem; border-radius: 12px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg button:not(.on):hover { background: var(--accent-soft); }
   .mobile-only { display: none; }
   @media (max-width: 760px) { .mobile-only { display: inline-flex; } }
 </style>

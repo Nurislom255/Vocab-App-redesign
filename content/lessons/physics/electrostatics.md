@@ -5,6 +5,7 @@ week: 12
 topic: Electrostatics
 tier: hard
 minutes: 6
+weeks: cs=5
 ---
 ## Core idea
 

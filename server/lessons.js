@@ -9,6 +9,8 @@
 //   topic: The derivative       (that week's syllabus topic)
 //   tier: full                  (short | full | hard: full ≈ 2× a short lesson, hard ≈ 3×)
 //   minutes: 3
+//   majors: be, ie              (optional: only these majors see it; absent = every major)
+//   weeks: cs=2, be=3           (optional: a different week number for some majors)
 //   ---
 //   ## Core idea ...            (required)
 //   ## Key terms / Notation / In code / Worked example ...   (only the sections this word needs)
@@ -60,8 +62,21 @@ function parse(text, id) {
   return {
     id, course: id.split("/")[0], title: meta.title || "", word: meta.word || "",
     week: Number(meta.week) || 0, topic: meta.topic || "", tier: meta.tier || "short",
-    minutes: Number(meta.minutes) || 2, body: body.trim(), questions: parseQuestions(quiz), test: parseQuestions(testPart), problems: [],
+    minutes: Number(meta.minutes) || 2, majors: listMajors(meta.majors), weeks: weekMap(meta.weeks), body: body.trim(), questions: parseQuestions(quiz), test: parseQuestions(testPart), problems: [],
   };
+}
+
+const MAJORS = ["cs", "be", "ie"];
+function listMajors(text) {
+  return text ? text.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean) : null;
+}
+function weekMap(text) {
+  const w = {};
+  for (const part of (text || "").split(",")) {
+    const kv = part.match(/^\s*(\w+)\s*=\s*(\d+)\s*$/);
+    if (kv) w[kv[1].toLowerCase()] = Number(kv[2]);
+  }
+  return w;
 }
 
 function parseQuestions(text) {
@@ -93,6 +108,8 @@ function check(lesson) {
   if (!lesson.title) p.push("no title");
   if (!lesson.word) p.push("no word");
   if (!lesson.week) p.push("no week");
+  for (const m of [...(lesson.majors || []), ...Object.keys(lesson.weeks || {})])
+    if (!MAJORS.includes(m)) p.push(`unknown major "${m}" (use ${MAJORS.join(", ")})`);
   if (!TIERS[lesson.tier]) p.push("tier must be short, full or hard");
   const heads = [...lesson.body.matchAll(/^## (.+)$/gm)].map((h) => h[1].toLowerCase());
   if (!heads.includes("core idea")) p.push('missing "## Core idea"');
@@ -156,18 +173,29 @@ function progressOf(userId, lessonId) {
   return db().all("SELECT q, choice, correct FROM lesson_answers WHERE user_id = ? AND lesson_id = ? ORDER BY q", userId, lessonId);
 }
 
+// Which lessons a major sees, and under which week. A course "needs a major" when some of its lessons are
+// for certain majors only; until the player picks one, they see just the lessons every major shares.
+const shownTo = (l, major) => !l.majors || (major && l.majors.includes(major));
+const weekFor = (l, major) => (major && l.weeks[major]) || l.week;
+function courseList(courseId, major) {
+  return LESSONS.filter((l) => l.course === courseId && shownTo(l, major))
+    .map((l) => ({ l, week: weekFor(l, major) }))
+    .sort((a, b) => a.week - b.week || a.l.week - b.l.week || a.l.id.localeCompare(b.l.id));
+}
+const needsMajor = (courseId) => LESSONS.some((l) => l.course === courseId && (l.majors || Object.keys(l.weeks).length));
+
 // Lessons of one course, grouped by syllabus week, with the player's progress.
-function courseLessons(userId, courseId) {
+function courseLessons(userId, courseId, major) {
   const rows = db().all("SELECT lesson_id, COUNT(*) AS n, SUM(correct) AS right FROM lesson_answers WHERE user_id = ? AND lesson_id LIKE ? GROUP BY lesson_id",
     userId, courseId + "/%");
   const done = new Map(rows.map((r) => [r.lesson_id, r]));
   const tests = new Map(db().all("SELECT lesson_id, best, passed_at FROM lesson_tests WHERE user_id = ? AND lesson_id LIKE ?", userId, courseId + "/%")
     .map((r) => [r.lesson_id, r]));
   const weeks = new Map();
-  for (const l of LESSONS.filter((l) => l.course === courseId).sort((a, b) => a.week - b.week || a.id.localeCompare(b.id))) {
-    if (!weeks.has(l.week)) weeks.set(l.week, { week: l.week, topic: l.topic, lessons: [] });
+  for (const { l, week } of courseList(courseId, major)) {
+    if (!weeks.has(week)) weeks.set(week, { week, topic: l.topic, lessons: [] });
     const d = done.get(l.id), t = tests.get(l.id);
-    weeks.get(l.week).lessons.push({
+    weeks.get(week).lessons.push({
       id: l.id, title: l.title, word: l.word, tier: l.tier, minutes: l.minutes,
       started: !!d, best: t ? t.best : null, passed: !!(t && t.passed_at), testSize: TEST_SIZE,
     });
@@ -175,35 +203,40 @@ function courseLessons(userId, courseId) {
   return [...weeks.values()];
 }
 
-function countByCourse() {
+function countByCourse(major) {
   const n = {};
-  for (const l of LESSONS) n[l.course] = (n[l.course] || 0) + 1;
+  for (const l of LESSONS) if (shownTo(l, major)) n[l.course] = (n[l.course] || 0) + 1;
   return n;
 }
 
-// Lessons finished (final test passed) per course, for one player.
-function passedByCourse(userId) {
+// Lessons finished (final test passed) per course, for one player (only lessons their major sees).
+function passedByCourse(userId, major) {
   const n = {};
   for (const r of db().all("SELECT lesson_id FROM lesson_tests WHERE user_id = ? AND passed_at IS NOT NULL", userId)) {
     const l = BY_ID.get(r.lesson_id);
-    if (l) n[l.course] = (n[l.course] || 0) + 1;
+    if (l && shownTo(l, major)) n[l.course] = (n[l.course] || 0) + 1;
   }
   return n;
 }
 
+// The lesson after this one in the player's own course list.
+function nextOf(l, major) {
+  const list = courseList(l.course, major).map((x) => x.l);
+  const next = list[list.indexOf(l) + 1];
+  return next && list.includes(l) ? { id: next.id, title: next.title } : null;
+}
+
 // A lesson for the screen. Right answers are not sent until the player answers.
-function lesson(userId, id) {
+function lesson(userId, id, major) {
   const l = BY_ID.get(String(id));
   if (!l) return null;
   const answered = progressOf(userId, l.id).map((a) => ({ ...a, correct: !!a.correct, answer: l.questions[a.q]?.answer, why: l.questions[a.q]?.why }));
-  const siblings = LESSONS.filter((x) => x.course === l.course).sort((a, b) => a.week - b.week || a.id.localeCompare(b.id));
-  const i = siblings.indexOf(l);
   return {
-    id: l.id, course: l.course, title: l.title, word: l.word, week: l.week, topic: l.topic, tier: l.tier, minutes: l.minutes,
+    id: l.id, course: l.course, title: l.title, word: l.word, week: weekFor(l, major), topic: l.topic, tier: l.tier, minutes: l.minutes,
     body: l.body, questions: l.questions.map((q) => ({ text: q.text, options: q.options })), answered,
     reward: { xp: XP_PER_CORRECT, coins: COINS_PER_CORRECT },
     test: testStatus(userId, l),
-    next: siblings[i + 1] ? { id: siblings[i + 1].id, title: siblings[i + 1].title } : null,
+    next: nextOf(l, major),
   };
 }
 
@@ -273,7 +306,7 @@ function startTest(userId, id, P) {
 }
 
 // choices: the picked option for each question, in the order they were shown (-1 or null = skipped).
-function submitTest(userId, id, choices, P) {
+function submitTest(userId, id, choices, P, major) {
   const open = openTests.get(userId);
   if (!open || open.lessonId !== String(id)) throw new P.UserError("This test has expired. Start it again.");
   if (!Array.isArray(choices) || choices.length !== open.items.length) throw new P.UserError("Answer every question first.");
@@ -297,10 +330,9 @@ function submitTest(userId, id, choices, P) {
     P.addCoins(userId, TEST_COINS);
     reward = { xp: TEST_XP, coins: TEST_COINS };
   }
-  const siblings = LESSONS.filter((x) => x.course === l.course).sort((a, b) => a.week - b.week || a.id.localeCompare(b.id));
-  const next = siblings[siblings.indexOf(l) + 1];
+  const next = nextOf(l, major);
   return { score, size: review.length, pass: TEST_PASS, passed, firstPass: !!reward, reward, review,
-    status: testStatus(userId, l), next: next ? { id: next.id, title: next.title } : null };
+    status: testStatus(userId, l), next };
 }
 
-module.exports = { assembleTest, TEST_SIZE, LESSONS, parse, check, loadAll, courseLessons, countByCourse, passedByCourse, lesson, answer, startTest, submitTest, TIERS };
+module.exports = { MAJORS, needsMajor, assembleTest, TEST_SIZE, LESSONS, parse, check, loadAll, courseLessons, countByCourse, passedByCourse, lesson, answer, startTest, submitTest, TIERS };

@@ -5,6 +5,7 @@ week: 2
 topic: Forces and Newton's laws
 tier: hard
 minutes: 6
+weeks: cs=2
 ---
 ## Core idea
 

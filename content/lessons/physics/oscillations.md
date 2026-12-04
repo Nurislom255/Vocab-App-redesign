@@ -5,6 +5,7 @@ week: 6
 topic: Oscillations
 tier: full
 minutes: 5
+weeks: cs=3
 ---
 ## Core idea
 

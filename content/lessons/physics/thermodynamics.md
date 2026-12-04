@@ -5,6 +5,7 @@ week: 10
 topic: Thermodynamics
 tier: hard
 minutes: 6
+weeks: cs=13
 ---
 ## Core idea
 

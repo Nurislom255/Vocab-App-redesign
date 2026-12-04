@@ -61,9 +61,12 @@ const routes = [
   ["GET", "/api/dashboard", true, (u) => P.dashboard(u)],
 
   ["GET", "/api/library", true, (u) => {
-    const lib = P.library(u), counts = L.countByCourse(), passed = L.passedByCourse(u.id);
+    const lib = P.library(u), counts = L.countByCourse(u.major), passed = L.passedByCourse(u.id, u.major);
     lib.subjects.forEach((s) => { s.lessons = counts[s.id] || 0; s.lessonsPassed = passed[s.id] || 0; });
     return lib;
+  }],
+  ["POST", "/api/major", true, (u, b) => {
+    return { user: P.publicUser(P.setMajor(u, b.major, L.MAJORS)) };
   }],
   ["POST", "/api/starter", true, (u, b) => ({ unlocked: P.chooseStarter(u, b.subjects) })],
   ["POST", "/api/unlock", true, (u, b) => ({ user: P.publicUser(P.buyLibrary(u, b.subject)) })],
@@ -87,10 +90,11 @@ const routes = [
     const s = W.SUBJECT_BY_ID.get(url.searchParams.get("id"));
     if (!s) throw new P.UserError("That course doesn't exist.");
     if (!P.unlockedIds(u.id).includes(s.id)) throw new P.UserError("Unlock this course first.");
-    return { id: s.id, name: s.name, year: s.year, semester: s.semester, weeks: L.courseLessons(u.id, s.id) };
+    return { id: s.id, name: s.name, year: s.year, semester: s.semester, weeks: L.courseLessons(u.id, s.id, u.major),
+      needsMajor: !u.major && L.needsMajor(s.id) };
   }],
   ["GET", "/api/lesson", true, (u, b, url) => {
-    const l = L.lesson(u.id, url.searchParams.get("id"));
+    const l = L.lesson(u.id, url.searchParams.get("id"), u.major);
     if (!l) throw new P.UserError("That lesson doesn't exist.");
     if (!P.unlockedIds(u.id).includes(l.course)) throw new P.UserError("Unlock this course first.");
     l.courseName = W.SUBJECT_BY_ID.get(l.course)?.name || l.course;
@@ -102,7 +106,7 @@ const routes = [
     if (!P.unlockedIds(u.id).includes(t.course)) throw new P.UserError("Unlock this course first.");
     return t;
   }],
-  ["POST", "/api/lesson/test/submit", true, (u, b) => L.submitTest(u.id, b.id, b.choices, P)],
+  ["POST", "/api/lesson/test/submit", true, (u, b) => L.submitTest(u.id, b.id, b.choices, P, u.major)],
   ["GET", "/api/learn", true, (u, b, url) => P.learnCards(u, url.searchParams.get("subject"))],
   ["POST", "/api/learn/review", true, (u, b) => P.reviewCard(u, b.id, b.knew)],
   ["GET", "/api/quiz/options", true, (u) => G.quizOptions(u)],

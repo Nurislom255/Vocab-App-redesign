@@ -5,6 +5,7 @@ week: 14
 topic: Magnetism and induction
 tier: hard
 minutes: 6
+weeks: cs=7, ie=13
 ---
 ## Core idea
 

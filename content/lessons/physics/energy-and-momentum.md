@@ -5,6 +5,7 @@ week: 3
 topic: Energy and momentum
 tier: hard
 minutes: 6
+weeks: cs=2
 ---
 ## Core idea
 

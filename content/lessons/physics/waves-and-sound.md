@@ -5,6 +5,7 @@ week: 7
 topic: Waves and sound
 tier: hard
 minutes: 6
+weeks: cs=4
 ---
 ## Core idea
 

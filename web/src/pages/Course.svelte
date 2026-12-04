@@ -5,12 +5,19 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import { resource, go, plural } from "../lib/app.svelte.js";
+  import { resource, go, plural, MAJORS, chooseMajor } from "../lib/app.svelte.js";
   import { quizPrefs, saveQuizPrefs, quizFrom } from "../lib/quizPrefs.svelte.js";
 
   let { id } = $props();
-  const course = resource("/api/course?id=" + encodeURIComponent(id));
-  const all = $derived(course.data ? course.data.weeks.flatMap((w) => w.lessons) : []);
+  const path = "/api/course?id=" + encodeURIComponent(id);
+  let course = $state(resource(path));
+  let picking = $state(false);
+  async function pickMajor(m) {
+    picking = true;
+    if (await chooseMajor(m)) course = resource(path);
+    picking = false;
+  }
+  const all = $derived(course.data && !course.data.needsMajor ? course.data.weeks.flatMap((w) => w.lessons) : []);
   const passed = $derived(all.filter((l) => l.passed).length);
   const href = (lessonId) => "#/learn/" + lessonId;
   import("./Lesson.svelte");   // warm up the lesson screen (and its math renderer) while the list shows
@@ -36,7 +43,16 @@
       {#if all.length}<div class="bar top-bar"><i style="width: {(100 * passed) / all.length}%"></i></div>{/if}
     </header>
 
-    {#if course.loading && !course.data}
+    {#if course.data?.needsMajor}
+      <div class="card major" in:fly={{ y: 10, duration: 380, easing: cubicOut }}>
+        <p><b>Which major are you in?</b><br /><span class="muted">{course.data.name} is taught differently in each major. We'll show the lessons and week numbers of yours. You can change it later in Settings.</span></p>
+        <div class="majors">
+          {#each MAJORS as [m, label]}
+            <button class="btn" disabled={picking} onclick={() => pickMajor(m)}>{label}</button>
+          {/each}
+        </div>
+      </div>
+    {:else if course.loading && !course.data}
       {#each Array(3) as _}<div class="sk" style="height: 68px; margin-bottom: 0.6rem; border-radius: 18px"></div>{/each}
     {:else if !all.length}
       <div class="card empty">
@@ -88,4 +104,7 @@
   .empty { display: grid; justify-items: center; text-align: center; gap: 0.9rem; padding: 2rem 1.4rem; }
   .e-icon { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
   .quiz { margin-top: 1.4rem; }
+  .major { display: grid; gap: 1rem; padding: 1.3rem 1.4rem; }
+  .major p { margin: 0; }
+  .majors { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 </style>

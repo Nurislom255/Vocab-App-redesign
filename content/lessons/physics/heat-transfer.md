@@ -5,6 +5,7 @@ week: 11
 topic: Heat transfer
 tier: full
 minutes: 5
+weeks: cs=13
 ---
 ## Core idea
 

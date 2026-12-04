@@ -5,6 +5,7 @@ week: 13
 topic: Circuits
 tier: hard
 minutes: 6
+weeks: cs=6, ie=12
 ---
 ## Core idea
 

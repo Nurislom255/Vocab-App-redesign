@@ -28,7 +28,8 @@ db.exec(`
     last_day        TEXT,                    -- last day the player answered something (YYYY-MM-DD)
     today_day       TEXT,
     today_count     INTEGER NOT NULL DEFAULT 0,
-    daily_goal      INTEGER NOT NULL DEFAULT 20
+    daily_goal      INTEGER NOT NULL DEFAULT 20,
+    major           TEXT                     -- 'cs' | 'be' | 'ie', NULL until chosen
   );
 
   CREATE TABLE IF NOT EXISTS sessions (
@@ -130,6 +131,10 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_stats_due ON word_stats(user_id, due_at);
   CREATE INDEX IF NOT EXISTS idx_weekly ON weekly_xp(week, xp DESC);
 `);
+
+// Columns added after the first release: add them to an existing database.
+const userCols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
+if (!userCols.includes("major")) db.exec("ALTER TABLE users ADD COLUMN major TEXT");   // 'cs' | 'be' | 'ie' | NULL (not chosen yet)
 
 // Small helpers so the other files read like plain English.
 const cache = new Map();

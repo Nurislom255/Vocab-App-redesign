@@ -96,11 +96,19 @@ function getUser(id) {
   return one("SELECT * FROM users WHERE id = ?", id) || null;
 }
 
+// The player's major (cs | be | ie) decides which Physics lessons they see and their week numbers.
+function setMajor(u, major, allowed) {
+  const m = String(major || "").toLowerCase();
+  if (!allowed.includes(m)) throw new UserError("Pick Computer Science, Biomedical Engineering or Industrial Engineering.");
+  run("UPDATE users SET major = ? WHERE id = ?", m, u.id);
+  return getUser(u.id);
+}
+
 function publicUser(u) {
   return {
     id: u.id, name: u.name, username: u.username, guest: !!u.is_guest, coins: u.coins,
     rating: u.rating, streak: currentStreak(u), todayCount: u.today_day === dayKey() ? u.today_count : 0,
-    dailyGoal: u.daily_goal, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
+    dailyGoal: u.daily_goal, major: u.major || null, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
   };
 }
 
@@ -440,7 +448,7 @@ function leaderboard(tab, userId, limit = 50) {
 }
 
 module.exports = {
-  UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser,
+  UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
   recordGame, ratingChanges, dashboard, leaderboard, dayKey, weekKey,
