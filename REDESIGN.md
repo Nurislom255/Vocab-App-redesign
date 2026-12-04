@@ -105,6 +105,11 @@ learning (confusion matrix, overfitting) and neural networks. The ethics half co
 privacy (GDPR, Uzbekistan's personal data law), bias and fairness metrics, intellectual property and cybercrime, and
 the EU AI Act. Ethics lessons use scenario problems ("which principle, which framework") with rotating options.
 
+**Build 1.12 (2026-12-04), Discrete Mathematics, to review:** the first Year 2 course now has all 14 weeks around the
+pilot induction lesson: propositional and predicate logic, proof methods, sets, functions (with Big-O), relations,
+counting (sum/product rules, permutations, combinations, pigeonhole, inclusion–exclusion), discrete probability
+(with Bayes), recurrences (characteristic equation, master theorem), graphs, trees, and number theory with RSA.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
