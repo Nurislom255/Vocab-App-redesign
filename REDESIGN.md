@@ -98,6 +98,13 @@ templates, the STL, exceptions with RAII and smart pointers, and SOLID with the 
 patterns. Most test problems are code-tracing questions with templated numbers ("what does this print?"); weeks 3,
 6, 9 and 12 are hard lessons.
 
+**Build 1.11 (2026-12-04), Introduction to Computing, AI and Professional Ethics, to review:** 14 weeks. The
+computing half covers history, data representation (binary, hex, two's complement, ASCII, image and sound sizes),
+hardware, operating systems, networks and computational thinking. The AI half covers search and minimax, machine
+learning (confusion matrix, overfitting) and neural networks. The ethics half covers frameworks and the ACM/IEEE codes,
+privacy (GDPR, Uzbekistan's personal data law), bias and fairness metrics, intellectual property and cybercrime, and
+the EU AI Act. Ethics lessons use scenario problems ("which principle, which framework") with rotating options.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
