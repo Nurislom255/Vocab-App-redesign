@@ -132,6 +132,13 @@ design patterns, Git collaboration, project proposals and scheduling, unit testi
 doubles and coverage, CI/CD and Docker, code quality and refactoring, project management (PERT, velocity, risk, earned
 value), and deployment, maintenance and security.
 
+**Build 1.17 (2026-12-05), Machine Learning and NLP, to review:** 14 weeks: the ML workflow and scikit-learn, linear
+regression and gradient descent, logistic regression and k-NN, evaluation (cross-validation, precision/recall/F1, ROC),
+trees, random forests and boosting, k-means/hierarchical clustering and PCA, neural networks and backpropagation,
+overfitting and regularisation, text preprocessing and edit distance, bag-of-words/TF-IDF/Naive Bayes/n-grams, word
+embeddings, RNNs/LSTMs and BIO tagging, attention and transformers, and LLM applications (prompting, RAG, evaluation,
+ethics). The syllabus's midterm week became the overfitting and regularisation lesson.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
