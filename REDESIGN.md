@@ -90,6 +90,14 @@ and $A\mathbf{x}$ as a combination of columns), inverses and LU, determinants, v
 rank and null space, linear transformations, orthogonality, least squares, eigenvalues, diagonalisation (Markov
 chains, PageRank) and the SVD. Same test rules as the other courses.
 
+**Build 1.10 (2026-12-04), Object-Oriented Programming, to review:** the Year 1 semester 2 C++ course, shared by
+every major, gets all 14 syllabus weeks: procedural to OOP, classes and header/source files, constructors and
+destructors, encapsulation (invariants, const, static, friend), operator overloading, dynamic memory and the Rule of
+Three, composition and UML, inheritance, polymorphism and virtual functions, abstract classes and interfaces,
+templates, the STL, exceptions with RAII and smart pointers, and SOLID with the Singleton, Factory and Observer
+patterns. Most test problems are code-tracing questions with templated numbers ("what does this print?"); weeks 3,
+6, 9 and 12 are hard lessons.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
