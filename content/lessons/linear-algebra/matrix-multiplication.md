@@ -3,8 +3,8 @@ title: Matrix multiplication
 word: matrix multiplication
 week: 3
 topic: Matrix algebra
-tier: full
-minutes: 4
+tier: hard
+minutes: 6
 ---
 ## Core idea
 
@@ -44,6 +44,21 @@ print(A * B)   # [[ 5 12] [21 32]]  NOT a matrix product: entry by entry
 
 In NumPy, `@` is matrix multiplication. `*` only multiplies matching entries.
 
+## Matrix times vector: a combination of columns
+
+A matrix times a vector has a second, very useful reading: $A\mathbf{x}$ is a **linear combination of the columns of $A$**, with the entries of $\mathbf{x}$ as the weights:
+
+$$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\begin{bmatrix} 5 \\ 6 \end{bmatrix} = 5\begin{bmatrix} 1 \\ 3 \end{bmatrix} + 6\begin{bmatrix} 2 \\ 4 \end{bmatrix} = \begin{bmatrix} 17 \\ 39 \end{bmatrix}$$
+
+So solving $A\mathbf{x} = \mathbf{b}$ means asking which combination of the columns gives $\mathbf{b}$.
+
+## Other operations and special matrices
+
+- **Addition** and **scalar multiples** work entry by entry, like vectors; only same-size matrices can be added.
+- The **transpose** $A^T$ turns rows into columns: $(A^T)_{ij} = A_{ji}$. A $2 \times 3$ matrix has a $3 \times 2$ transpose, and $(AB)^T = B^TA^T$.
+- The **identity** $I$ has 1s on the diagonal and 0s elsewhere; $AI = IA = A$, like multiplying by 1.
+- A **diagonal** matrix has zeros off the diagonal; a **symmetric** matrix equals its transpose.
+
 ## Why it works this way
 
 Multiplying matrices means **doing one transformation after another**. If $B$ rotates a vector and $A$ stretches it, then $AB$ rotates first, then stretches. The order of actions matters, which is why the order of the matrices matters.
@@ -54,6 +69,7 @@ Multiplying matrices means **doing one transformation after another**. If $B$ ro
 - $m \times n$ times $n \times p$ gives $m \times p$; inner sizes must match.
 - In general $AB \neq BA$.
 - In NumPy, use `@`, not `*`.
+- $A\mathbf{x}$ is a combination of the columns of $A$; $A^T$ swaps rows and columns; $AI = A$.
 
 ## Check yourself
 
@@ -131,6 +147,23 @@ Require: p != q and x != y
 - [ ] $[[p*y+q*x]]$
 Why: A $1 \times 2$ row times a $2 \times 1$ column is one number: $[[p]] \cdot [[x]] + [[q]] \cdot [[y]] = [[p*x+q*y]]$.
 
+### What is $\left(\begin{bmatrix} [[a]] & [[b]] & [[c]] \\ [[d]] & [[f]] & [[g]] \end{bmatrix}^T\right)_{[[i + 1]][[j + 1]]}$, the entry in row [[i + 1]], column [[j + 1]] of the transpose?
+Given: a = 1..9; b = 10..19; c = 20..29; d = 30..39; f = 40..49; g = 50..59; i = 0..2; j = 0..1
+- [x] $[[pick(3*j + i, a, b, c, d, f, g)]]$
+- [ ] $[[pick(3*(1 - j) + i, a, b, c, d, f, g)]]$
+- [ ] $[[pick(3*j + (i + 1) % 3, a, b, c, d, f, g)]]$
+- [ ] It does not exist: the transpose is $2 \times 3$
+Why: $(A^T)_{[[i + 1]][[j + 1]]} = A_{[[j + 1]][[i + 1]]}$: row [[j + 1]], column [[i + 1]] of the original, which is [[pick(3*j + i, a, b, c, d, f, g)]]. The transpose is $3 \times 2$.
+
+### $A$ has columns $\mathbf{a}_1 = ([[a]], [[c]])$ and $\mathbf{a}_2 = ([[b]], [[d]])$. What is $A\mathbf{x}$ for $\mathbf{x} = ([[x]], [[y]])$?
+Given: a = -5..5; b = -5..5; c = -5..5; d = -5..5; x = -4..4 not 0; y = -4..4 not 0
+Require: b != c and x != y
+- [x] $([[a*x + b*y]], [[c*x + d*y]])$, which is $[[x]]\mathbf{a}_1 [[+y]]\mathbf{a}_2$
+- [ ] $([[a*x + c*y]], [[b*x + d*y]])$
+- [ ] $([[a*y + b*x]], [[c*y + d*x]])$
+- [ ] $([[a*x]], [[d*y]])$
+Why: $A\mathbf{x} = [[x]]([[a]], [[c]]) [[+y]]([[b]], [[d]]) = ([[a*x + b*y]], [[c*x + d*y]])$: each entry of $\mathbf{x}$ weights one column.
+
 ### Each entry of the product $AB$ is...
 - [ ] an entry of $A$ times the matching entry of $B$
 - [x] a row of $A$ dotted with a column of $B$
@@ -186,6 +219,20 @@ Why: The inner sizes must match: $(2 \times \mathbf{3})(\mathbf{2} \times 3)$ ha
 - [ ] $(AB)_{22}$, row 2, column 2
 - [ ] $(AB)_{11}$, row 1, column 1
 Why: Entry $(i, j)$ comes from row $i$ of $A$ and column $j$ of $B$, so row 2 and column 1 give entry $(2, 1)$.
+
+### What is $AI$ for the identity matrix $I$ of the right size?
+- [ ] $I$
+- [x] $A$
+- [ ] $A^T$
+- [ ] The zero matrix
+Why: The identity acts like the number 1: $AI = IA = A$.
+
+### What is $(AB)^T$?
+- [ ] $A^TB^T$
+- [x] $B^TA^T$
+- [ ] $AB$
+- [ ] $BA$
+Why: Transposing a product reverses the order.
 
 ### In NumPy, what does `A @ B` compute?
 - [x] The matrix product $AB$

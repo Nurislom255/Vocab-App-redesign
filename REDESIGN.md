@@ -84,6 +84,12 @@ timing and power, statistical mechanics), BE 15 (adds torque and statics, elasti
 IE 14 (adds torque and statics, rotational motion, the two fluids lessons). Lesson files mark this with
 `majors:` and `weeks:` lines in their header.
 
+**Build 1.9 (2026-12-04), Linear Algebra, to review:** the first Year 1 semester 2 course, shared by every major,
+gets all 14 syllabus weeks: vectors, linear systems, matrix algebra (the pilot, now also covering transpose, identity
+and $A\mathbf{x}$ as a combination of columns), inverses and LU, determinants, vector spaces, basis and dimension,
+rank and null space, linear transformations, orthogonality, least squares, eigenvalues, diagonalisation (Markov
+chains, PageRank) and the SVD. Same test rules as the other courses.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
