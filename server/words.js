@@ -44,6 +44,109 @@ for (const [uuid, w] of Object.entries(RAW)) {
 }
 const ALL_TEXTS = [...BY_TEXT.keys()];
 
+// ---- General words (not tied to a course), grouped by theme and level ----
+const GENERAL = [];               // uuids
+const THEMES = new Map();         // theme name -> [uuid, ...]
+for (const w of WORDS.values()) {
+  if (w.subject) continue;
+  GENERAL.push(w.uuid);
+  if (w.topic) {
+    if (!THEMES.has(w.topic)) THEMES.set(w.topic, []);
+    THEMES.get(w.topic).push(w.uuid);
+  }
+}
+const DIFFICULTY = { easy: ["A1", "A2", "B1"], medium: ["B1", "B2", "C1"], hard: ["B2", "C1", "C2"] };
+const POS = ["noun", "verb", "adjective", "adverb"];
+
+// ---- Quiz helpers ----
+// A definition "gives the answer away" when it contains the word itself or a close form of it,
+// like "of or relating to rhetoric" for "rhetorical", or "peppercorns" in the meaning of "pepper".
+const tokens = (text) => text.toLowerCase().match(/[a-z]+/g) || [];
+function sharesStem(a, b) {
+  if (a.length < 4 || b.length < 4) return a === b;
+  let n = 0;
+  while (n < a.length && n < b.length && a[n] === b[n]) n++;
+  const m = Math.min(a.length, b.length);
+  return (n >= 4 && n >= m - 2) || (n >= 6 && n >= m - 3);
+}
+function givesAway(word, text) {
+  const parts = tokens(word).filter((t) => t.length >= 3);
+  return tokens(text).some((t) => parts.some((p) => sharesStem(p, t)));
+}
+// The first definition that doesn't contain the word, or null when every one does.
+const fairDefs = new Map();
+function fairDefinition(uuid) {
+  if (!fairDefs.has(uuid)) {
+    const w = WORDS.get(uuid);
+    fairDefs.set(uuid, w ? w.definitions.find((d) => !givesAway(w.word, d)) || null : null);
+  }
+  return fairDefs.get(uuid);
+}
+
+// Words matching the Quiz filters.
+//   from: "general" (themes = general-word topics) or "courses" (courses = course ids; the caller checks ownership)
+//   An empty themes/courses list means all of them. pos: a list of parts of speech; empty means all.
+// Words whose every definition gives the word away are left out.
+function quizPool({ from, themes = [], courses = [], difficulty, pos = [] }) {
+  let pool;
+  if (from === "courses") pool = courses.flatMap((id) => (SUBJECT_BY_ID.get(id) || { words: [] }).words);
+  else pool = themes.length ? themes.flatMap((t) => THEMES.get(t) || []) : GENERAL;
+  const levels = DIFFICULTY[difficulty];
+  const seen = new Set();
+  return pool.filter((u) => {
+    if (seen.has(u)) return false;
+    seen.add(u);
+    const w = WORDS.get(u);
+    if (levels && w.level && !levels.includes(w.level)) return false;
+    if (levels && !w.level && from !== "courses") return false;
+    if (pos.length && !pos.includes(w.pos)) return false;
+    return !!fairDefinition(u);
+  });
+}
+
+const LEVEL_RANK = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+const SAME_POS_MIN = 15;   // fewer same-kind words than this in the pool: allow other parts of speech
+
+// A question in the style of SAT vocabulary items. Wrong options come only from the quiz pool (the chosen
+// topics). They are the same part of speech as the answer when the pool has enough such words; in a small
+// pool, any part of speech is allowed, so the same few words don't come back in every question.
+// They are close to the answer in level (and, for meanings, in length), never another form of the
+// answer word, and words already used as wrong options in this quiz are picked last.
+function questionFrom(uuid, pool, optionCount = 4, used = new Set()) {
+  const answer = WORDS.get(uuid);
+  const definition = fairDefinition(uuid) || answer.definitions[0];
+  const rank = LEVEL_RANK[answer.level] || 4;
+  const seen = new Set([answer.lower, definition.toLowerCase()]);
+  const options = [uuid];
+  const samePos = pool.reduce((n, u) => n + (u !== uuid && WORDS.get(u).pos === answer.pos ? 1 : 0), 0);
+  const strict = samePos >= SAME_POS_MIN;
+  const picks = [];
+  for (const other of shuffle(pool.slice())) {
+    if (picks.length >= 80) break;
+    const w = WORDS.get(other);
+    if (other === uuid || seen.has(w.lower) || (strict && w.pos !== answer.pos)) continue;
+    const def = fairDefinition(other);
+    if (!def || seen.has(def.toLowerCase())) continue;
+    if (sharesStem(w.lower, answer.lower) || givesAway(w.word, definition) || givesAway(answer.word, def)) continue;
+    const levelGap = Math.abs((LEVEL_RANK[w.level] || 4) - rank);
+    const lengthGap = Math.abs(Math.log((def.length + 10) / (definition.length + 10)));
+    const posGap = w.pos === answer.pos ? 0 : 1.5;
+    const reuse = used.has(other) ? 4 : 0;
+    picks.push({ other, w, def, score: levelGap + 3 * lengthGap + posGap + reuse + Math.random() * 0.8 });
+  }
+  picks.sort((x, y) => x.score - y.score);
+  for (const p of picks) {
+    if (options.length >= optionCount) break;
+    if (seen.has(p.w.lower) || seen.has(p.def.toLowerCase())) continue;
+    seen.add(p.w.lower); seen.add(p.def.toLowerCase());
+    options.push(p.other);
+  }
+  return {
+    id: crypto.randomBytes(6).toString("hex"),
+    answer: uuid, definition, options: shuffle(options),
+  };
+}
+
 function randomInt(n) {
   return crypto.randomInt(n);
 }
@@ -107,7 +210,7 @@ function search(query, limit = 30) {
 function makeQuestion(uuid, optionCount = 4) {
   const answer = WORDS.get(uuid);
   const pool = answer.subject ? SUBJECT_BY_ID.get(answer.subject).words : [];
-  const seen = new Set([answer.lower]);
+  const seen = new Set([answer.lower, (answer.definitions[0] || "").toLowerCase()]);
   const options = [uuid];
   for (const other of shuffle(pool.slice())) {
     if (options.length >= optionCount) break;
@@ -148,5 +251,6 @@ function card(uuid, opts = {}) {
 }
 
 module.exports = {
-  SUBJECTS, SUBJECT_BY_ID, WORDS, search, makeQuestion, pickWords, card, shuffle, randomInt,
+  SUBJECTS, SUBJECT_BY_ID, WORDS, THEMES, DIFFICULTY, POS, search, makeQuestion, pickWords, card, shuffle, randomInt,
+  quizPool, questionFrom, fairDefinition,
 };

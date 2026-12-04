@@ -1,0 +1,39 @@
+<!-- Settings.svelte - preferences. For now: appearance.
+     Drafted with help from Claude (AI); reviewed and modified by the team. -->
+<script>
+  import Icon from "../lib/Icon.svelte";
+  import { prefs, setTheme } from "../lib/app.svelte.js";
+  const THEMES = [["system", "Automatic", "monitor"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
+</script>
+
+<div class="page narrow">
+  <a class="back mobile-only" href="#/profile"><Icon name="back" size={20} />Profile</a>
+  <header class="page-head"><h1>Settings</h1></header>
+
+  <h3 class="section-title">Appearance</h3>
+  <div class="themes">
+    {#each THEMES as [t, label, icon]}
+      <button class="theme card pressable" class:on={prefs.theme === t} onclick={() => setTheme(t)}>
+        <span class="preview {t}"><span></span><span></span></span>
+        <span class="row lbl"><Icon name={icon} size={16} />{label}</span>
+      </button>
+    {/each}
+  </div>
+  <p class="muted small hint">Automatic follows your device's light or dark setting.</p>
+</div>
+
+<style>
+  .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+  .theme { border: 0; display: grid; gap: 0.7rem; justify-items: center; padding: 1rem; outline: 2px solid transparent; transition: outline-color 0.2s, transform 0.35s var(--spring), box-shadow 0.25s; }
+  .theme.on { outline-color: var(--accent); }
+  .lbl { gap: 0.35rem; font-weight: 560; font-size: 0.92rem; }
+  .preview { width: 100%; max-width: 120px; aspect-ratio: 4 / 3; border-radius: 10px; display: grid; gap: 6px; padding: 10px; align-content: start; border: 0.5px solid var(--line-2); }
+  .preview span { height: 8px; border-radius: 4px; }
+  .preview span:last-child { width: 60%; }
+  .preview.light { background: #f5f5f7; } .preview.light span { background: #d1d1d6; }
+  .preview.dark { background: #1c1c1e; } .preview.dark span { background: #48484a; }
+  .preview.system { background: linear-gradient(135deg, #f5f5f7 50%, #1c1c1e 50%); } .preview.system span { background: #8e8e93; }
+  .hint { margin: 0.8rem 0.2rem; }
+  .mobile-only { display: none; }
+  @media (max-width: 760px) { .mobile-only { display: inline-flex; } }
+</style>

@@ -1,0 +1,151 @@
+// app.svelte.js - shared app state: session, router, server calls with caching, theme, toasts.
+// Drafted with help from Claude (AI); reviewed and modified by the team.
+
+// ---------------------------------------------------------------------------
+// Session
+// ---------------------------------------------------------------------------
+export const session = $state({
+  token: localStorage.getItem("va-token"),
+  user: null,
+  subjects: [],
+  ready: false,
+});
+
+export function setToken(token) {
+  session.token = token;
+  try { token ? localStorage.setItem("va-token", token) : localStorage.removeItem("va-token"); } catch { /* private mode */ }
+}
+
+// ---------------------------------------------------------------------------
+// Server calls
+// ---------------------------------------------------------------------------
+export async function api(path, body) {
+  const res = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json", ...(session.token ? { Authorization: "Bearer " + session.token } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => null);
+  if (!res) throw new Error("Can't reach the server. Check your connection.");
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && session.token) {
+    setToken(null);
+    session.user = null;
+    clearCache();
+  }
+  if (!res.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
+
+// Runs a server call and shows its error as a toast. Returns null on error.
+export async function attempt(path, body) {
+  try { return await api(path, body); } catch (err) { toast(err.message, "error"); return null; }
+}
+
+// Cached GET: shows the last known data at once, then refreshes it in the background.
+// Pages never wait on a blank screen: while there's no data yet they show placeholders.
+const cache = new Map();
+export function resource(path) {
+  const r = $state({ data: cache.get(path) ?? null, loading: !cache.has(path), error: null });
+  api(path)
+    .then((d) => { cache.set(path, d); r.data = d; r.error = null; })
+    .catch((e) => { r.error = e.message; })
+    .finally(() => { r.loading = false; });
+  return r;
+}
+export function prefetch(path) {
+  if (!cache.has(path) && session.token) api(path).then((d) => cache.set(path, d)).catch(() => {});
+}
+export function invalidate(...prefixes) {
+  for (const key of [...cache.keys()]) if (prefixes.some((p) => key.startsWith(p))) cache.delete(key);
+}
+function clearCache() { cache.clear(); }
+
+export async function refreshUser() {
+  const { user } = await api("/api/me");
+  session.user = user;
+  return user;
+}
+
+export async function boot() {
+  try {
+    if (session.token) {
+      await refreshUser();
+      const { subjects } = await api("/api/subjects");
+      session.subjects = subjects;
+    }
+  } catch {
+    setToken(null);
+    session.user = null;
+  }
+  session.ready = true;
+}
+
+export async function signedIn(token, user) {
+  setToken(token);
+  clearCache();
+  session.user = user;
+  await boot();
+}
+
+export async function signOut() {
+  await attempt("/api/logout", {});
+  setToken(null);
+  clearCache();
+  session.user = null;
+  go("#/");
+}
+
+// ---------------------------------------------------------------------------
+// Router: #/name/arg1/arg2
+// ---------------------------------------------------------------------------
+export const route = $state({ name: "", args: [] });
+function readHash() {
+  const [, name = "", ...args] = (location.hash || "#/").split("/");
+  route.name = name;
+  route.args = args.map(decodeURIComponent);
+}
+readHash();
+addEventListener("hashchange", () => { readHash(); scrollTo({ top: 0 }); });
+export function go(hash) { location.hash = hash; }
+
+// ---------------------------------------------------------------------------
+// Theme: system, light or dark
+// ---------------------------------------------------------------------------
+export const prefs = $state({ theme: localStorage.getItem("va-theme") || "system" });
+const media = matchMedia("(prefers-color-scheme: dark)");
+export function applyTheme() {
+  const dark = prefs.theme === "dark" || (prefs.theme === "system" && media.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+media.addEventListener("change", applyTheme);
+export function setTheme(t) {
+  prefs.theme = t;
+  localStorage.setItem("va-theme", t);
+  // A short cross-fade instead of a hard flash, where the browser supports it.
+  if (document.startViewTransition) document.startViewTransition(applyTheme);
+  else applyTheme();
+}
+
+// ---------------------------------------------------------------------------
+// Toasts
+// ---------------------------------------------------------------------------
+export const toasts = $state([]);
+let toastId = 0;
+export function toast(message, kind = "info") {
+  const id = ++toastId;
+  toasts.push({ id, message, kind });
+  setTimeout(() => {
+    const i = toasts.findIndex((t) => t.id === id);
+    if (i !== -1) toasts.splice(i, 1);
+  }, 3200);
+}
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+export const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+export const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+export function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}

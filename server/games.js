@@ -619,86 +619,149 @@ setInterval(() => {
 }, 60000).unref();
 
 // ---------------------------------------------------------------------------
-// Single-player quiz (Learn Subjects): one question at a time, console-game rules
+// Quiz (single player): 10 questions, no hard time limit.
+// Each question goes one of two ways, chosen by the server (half each): show a word and pick its meaning,
+// or show a meaning and pick the word.
+// A right answer earns the word's level points, plus a bonus within 12 s. A wrong answer earns nothing.
+// The only hint removes one wrong option and costs 10 points at once, whether or not the answer is then right.
 // ---------------------------------------------------------------------------
-const SOLO_QUESTIONS = 10;
-const SOLO_COINS = 10, SOLO_FAST_BONUS = 5, SOLO_FAST_MS = 5000, SOLO_PERFECT = 20;
-const HINT_LETTER = 3, HINT_HALF = 5;
-const solos = new Map();   // userId -> quiz
+const QUIZ_COUNT = 10;
+const QUIZ_BONUS_MS = 12000, QUIZ_BONUS = 5, QUIZ_HINT_COST = 10, QUIZ_MAX_HINTS = 2;
+const LEVEL_POINTS = { A1: 10, A2: 10, B1: 20, B2: 20, C1: 30, C2: 30 };
+const quizzes = new Map();   // userId -> quiz
 
-function soloStart(user, subjectId) {
-  if (!P.unlockedIds(user.id).includes(subjectId)) throw new UserError("Unlock this library first.");
-  const quiz = { subject: subjectId, words: W.pickWords([subjectId], SOLO_QUESTIONS), n: 0, correct: 0, coins: 0, q: null };
-  solos.set(user.id, quiz);
-  return { total: quiz.words.length, subject: W.SUBJECT_BY_ID.get(subjectId).name };
+function levelPoints(uuid) {
+  return LEVEL_POINTS[W.WORDS.get(uuid).level] || 20;
 }
 
-function soloNext(user) {
-  const quiz = solos.get(user.id);
-  if (!quiz) throw new UserError("Start a quiz first.");
-  if (quiz.q && !quiz.q.done) return soloView(quiz);
-  if (quiz.n >= quiz.words.length) throw new UserError("The quiz is over.");
-  const q = W.makeQuestion(quiz.words[quiz.n], 4);
-  quiz.n++;
-  quiz.q = { ...q, shownAt: now(), removed: [], letter: null, done: false };
-  return soloView(quiz);
+function quizStart(user, body) {
+  const from = body.from === "courses" ? "courses" : "general";
+  const owned = P.unlockedIds(user.id);
+  const list = (v) => (Array.isArray(v) ? v.map(String).slice(0, 100) : []);
+  let courses = [], themes = [];
+  if (from === "courses") {
+    courses = list(body.courses).filter((id) => owned.includes(id));
+    if (!courses.length) courses = owned;
+    if (!courses.length) throw new UserError("Unlock a course first.");
+  } else themes = list(body.themes).filter((t) => W.THEMES.has(t));
+  const difficulty = W.DIFFICULTY[body.difficulty] ? body.difficulty : null;
+  const pos = list(body.pos).filter((p) => W.POS.includes(p));
+  const pool = W.quizPool({ from, themes, courses, difficulty, pos });
+  // Without a difficulty, mix A, B and C words evenly (most dictionary words are C2,
+  // so a plain random pick would make almost every question very hard).
+  const buckets = new Map();
+  for (const u of pool) {
+    const key = difficulty ? "all" : (W.WORDS.get(u).level || "?")[0];
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(u);
+  }
+  const lists = [...buckets.values()].map((l) => W.shuffle(l.slice()));
+  const seen = new Set();
+  const words = [];
+  for (let i = 0; words.length < QUIZ_COUNT && lists.some((l) => i < l.length); i++) {
+    for (const l of W.shuffle(lists.slice())) {
+      if (i >= l.length || words.length >= QUIZ_COUNT) continue;
+      const t = W.WORDS.get(l[i]).lower;
+      if (seen.has(t)) continue;
+      seen.add(t); words.push(l[i]);
+    }
+  }
+  W.shuffle(words);
+  if (words.length < QUIZ_COUNT) throw new UserError("Not enough words match these filters. Try a wider choice.");
+  // Half the questions go each way, in random order.
+  const dirs = W.shuffle(words.map((_, i) => (i % 2 ? "word" : "meaning")));
+  quizzes.set(user.id, { words, dirs, pool, used: new Set(), n: 0, score: 0, correct: 0, q: null });
+  const names = from === "courses" ? courses.map((id) => W.SUBJECT_BY_ID.get(id).name) : themes;
+  const title = names.length === 1 ? names[0]
+    : from === "courses" ? (courses.length === owned.length ? "All your courses" : names.length + " courses")
+    : names.length ? names.length + " topics" : "General words";
+  return { total: words.length, title };
 }
 
-function soloView(quiz) {
+// dir "word": the prompt is a word and the options are meanings.
+// dir "meaning": the prompt is a meaning and the options are words.
+function quizView(quiz) {
   const q = quiz.q;
+  const w = W.WORDS.get(q.answer);
+  const asWord = q.dir === "word";
   return {
-    number: quiz.n, total: quiz.words.length, id: q.id, definition: W.WORDS.get(q.answer).definitions[0],
-    options: q.options.map((u) => ({ id: u, text: W.WORDS.get(u).word, removed: q.removed.includes(u) })),
-    letter: q.letter, limitMs: ANSWER_MS,
+    number: quiz.n, total: quiz.words.length, id: q.id, dir: q.dir,
+    prompt: asWord ? w.word : q.definition, level: w.level, pos: w.pos,
+    options: q.options.map((u) => {
+      const o = W.WORDS.get(u);
+      return { id: u, text: asWord ? (u === q.answer ? q.definition : W.fairDefinition(u) || o.definitions[0]) : o.word, removed: q.removed.includes(u) };
+    }),
+    hints: q.removed.length, maxHints: QUIZ_MAX_HINTS, hintCost: QUIZ_HINT_COST,
+    points: levelPoints(q.answer), bonus: QUIZ_BONUS, bonusMs: QUIZ_BONUS_MS, score: quiz.score,
   };
 }
 
-function soloHint(user, type) {
-  const quiz = solos.get(user.id);
-  if (!quiz || !quiz.q || quiz.q.done) throw new UserError("There's no question to give a hint for.");
-  const q = quiz.q;
-  if (type === "letter") {
-    if (q.letter) throw new UserError("You already used this hint.");
-    if (!P.spendCoins(user.id, HINT_LETTER)) throw new UserError("Not enough coins for this hint.");
-    q.letter = W.WORDS.get(q.answer).word[0];
-  } else if (type === "half") {
-    if (q.removed.length) throw new UserError("You already used this hint.");
-    if (!P.spendCoins(user.id, HINT_HALF)) throw new UserError("Not enough coins for this hint.");
-    q.removed = W.shuffle(q.options.filter((o) => o !== q.answer)).slice(0, 2);
-  } else throw new UserError("Unknown hint.");
-  return soloView(quiz);
+function quizNext(user) {
+  const quiz = quizzes.get(user.id);
+  if (!quiz) throw new UserError("Start a quiz first.");
+  if (quiz.q && !quiz.q.done) return quizView(quiz);
+  if (quiz.n >= quiz.words.length) throw new UserError("The quiz is over.");
+  const q = W.questionFrom(quiz.words[quiz.n], quiz.pool, 4, quiz.used);
+  q.options.forEach((o) => { if (o !== q.answer) quiz.used.add(o); });
+  quiz.q = { ...q, dir: quiz.dirs[quiz.n], shownAt: now(), removed: [], done: false };
+  quiz.n++;
+  return quizView(quiz);
 }
 
-function soloAnswer(user, choice, deviceMs) {
-  const quiz = solos.get(user.id);
+// Removes one wrong option. The cost comes off the score straight away.
+function quizHint(user) {
+  const quiz = quizzes.get(user.id);
+  if (!quiz || !quiz.q || quiz.q.done) throw new UserError("There's no question to give a hint for.");
+  const q = quiz.q;
+  if (q.removed.length >= QUIZ_MAX_HINTS) throw new UserError("You can remove at most " + QUIZ_MAX_HINTS + " options.");
+  const left = q.options.filter((o) => o !== q.answer && !q.removed.includes(o));
+  q.removed.push(left[W.randomInt(left.length)]);
+  quiz.score -= QUIZ_HINT_COST;
+  return quizView(quiz);
+}
+
+function quizAnswer(user, choice, deviceMs) {
+  const quiz = quizzes.get(user.id);
   if (!quiz || !quiz.q || quiz.q.done) throw new UserError("There's no question to answer.");
   const q = quiz.q;
   if (!q.options.includes(choice) || q.removed.includes(choice)) throw new UserError("Pick one of the answers shown.");
   q.done = true;
-  const t = fairTime(user.id, q.shownAt, deviceMs, 60000);
+  const t = fairTime(user.id, q.shownAt, deviceMs, 10 * 60000);
   const correct = choice === q.answer;
-  let coins = 0;
+  let points = 0, bonus = 0;
   if (correct) {
     quiz.correct++;
-    if (t.ms <= ANSWER_MS) coins = SOLO_COINS + (t.ms <= SOLO_FAST_MS ? SOLO_FAST_BONUS : 0);
+    points = levelPoints(q.answer);
+    if (t.ms <= QUIZ_BONUS_MS) bonus = QUIZ_BONUS;
   }
-  quiz.coins += coins;
+  quiz.score += points + bonus;
   P.recordAnswer(user.id, q.answer, correct);
-  P.addCoins(user.id, coins);
-  const result = { correct, answer: q.answer, coins, seconds: Math.round(t.ms / 100) / 10, card: W.card(q.answer) };
+  const result = {
+    correct, answer: q.answer, points, bonus, hintCost: q.removed.length * QUIZ_HINT_COST, score: quiz.score,
+    seconds: Math.round(t.ms / 100) / 10, card: W.card(q.answer), meaning: q.definition, saved: P.savedIn(user.id, q.answer),
+  };
   if (quiz.n >= quiz.words.length) {
-    const perfect = quiz.correct === quiz.words.length ? SOLO_PERFECT : 0;
-    const xp = 10 + quiz.correct * 5;
-    P.recordGame(user.id, { mode: "solo", opponents: "solo", score: quiz.correct, correct: quiz.correct,
-      coins: perfect, xp, players: 1, place: 1 });
-    result.summary = { correct: quiz.correct, total: quiz.words.length, coins: quiz.coins + perfect, perfect: perfect > 0, xp };
-    solos.delete(user.id);
+    const final = Math.max(0, quiz.score);      // hints can push the running score below zero; rewards can't go negative
+    const coins = Math.round(final / 10);
+    P.recordGame(user.id, { mode: "quiz", opponents: "solo", score: final, correct: quiz.correct,
+      coins, xp: final, players: 1, place: 1 });
+    result.summary = { correct: quiz.correct, total: quiz.words.length, score: final, coins, xp: final };
+    quizzes.delete(user.id);
   }
   return result;
 }
 
+function quizOptions(user) {
+  const owned = new Set(P.unlockedIds(user.id));
+  return {
+    courses: W.SUBJECTS.filter((s) => owned.has(s.id)).map((s) => ({ id: s.id, name: s.name })),
+    themes: [...W.THEMES.entries()].filter(([, l]) => l.length >= 40).map(([name]) => name).sort(),
+    difficulties: Object.keys(W.DIFFICULTY), pos: W.POS,
+  };
+}
+
 module.exports = {
   playBots, joinQueue, leaveQueue, createLobby, joinLobby, lobbySettings, startLobby, backToLobby,
-  leave, answer, chooseCard, matchAttempt, current, soloStart, soloNext, soloHint, soloAnswer, fairTime,
-  MODES,
+  leave, answer, chooseCard, matchAttempt, current, fairTime, MODES,
+  quizStart, quizNext, quizHint, quizAnswer, quizOptions,
 };

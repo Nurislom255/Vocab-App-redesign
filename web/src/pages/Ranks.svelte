@@ -1,0 +1,67 @@
+<!-- Ranks.svelte - leaderboards: XP today, this week, all time, and longest streaks.
+     Drafted with help from Claude (AI); reviewed and modified by the team. -->
+<script>
+  import { fly } from "svelte/transition";
+  import { cubicOut } from "svelte/easing";
+  import Icon from "../lib/Icon.svelte";
+  import { session, resource, prefetch } from "../lib/app.svelte.js";
+
+  const TABS = [["daily", "Today"], ["weekly", "This week"], ["total", "All time"], ["streak", "Streaks"]];
+  let tab = $state("weekly");
+  let board = $state(resource("/api/leaderboard?tab=weekly"));
+  function pick(t) { tab = t; board = resource("/api/leaderboard?tab=" + t); }
+  TABS.forEach(([t]) => prefetch("/api/leaderboard?tab=" + t));
+  const unit = $derived(tab === "streak" ? "days" : "XP");
+</script>
+
+<div class="page narrow">
+  <header class="page-head">
+    <h1>Ranks</h1>
+    <p class="muted">{tab === "streak" ? "Longest active daily streaks." : "XP earned from games and learning."}</p>
+  </header>
+  <div class="segmented" role="tablist">
+    {#each TABS as [t, label]}<button role="tab" aria-selected={tab === t} class:on={tab === t} onclick={() => pick(t)}>{label}</button>{/each}
+  </div>
+
+  {#if session.user.guest}
+    <div class="card guest"><Icon name="user" size={20} /><p>Guests don't appear on the board. <a href="#/profile">Create an account</a> to get ranked.</p></div>
+  {/if}
+
+  <div class="card board">
+    {#if board.loading && !board.data}
+      {#each Array(6) as _}<div class="r"><div class="sk" style="height: 26px; flex: 1"></div></div>{/each}
+    {:else if board.data && board.data.rows.length}
+      {#key tab}
+        {#each board.data.rows as r, i (r.rank + r.name)}
+          <div class="r" class:me={r.me} in:fly={{ y: 8, duration: 320, delay: Math.min(i, 10) * 30, easing: cubicOut }}>
+            <span class="rank" class:top={r.rank <= 3} data-rank={r.rank}>{r.rank}</span>
+            <span class="av">{r.name[0].toUpperCase()}</span>
+            <span class="name">{r.name}{#if r.me}<small> (you)</small>{/if}</span>
+            <span class="val">{r.value}<small> {unit}</small></span>
+          </div>
+        {/each}
+      {/key}
+    {:else}
+      <p class="empty muted">Nobody here yet. Play a round to take first place.</p>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .segmented { margin-bottom: 1rem; }
+  .guest { display: flex; gap: 0.7rem; align-items: center; margin-bottom: 1rem; padding: 0.9rem 1.1rem; color: var(--text-2); }
+  .board { padding: 0.4rem; }
+  .r { display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 0.8rem; border-radius: 12px; }
+  .r.me { background: var(--accent-soft); }
+  .rank { width: 28px; text-align: center; font-weight: 650; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .rank.top { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 0.85rem; }
+  .rank[data-rank="1"] { background: linear-gradient(140deg, #ffd60a, #ff9f0a); }
+  .rank[data-rank="2"] { background: linear-gradient(140deg, #d1d1d6, #8e8e93); }
+  .rank[data-rank="3"] { background: linear-gradient(140deg, #e3a06b, #b0602b); }
+  .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); font-weight: 650; font-size: 0.85rem; }
+  .name { flex: 1; font-weight: 560; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name small { color: var(--text-2); font-weight: 400; }
+  .val { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .val small { color: var(--text-2); font-weight: 400; }
+  .empty { padding: 2rem; text-align: center; }
+</style>

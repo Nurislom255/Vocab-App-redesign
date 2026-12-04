@@ -1,0 +1,60 @@
+<!-- Play.svelte - the list of games. Each game opens its own setup with only the options it needs.
+     #/play            -> game list
+     #/play/quiz       -> Quiz setup
+     #/play/quiz/go    -> Quiz with the last (or default) settings
+     Drafted with help from Claude (AI); reviewed and modified by the team. -->
+<script>
+  import { fly } from "svelte/transition";
+  import { cubicOut } from "svelte/easing";
+  import Icon from "../lib/Icon.svelte";
+  import QuizSetup from "./QuizSetup.svelte";
+  import Quiz from "./Quiz.svelte";
+
+  let { args = [] } = $props();
+  const games = [
+    { id: "quiz", name: "Quiz", icon: "bolt", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
+    { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Blitz or Classic.", ready: false },
+    { id: "matching", name: "Matching", icon: "link", tint: "green", who: "Solo or 4 players", text: "Match 13 words to their meanings, fast.", ready: false },
+    { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", who: "Solo or 4 players", text: "Memorize words against the clock, then test yourself.", ready: false },
+  ];
+</script>
+
+{#if args[0] === "quiz" && args[1] === "go"}
+  <Quiz useDefaults={args[2] === "now"} />
+{:else if args[0] === "quiz"}
+  <QuizSetup />
+{:else}
+  <div class="page">
+    <header class="page-head">
+      <h1>Play</h1>
+      <p class="muted">Pick a game. Each one only asks what it needs.</p>
+    </header>
+    <div class="games">
+      {#each games as g, i (g.id)}
+        <svelte:element this={g.ready ? "a" : "div"} href={g.ready ? "#/play/" + g.id : undefined}
+          class="card game {g.ready ? 'pressable' : 'soon'}" in:fly={{ y: 14, duration: 420, delay: i * 60, easing: cubicOut }}>
+          <span class="g-icon {g.tint}"><Icon name={g.icon} size={26} /></span>
+          <div class="g-text">
+            <div class="row"><h3>{g.name}</h3><span class="pill">{g.who}</span></div>
+            <p class="muted small">{g.text}</p>
+          </div>
+          {#if g.ready}<span class="g-go"><Icon name="chevron" size={20} /></span>{:else}<span class="pill gold">Next build</span>{/if}
+        </svelte:element>
+      {/each}
+    </div>
+  </div>
+{/if}
+
+<style>
+  .games { display: grid; gap: 0.8rem; }
+  .game { display: flex; align-items: center; gap: 1rem; color: var(--text); padding: 1.15rem 1.25rem; }
+  .game.soon { opacity: 0.62; }
+  .g-icon { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #fff; flex: none; }
+  .g-icon.blue { background: linear-gradient(140deg, #5ac8fa, #007aff); }
+  .g-icon.orange { background: linear-gradient(140deg, #ffcc00, #ff9500); }
+  .g-icon.green { background: linear-gradient(140deg, #34c759, #00a86b); }
+  .g-icon.purple { background: linear-gradient(140deg, #bf5af2, #5e5ce6); }
+  .g-text { flex: 1; display: grid; gap: 0.2rem; min-width: 0; }
+  .g-go { color: var(--text-3); transition: transform 0.4s var(--spring); }
+  .game:hover .g-go { transform: translateX(3px); }
+</style>

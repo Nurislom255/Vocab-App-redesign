@@ -1,4 +1,4 @@
-// players.js - accounts, coins, libraries, favourites, learning progress, dashboard, leaderboard.
+// players.js - accounts, coins, libraries, saved-word folders, learning progress, dashboard, leaderboard.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 "use strict";
 
@@ -148,6 +148,8 @@ function addXP(userId, xp) {
   if (!xp) return;
   run(`INSERT INTO weekly_xp (user_id, week, xp) VALUES (?, ?, ?)
        ON CONFLICT(user_id, week) DO UPDATE SET xp = xp + excluded.xp`, userId, weekKey(), xp);
+  run(`INSERT INTO daily_xp (user_id, day, xp) VALUES (?, ?, ?)
+       ON CONFLICT(user_id, day) DO UPDATE SET xp = xp + excluded.xp`, userId, dayKey(), xp);
 }
 
 function library(user) {
@@ -175,7 +177,7 @@ function wordCard(userId, uuid) {
   const locked = isLockedFor(userId, uuid);
   const c = W.card(uuid, { locked });
   if (!c) return null;
-  c.favourite = !!one("SELECT 1 AS f FROM favourites WHERE user_id = ? AND word_uuid = ?", userId, uuid);
+  c.saved = savedIn(userId, uuid);
   c.subjectName = c.subject ? W.SUBJECT_BY_ID.get(c.subject).name : null;
   return c;
 }
@@ -183,28 +185,90 @@ function wordCard(userId, uuid) {
 function searchWords(userId, q) {
   const { exact, similar } = W.search(q);
   const owned = new Set(unlockedIds(userId));
-  const favs = new Set(all("SELECT word_uuid FROM favourites WHERE user_id = ?", userId).map((r) => r.word_uuid));
+  const favs = new Set(all("SELECT s.word_uuid FROM saved_words s JOIN folders f ON f.id = s.folder_id WHERE f.user_id = ?", userId).map((r) => r.word_uuid));
   const toCard = (uuid) => {
     const w = W.WORDS.get(uuid);
     const c = W.card(uuid, { locked: !!(w.subject && !owned.has(w.subject)) });
-    c.favourite = favs.has(uuid);
+    c.isSaved = favs.has(uuid);
     c.subjectName = c.subject ? W.SUBJECT_BY_ID.get(c.subject).name : null;
     return c;
   };
   return { query: String(q || "").trim(), exact: exact.map(toCard), similar: similar.map(toCard) };
 }
 
-function setFavourite(userId, uuid, on) {
-  if (!W.WORDS.has(uuid)) throw new UserError("That word doesn't exist.");
-  if (isLockedFor(userId, uuid)) throw new UserError("Unlock this library to save its words.");
-  if (on) run("INSERT OR IGNORE INTO favourites (user_id, word_uuid, added_at) VALUES (?, ?, ?)", userId, uuid, Date.now());
-  else run("DELETE FROM favourites WHERE user_id = ? AND word_uuid = ?", userId, uuid);
-  return on;
+// Folders of saved words ------------------------------------------------------
+const MAX_FOLDERS = 50, DEFAULT_FOLDER = "Saved words";
+
+function cleanFolderName(name) {
+  const n = String(name || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!n) throw new UserError("Give the folder a name.");
+  return n;
 }
 
-function favourites(userId) {
-  return all("SELECT word_uuid FROM favourites WHERE user_id = ? ORDER BY added_at DESC", userId)
-    .map((r) => wordCard(userId, r.word_uuid)).filter(Boolean);
+function ownFolder(userId, id) {
+  const f = one("SELECT * FROM folders WHERE id = ? AND user_id = ?", Number(id), userId);
+  if (!f) throw new UserError("That folder doesn't exist.");
+  return f;
+}
+
+// The folder the Save button uses: the one picked most recently. Made on first use.
+function defaultFolder(userId) {
+  const f = one("SELECT * FROM folders WHERE user_id = ? ORDER BY used_at DESC, id DESC LIMIT 1", userId);
+  if (f) return f;
+  return createFolder(userId, DEFAULT_FOLDER);
+}
+
+function createFolder(userId, name) {
+  name = cleanFolderName(name);
+  if (one("SELECT COUNT(*) AS n FROM folders WHERE user_id = ?", userId).n >= MAX_FOLDERS) throw new UserError("You have the most folders allowed (" + MAX_FOLDERS + ").");
+  if (one("SELECT 1 AS x FROM folders WHERE user_id = ? AND lower(name) = lower(?)", userId, name)) throw new UserError("You already have a folder called " + name + ".");
+  const t = Date.now();
+  const r = run("INSERT INTO folders (user_id, name, created_at, used_at) VALUES (?, ?, ?, ?)", userId, name, t, t);
+  return one("SELECT * FROM folders WHERE id = ?", Number(r.lastInsertRowid));
+}
+
+function renameFolder(userId, id, name) {
+  const f = ownFolder(userId, id);
+  name = cleanFolderName(name);
+  if (one("SELECT 1 AS x FROM folders WHERE user_id = ? AND lower(name) = lower(?) AND id <> ?", userId, name, f.id)) throw new UserError("You already have a folder called " + name + ".");
+  run("UPDATE folders SET name = ? WHERE id = ?", name, f.id);
+}
+
+function deleteFolder(userId, id) {
+  const f = ownFolder(userId, id);
+  run("DELETE FROM saved_words WHERE folder_id = ?", f.id);
+  run("DELETE FROM folders WHERE id = ?", f.id);
+}
+
+function folders(userId) {
+  const list = all(`SELECT f.id, f.name, f.used_at, COUNT(s.word_uuid) AS count FROM folders f
+    LEFT JOIN saved_words s ON s.folder_id = f.id WHERE f.user_id = ? GROUP BY f.id ORDER BY f.created_at, f.id`, userId);
+  const def = list.reduce((best, f) => (!best || f.used_at > best.used_at || (f.used_at === best.used_at && f.id > best.id) ? f : best), null);
+  return { folders: list.map(({ id, name, count }) => ({ id, name, count })), defaultId: def ? def.id : null, defaultName: def ? def.name : DEFAULT_FOLDER };
+}
+
+function savedIn(userId, uuid) {
+  return all("SELECT f.id FROM saved_words s JOIN folders f ON f.id = s.folder_id WHERE f.user_id = ? AND s.word_uuid = ?", userId, uuid).map((r) => r.id);
+}
+
+// Adds a word to a folder (the default one when none is given) or takes it out.
+// Picking a folder makes it the default for the next Save.
+function saveWord(userId, uuid, folderId, on) {
+  if (!W.WORDS.has(uuid)) throw new UserError("That word doesn't exist.");
+  if (isLockedFor(userId, uuid)) throw new UserError("Unlock this library to save its words.");
+  const f = folderId ? ownFolder(userId, folderId) : defaultFolder(userId);
+  if (on) {
+    run("INSERT OR IGNORE INTO saved_words (folder_id, word_uuid, added_at) VALUES (?, ?, ?)", f.id, uuid, Date.now());
+    run("UPDATE folders SET used_at = ? WHERE id = ?", Date.now(), f.id);
+  } else run("DELETE FROM saved_words WHERE folder_id = ? AND word_uuid = ?", f.id, uuid);
+  return { folder: f.id, saved: savedIn(userId, uuid), ...folders(userId) };
+}
+
+function folderWords(userId, id) {
+  const f = ownFolder(userId, id);
+  const words = all("SELECT word_uuid FROM saved_words WHERE folder_id = ? ORDER BY added_at DESC", f.id)
+    .map((r) => W.card(r.word_uuid)).filter(Boolean);
+  return { id: f.id, name: f.name, words };
 }
 
 // ---------------------------------------------------------------------------
@@ -327,7 +391,7 @@ function dashboard(user) {
     user: publicUser(user),
     totals: { ...totals, accuracy: totals.correct + totals.wrong ? Math.round((100 * totals.correct) / (totals.correct + totals.wrong)) : null },
     subjects, weakest, weakWords, recent, dueNow, weeklyXP: week ? week.xp : 0, weeklyRank: rank,
-    favourites: one("SELECT COUNT(*) AS n FROM favourites WHERE user_id = ?", user.id).n,
+    favourites: one("SELECT COUNT(DISTINCT s.word_uuid) AS n FROM saved_words s JOIN folders f ON f.id = s.folder_id WHERE f.user_id = ?", user.id).n,
     libraries: { owned: unlockedIds(user.id).length, total: W.SUBJECTS.length },
   };
 }
@@ -336,6 +400,9 @@ function dashboard(user) {
 // Leaderboard (accounts only; guests don't appear)
 // ---------------------------------------------------------------------------
 const BOARDS = {
+  daily:    { sql: "SELECT u.id, u.name, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN daily_xp x ON x.user_id = u.id AND x.day = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP today", day: true },
+  total:    { sql: "SELECT u.id, u.name, (SELECT COALESCE(SUM(xp), 0) FROM weekly_xp w WHERE w.user_id = u.id) AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Total XP" },
+  streak:   { sql: "SELECT u.id, u.name, u.streak AS value FROM users u WHERE u.is_guest = 0 AND u.streak > 0 ORDER BY value DESC, u.id", label: "Day streak" },
   rating:   { sql: "SELECT u.id, u.name, u.rating AS value FROM users u WHERE u.is_guest = 0 AND u.games_played > 0 ORDER BY value DESC, u.id", label: "Rating" },
   weekly:   { sql: "SELECT u.id, u.name, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN weekly_xp x ON x.user_id = u.id AND x.week = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP this week", week: true },
   mastered: { sql: "SELECT u.id, u.name, (SELECT COUNT(*) FROM word_stats s WHERE s.user_id = u.id AND s.mastered = 1) AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Words mastered" },
@@ -345,12 +412,20 @@ const BOARDS = {
 function leaderboardRows(tab) {
   const b = BOARDS[tab];
   if (!b) throw new UserError("Unknown leaderboard.");
-  return b.week ? all(b.sql, weekKey()) : all(b.sql);
+  return b.week ? all(b.sql, weekKey()) : b.day ? all(b.sql, dayKey()) : all(b.sql);
 }
 
+// Weekly rank without loading the whole board: 1 + players with more XP (ties broken by id).
 function leaderboardRank(tab, userId) {
-  const i = leaderboardRows(tab).findIndex((r) => r.id === userId);
-  return i === -1 ? null : i + 1;
+  if (tab !== "weekly") {
+    const i = leaderboardRows(tab).findIndex((r) => r.id === userId);
+    return i === -1 ? null : i + 1;
+  }
+  const week = weekKey();
+  const mine = one("SELECT xp FROM weekly_xp WHERE user_id = ? AND week = ?", userId, week);
+  if (!mine || mine.xp <= 0) return null;
+  return 1 + one(`SELECT COUNT(*) AS n FROM weekly_xp x JOIN users u ON u.id = x.user_id
+      WHERE x.week = ? AND u.is_guest = 0 AND (x.xp > ? OR (x.xp = ? AND u.id < ?))`, week, mine.xp, mine.xp, userId).n;
 }
 
 function leaderboard(tab, userId, limit = 50) {
@@ -367,6 +442,6 @@ function leaderboard(tab, userId, limit = 50) {
 module.exports = {
   UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
-  wordCard, searchWords, setFavourite, favourites, recordAnswer, learnCards, reviewCard,
+  wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
   recordGame, ratingChanges, dashboard, leaderboard, dayKey, weekKey,
 };

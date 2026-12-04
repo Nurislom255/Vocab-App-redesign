@@ -1,10 +1,11 @@
-// live.js - one live stream (Server-Sent Events) per signed-in browser, plus connection-delay pings.
+// live.js - live streams (Server-Sent Events) per player, plus connection-delay pings.
+// A player can have several tabs open; every tab gets the same events.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 "use strict";
 
 const crypto = require("crypto");
 
-const streams = new Map();     // userId -> { res, pings: Map(id -> sentAt), rtts: [] }
+const players = new Map();     // userId -> { conns: Set(res), pings: Map(id -> sentAt), rtts: [] }
 let onDisconnect = () => {};
 
 function open(userId, req, res) {
@@ -14,57 +15,56 @@ function open(userId, req, res) {
     Connection: "keep-alive",
     "X-Accel-Buffering": "no",
   });
-  const old = streams.get(userId);
-  if (old) old.res.end();                       // only the newest tab stays live
-  const entry = { res, pings: new Map(), rtts: old ? old.rtts : [] };
-  streams.set(userId, entry);
-  send(userId, "hello", { t: Date.now() });
+  let p = players.get(userId);
+  if (!p) { p = { conns: new Set(), pings: new Map(), rtts: [] }; players.set(userId, p); }
+  p.conns.add(res);
+  res.write("event: hello\ndata: {}\n\n");
   req.on("close", () => {
-    if (streams.get(userId) === entry) {
-      streams.delete(userId);
+    p.conns.delete(res);
+    if (!p.conns.size && players.get(userId) === p) {
+      players.delete(userId);
       onDisconnect(userId);
     }
   });
 }
 
-// Sends an event and returns the time it was written (used as "question shown" on the server side).
+// Sends an event to every open tab and returns the time it was written (used as "question shown").
 function send(userId, event, data) {
-  const s = streams.get(userId);
-  if (!s) return null;
-  s.res.write("event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n");
+  const p = players.get(userId);
+  if (!p || !p.conns.size) return null;
+  const msg = "event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n";
+  for (const res of p.conns) res.write(msg);
   return Date.now();
 }
 
 function isOnline(userId) {
-  return streams.has(userId);
+  return players.has(userId);
 }
 
 // Round trip = server sends "ping" down the stream, browser answers with POST /api/pong.
-// The server measures it itself, so a player can't report a fake value.
 function pong(userId, id) {
-  const s = streams.get(userId);
-  if (!s || !s.pings.has(id)) return;
-  const rtt = Date.now() - s.pings.get(id);
-  s.pings.delete(id);
-  s.rtts.push(rtt);
-  if (s.rtts.length > 7) s.rtts.shift();
+  const p = players.get(userId);
+  if (!p || !p.pings.has(id)) return;
+  p.rtts.push(Date.now() - p.pings.get(id));
+  p.pings.delete(id);
+  if (p.rtts.length > 7) p.rtts.shift();
 }
 
 // Median of the last few pings; 300 ms until we have a measurement.
 function rtt(userId) {
-  const s = streams.get(userId);
-  if (!s || !s.rtts.length) return 300;
-  const sorted = [...s.rtts].sort((a, b) => a - b);
+  const p = players.get(userId);
+  if (!p || !p.rtts.length) return 300;
+  const sorted = [...p.rtts].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)];
 }
 
 setInterval(() => {
-  for (const [userId, s] of streams) {
+  for (const [userId, p] of players) {
     const id = crypto.randomBytes(4).toString("hex");
-    s.pings.set(id, Date.now());
-    if (s.pings.size > 10) s.pings.delete(s.pings.keys().next().value);
+    p.pings.set(id, Date.now());
+    if (p.pings.size > 10) p.pings.delete(p.pings.keys().next().value);
     send(userId, "ping", { id });
   }
-}, 4000);
+}, 4000).unref();
 
 module.exports = { open, send, isOnline, pong, rtt, setOnDisconnect: (fn) => { onDisconnect = fn; } };

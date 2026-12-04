@@ -14,11 +14,13 @@ const live = require("./server/live");
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";   // 127.0.0.1 = only Caddy on the same server can reach it
-const PUBLIC = path.join(__dirname, "public");
+// The built Svelte app (web/ -> web/dist, made by "pnpm build").
+const PUBLIC = path.join(__dirname, "web", "dist");
+if (!fs.existsSync(path.join(PUBLIC, "index.html"))) console.warn("web/dist is missing. Run: pnpm install && pnpm build");
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json",
-  ".webmanifest": "application/manifest+json",
+  ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf",
 };
 
 function sendJson(res, status, body) {
@@ -26,11 +28,13 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+// Reads a JSON body. Bodies over 20 KB are refused instead of leaving the request hanging.
 function readBody(req) {
   return new Promise((resolve) => {
-    let raw = "";
-    req.on("data", (c) => { raw += c; if (raw.length > 20000) req.destroy(); });
-    req.on("end", () => { try { resolve(JSON.parse(raw || "{}")); } catch { resolve({}); } });
+    let raw = "", tooBig = false;
+    req.on("data", (c) => { if (tooBig) return; raw += c; if (raw.length > 20000) { tooBig = true; raw = ""; } });
+    req.on("end", () => { if (tooBig) return resolve(null); try { resolve(JSON.parse(raw || "{}")); } catch { resolve({}); } });
+    req.on("error", () => resolve(null));
   });
 }
 
@@ -65,16 +69,22 @@ const routes = [
     if (!card) throw new P.UserError("That word doesn't exist.");
     return card;
   }],
-  ["GET", "/api/favourites", true, (u) => ({ words: P.favourites(u.id) })],
-  ["POST", "/api/favourites", true, (u, b) => ({ favourite: P.setFavourite(u.id, b.id, !!b.on) })],
+  ["GET", "/api/saved", true, (u) => P.folders(u.id)],
+  ["GET", "/api/saved/folder", true, (u, b, url) => P.folderWords(u.id, url.searchParams.get("id"))],
+  ["GET", "/api/saved/word", true, (u, b, url) => ({ saved: P.savedIn(u.id, url.searchParams.get("id")) })],
+  ["POST", "/api/saved/word", true, (u, b) => P.saveWord(u.id, b.word, b.folder, b.on !== false)],
+  ["POST", "/api/saved/folder/new", true, (u, b) => ({ folder: P.createFolder(u.id, b.name).id, ...P.folders(u.id) })],
+  ["POST", "/api/saved/folder/rename", true, (u, b) => { P.renameFolder(u.id, b.id, b.name); return P.folders(u.id); }],
+  ["POST", "/api/saved/folder/delete", true, (u, b) => { P.deleteFolder(u.id, b.id); return P.folders(u.id); }],
   ["GET", "/api/leaderboard", true, (u, b, url) => P.leaderboard(url.searchParams.get("tab") || "weekly", u.id)],
 
   ["GET", "/api/learn", true, (u, b, url) => P.learnCards(u, url.searchParams.get("subject"))],
   ["POST", "/api/learn/review", true, (u, b) => P.reviewCard(u, b.id, b.knew)],
-  ["POST", "/api/solo/start", true, (u, b) => G.soloStart(u, b.subject)],
-  ["POST", "/api/solo/next", true, (u) => G.soloNext(u)],
-  ["POST", "/api/solo/hint", true, (u, b) => G.soloHint(u, b.type)],
-  ["POST", "/api/solo/answer", true, (u, b) => G.soloAnswer(u, b.choice, b.ms)],
+  ["GET", "/api/quiz/options", true, (u) => G.quizOptions(u)],
+  ["POST", "/api/quiz/start", true, (u, b) => G.quizStart(u, b)],
+  ["POST", "/api/quiz/next", true, (u) => G.quizNext(u)],
+  ["POST", "/api/quiz/hint", true, (u, b) => G.quizHint(u)],
+  ["POST", "/api/quiz/answer", true, (u, b) => G.quizAnswer(u, b.choice, b.ms)],
 
   ["POST", "/api/pong", true, (u, b) => { live.pong(u.id, b.id); return { ok: true }; }],
   ["GET", "/api/room", true, (u) => ({ room: G.current(u) })],
@@ -108,6 +118,7 @@ async function handleApi(req, res, url) {
   const route = routes.find((r) => r[0] === req.method && r[1] === url.pathname);
   if (!route) return sendJson(res, 404, { error: "Unknown request." });
   const body = req.method === "POST" ? await readBody(req) : {};
+  if (body === null) return sendJson(res, 413, { error: "That request is too large." });
   let user = null;
   if (route[2]) {
     user = P.userFromToken(tokenOf(req, url));
@@ -129,7 +140,9 @@ function serveStatic(req, res, url) {
   if (!full.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": MIME[path.extname(full)] || "application/octet-stream", "Cache-Control": "no-cache" });
+    // Files in /assets have a content hash in their name, so browsers may keep them for a year.
+    const cache = file.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache";
+    res.writeHead(200, { "Content-Type": MIME[path.extname(full)] || "application/octet-stream", "Cache-Control": cache });
     res.end(data);
   });
 }

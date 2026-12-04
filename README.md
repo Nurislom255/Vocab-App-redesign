@@ -13,16 +13,20 @@ C++ console version: same 15 subject libraries (852 words), plus the 30,000-word
 - **Leaderboard:** weekly XP, multiplayer rating (Elo), words mastered, coins.
 - **Accounts:** start as a guest; create an account later and keep all progress.
 
-No npm packages. Node.js 22.13 or newer (it has `node:sqlite` built in), plain HTML/CSS/JS in the browser.
+Server: Node.js 22.13 or newer (it has `node:sqlite` built in), no runtime packages.
+Browser app: Svelte 5, built with Vite (`web/` → `web/dist`). Package manager: pnpm (via `corepack pnpm`).
 
 ## Run it on your computer
 
 ```sh
 node --version            # must be v22.13 or newer
-cd vocabapp-online
-node --no-warnings server.js      # http://localhost:3000
-PORT=4000 node --no-warnings server.js   # another port
+corepack pnpm install     # once, installs Svelte and Vite
+corepack pnpm build       # builds web/ into web/dist
+corepack pnpm start       # http://localhost:3000
 ```
+
+While developing: `corepack pnpm dev` starts the API server and Vite together. Open http://localhost:5173;
+changes to the app show up instantly.
 
 The database file `data/vocabapp.db` is created on first start. Delete it to start from zero.
 

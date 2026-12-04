@@ -7,6 +7,27 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 
 ---
 
+## Build status
+
+**Build 1 (2026-12-03), ready to try:** new Svelte app shell (glass sidebar / phone tab bar, page transitions,
+placeholders while loading, cached pages), Home with Play now, Play list, Quiz setup and the new Quiz,
+Learn (course list + unlocking), Ranks (today / week / all time / streaks), Settings (theme), Profile (sign in /
+create account). Server: Quiz rules, multi-tab live connection, body-size fix, faster rank query, daily XP.
+
+Defaults used in build 1 (easy to change): Quiz without a difficulty mixes A, B and C words evenly; hints cost
+no coins, only points; Quiz coins = score ÷ 10, XP = score.
+
+Not in build 1: Card challenge, Matching, Mnemonics, study mode, lessons, word search (⌘K),
+onboarding by major, recovery codes, profile customization.
+
+**Build 1.1 (2026-12-04), after the first test:** one hint only (remove an option, −10 at once, up to 2 per
+question); Quiz asks both ways (word → meaning and meaning → word); saved words in folders with a split Save
+button in the Quiz answer panel; Saved words page under Learn. Defaults used: in "Both ways" exactly half the
+questions go each way; the running score can go below 0 during a quiz, but coins and XP never do; the Save
+button appears after answering (saving before would give the answer away); a new user's first Save makes a
+folder called "Saved words"; at most 50 folders, names up to 40 characters. The Save menu has no "Manage folders"
+link (it left the quiz); folders are managed from Learn → Saved words.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
@@ -16,7 +37,8 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 | 1.3 | Smooth, satisfying animations everywhere (page changes, cards, sheets, buttons) | Decided |
 | 1.4 | Works smoothly on phones, not just "fits" | Decided |
 | 1.5 | Tabs switch instantly; content shows placeholder shapes while loading, never a frozen screen | Decided |
-| 1.6 | Intuitive navigation (sidebar on desktop, bottom tab bar on phones — proposed) | Open |
+| 1.6 | Navigation as in the first preview, and intuitive: sidebar on desktop (Home, Play, Learn, Ranks), bottom tab bar on phones | Decided |
+| 1.7 | Liquid glass, like Apple's: a mostly clear body (light blur), a thick bright bevelled rim, a soft inner glow, and a lens that bends what is behind it near the edges (Chrome-based browsers only; others get the same glass without bending). Used on the floating layer (sidebar and phone tab bar, both floating; quiz top bar, Start bar, menus, dropdowns, dialogs, toasts) and on controls (buttons, chips, the selected segment; blue ones are tinted glass). Cards and page content stay solid. Faint color wash in the page background. With "reduce transparency" on, glass turns solid | Decided |
 
 ## 2. Home
 
@@ -34,15 +56,52 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 | 3.2 | Not every game is multiplayer | Decided |
 | 3.3 | Quiz (was "Quiz race"): single player only | Decided |
 | 3.4 | Card challenge: the multiplayer game (friends, random, bots) | Decided |
-| 3.4a | Card challenge improvements — which ones | Open (discussing) |
+| 3.4a | Risk cards: every card shows its difficulty; a hard card earns the thrower more if nobody knows it, and gives the others more if they do | Decided |
+| 3.4b | Hand from your words: the hand is dealt from words the player studied recently | Decided |
+| 3.4c | Power cards: the power is printed on some word cards themselves (no separate power to pick, no second card choice). Not Double, Shield or Peek | Decided |
+| 3.4d | Powers: Twin (throw 2 cards at once), Duel (pick one opponent; only they answer; miss → thrower +3, right → they +3), Lightning (half answer time), Steal (nobody knows it → thrower also takes 2 points from the leader), Safe throw (thrower gets 1 point even if someone knows it) | Decided |
+| 3.4e | Power cards are rare, so the game stays fair and balanced | Decided |
+| 3.4f | Classic has 3 rounds; every player gets 1 power card per round (4 players × 3 rounds = 12 power cards) | Decided |
+| 3.4f2 | Each round, every player is dealt a new hand of 4 cards (3 regular + 1 power) and throws 3 of them; the 4th is discarded. 3 rounds → 9 throws per player (36 questions with 4 players) | Decided |
+| 3.4f3 | Every card shows its word level when the data has one, power cards included | Decided |
+| 3.4f4 | Game length of about 9–11 minutes with 4 players is OK | Decided |
+| 3.4k | Skill-based matchmaking for random players, so beginners don't meet pros. Skill is built from game data: rating, win/loss history, recent games, accuracy by word level, streak. Bots that fill seats play at the player's level | Decided |
+| 3.4l | Matchmaking starts with a narrow skill range and widens it the longer you wait; after 10 s, empty seats are filled with bots | Decided |
+| 3.4m | "Skip" button during matchmaking: if some players were already found, start with them; if none, start right away against 3 bots | Decided |
+| 3.4n | Multiplayer games always have 4 seats. Empty seats are filled with bots tuned to the humans' performance: one human → bots at their level; two humans of different levels → bots set to match both (between their levels); equal-level humans that fill the table play alone | Decided |
+| 3.4g | Blitz: nobody throws. The server picks the same 4 words for all players and everyone answers them on equal terms | Decided |
+| 3.4h | Blitz: 10 s per question (fast-paced); first right answer 3, second 2, third 1 | Decided |
+| 3.4i | Classic: each player gets 4 cards and throws all 4 (16 questions with 4 players), 12 s per question | Decided |
 | 3.5 | Matching: single player and multiplayer (up to 4). Multiplayer is one shared board: a matched pair disappears/locks for everyone. A player who tries a wrong match is locked out of that word; the others can still match it | Decided |
 | 3.5a | Matching always uses 13 pairs; not changeable | Decided |
 | 3.6 | Mnemonics (memorize in time): choose 7, 12 or 17 words and 30, 45 or 60 s. Move freely between words to see definitions, and examples on request, until time is up | Decided |
 | 3.6a | When time is up, each player takes their own quiz on those words (not shared, not in lockstep; anyone can finish early). 12 s per word. Most correct answers wins | Decided |
-| 3.6b | Mnemonics: single player, multiplayer or both; tie-break rule | Open |
+| 3.6b | Mnemonics: alone or with up to 4 players; on a tie, the lower total answer time wins | Decided |
 | 3.7 | Topic is optional: "General words" (the dictionary) must be playable, not only course words | Decided |
 | 3.8 | Topics not hard-coded; player picks from all their courses | Decided |
 | 3.9 | General words difficulty: Easy = A1–B1, Medium = B1–C1, Hard = B2–C2 | Decided |
+
+| 3.10 | Quiz: 10 questions, 12 s each, multiple choice | Decided |
+| 3.10a | Quiz filters: words from General words (topics) or My courses, then a dropdown with checkboxes to tick several topics or courses (none ticked = all); difficulty; parts of speech as toggle chips, several allowed (none = all, mixed). No "Any" chip | Decided |
+| 3.10b | Quiz scoring depends on word level: A1–A2 = 10, B1–B2 = 20, C1–C2 = 30. A wrong answer scores 0, nothing subtracted | Decided |
+| 3.10d | Quiz hint: only "Remove an option". Each use removes one wrong option and costs 10 points straight away, even if the answer is then wrong; at most 2 per question (−20). No "first letter" hint (it gave the answer away) | Decided |
+| 3.10e | Quiz asks both ways: show a word and pick its meaning, or show a meaning and pick the word. The server decides (half each, random order); there is no setting for it (fewer choices is better) | Decided |
+| 3.10g | Quiz wrong options, SAT style: only from the chosen topics/courses. Same part of speech as the answer when the chosen words have enough of it (15+); in a small set, other parts of speech are allowed so the same few words don't repeat. Close in level (and in length for meanings), never another form of the answer word, and words already used as wrong options in this quiz are picked last | Decided |
+| 3.10i | Leaving a quiz in the middle (close button, Escape or the browser back button) asks first: "Leave this quiz?", saying it won't count (no points, coins or XP). Keep playing is the default button. Closing or reloading the tab mid-quiz shows the browser's own warning | Decided |
+| 3.10h | No giveaway questions: a meaning that contains the word or a close form of it (e.g. "of or relating to rhetoric" for *rhetorical*) is never used. Another meaning of the word is used instead; if every meaning gives it away, the word is left out of the Quiz | Decided |
+| 3.10f | Saved words: folders the player can make, rename and delete (like Oxford's Favourites). A split Save button: the main part saves to the default folder, the arrow opens "Save to" (tick folders, make a new one). The folder picked last becomes the default, and the menu says so at the bottom | Decided |
+| 3.10c | Quiz time: how fast you answer doesn't matter, but answering within 12 s gives a bonus | Decided (confirming: no hard cut-off at 12 s?) |
+| 3.11 | Matching single player: time limit and scoring | Open |
+| 3.12 | Mnemonics test: pick the word (shown the meaning, choose the right word) | Decided |
+| 3.13 | Onboarding: new users pick their major and year, then 2 free libraries | Decided |
+| 3.14 | Coins buy libraries, and are mainly for showing off and customization (badges, profile items, effects) | Decided |
+| 3.14a | Which cosmetics exist and their prices | Open |
+| 3.15 | Ranks page: Total XP, Weekly XP, Daily XP, and highest streaks | Decided |
+| 3.16 | Profile page: username, email, password reset, profile picture, badges, effects, XP, level, and an estimated vocabulary size / band (e.g. "knows ~5,000 words", beginner / intermediate / advanced) based on past performance | Decided |
+| 3.16a | No email server: password reset uses a recovery code shown once at sign-up (the user saves it) | Decided |
+| 3.18 | New mode for learning, not testing: study up to 10 words (strict maximum), then test yourself, with no time pressure | Decided |
+| 3.18a | Where it lives (Learn or Play), whether the player picks the count (up to 10), test format, rewards | Open |
+| 3.17 | All game scores use bigger numbers: steps of 10 (10, 20, 30), with 5s and similar for powers, bonuses and penalties. Card challenge and Blitz become 30 / 20 / 10 | Decided |
 
 ## 4. Game table (Card challenge)
 
@@ -51,6 +110,11 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 | 4.1 | Feels like a real card game: opponents' face-down cards visible | Decided |
 | 4.2 | When someone challenges you, your own hand slides slightly down so the answer options are fully visible | Decided |
 | 4.3 | Table and cards look better than the first preview | Open (needs a new preview) |
+| 4.3a | Small screens: opponents' cards squeezed to the top (left, middle, right), the player's own cards at the bottom, so the main board stays clean and the player sees their cards clearly | Decided |
+| 4.3b | Touch screens (no hover): throwing takes two taps, the first lifts the card and the second throws the lifted card | Decided |
+| 4.3c | Scores: on small screens, each player's score sits below their cards. On bigger screens, a compact scoreboard table on the right | Decided |
+| 4.3d | When scores change, rows in the scoreboard reorder by score with a smooth animation | Decided |
+| 4.3e | Preview v2 feedback: opponents' card backs must look better; left and right players' cards are vertical; on phones no gray boxes around opponents, and name/score placed cleanly | Decided |
 | 4.4 | Works smoothly on phones | Decided |
 
 ## 5. Learn
@@ -69,7 +133,8 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 | 5.4 | Also: Quiz (problems) and Flashcards (theory), each with a short description so users know which to pick | Decided |
 | 5.5 | Lesson content is written ahead of time by Claude into project files, then reviewed by the team. One course at a time, flexible template, automatic checks. A pilot batch is reviewed before the rest | Decided |
 | 5.5a | Users plugging in their own Google AI Studio key: not now, possible later | Decided (later) |
-| 5.7 | How math notation is shown (plain symbols vs a math renderer) | Open |
+| 5.7 | Math notation is written in LaTeX in the lesson files and rendered in the app (KaTeX) | Decided |
+| 5.8 | Syllabus source: "CAU Engineering School — Predicted Syllabi (CS, BE, IE · Years 1–2).pdf" (31 courses, 15-week topic tables; CS Computer Programming and CS Engineering Physics are real, the rest predicted). Physics differs per major, so it is not fully shared | Decided |
 
 ## 6. Settings
 
@@ -89,10 +154,10 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 
 | # | Question | Status |
 |---|---|---|
-| 8.1 | Framework allowed if it suits the requirements. Proposed: Svelte 5 + Vite for the browser side, Node server stays | Proposed, waiting for OK |
-| 8.2 | Users are students. Is the app live with accounts whose progress must be kept? | Open |
-| 8.3 | Course rules or deadline; keep the "drafted with help from Claude" headers | Open |
-| 8.4 | GitHub later (date unknown). Local git before changes? | Open |
+| 8.1 | Svelte 5 + Vite for the browser side; the Node server stays | Decided |
+| 8.2 | Not live yet: start fresh, the database can be redesigned freely (no migrations) | Decided |
+| 8.3 | No course rules or deadline. Keep the "drafted with help from Claude" notice in code file headers, not on the website | Decided |
+| 8.4 | Local git set up; the pre-redesign code is the first commit. GitHub later | Done |
 
 ## 9. Curricula (years 1–2 only)
 

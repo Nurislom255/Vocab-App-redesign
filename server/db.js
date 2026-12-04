@@ -43,11 +43,21 @@ db.exec(`
     PRIMARY KEY (user_id, subject_id)
   );
 
-  CREATE TABLE IF NOT EXISTS favourites (
-    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  -- Saved words live in folders. The folder used most recently is where the Save button puts words.
+  CREATE TABLE IF NOT EXISTS folders (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       TEXT    NOT NULL,
+    created_at INTEGER NOT NULL,
+    used_at    INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_folders_user ON folders(user_id, used_at DESC);
+
+  CREATE TABLE IF NOT EXISTS saved_words (
+    folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
     word_uuid TEXT    NOT NULL,
     added_at  INTEGER NOT NULL,
-    PRIMARY KEY (user_id, word_uuid)
+    PRIMARY KEY (folder_id, word_uuid)
   );
 
   -- One row per player per word: answers, spaced-repetition box, mastery.
@@ -72,6 +82,13 @@ db.exec(`
     PRIMARY KEY (user_id, week)
   );
 
+  CREATE TABLE IF NOT EXISTS daily_xp (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day     TEXT    NOT NULL,                -- YYYY-MM-DD in the players' time zone
+    xp      INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day)
+  );
+
   CREATE TABLE IF NOT EXISTS games (
     id            INTEGER PRIMARY KEY,
     user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -89,6 +106,7 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_games_user ON games(user_id, played_at DESC);
   CREATE INDEX IF NOT EXISTS idx_stats_due ON word_stats(user_id, due_at);
+  CREATE INDEX IF NOT EXISTS idx_weekly ON weekly_xp(week, xp DESC);
 `);
 
 // Small helpers so the other files read like plain English.
