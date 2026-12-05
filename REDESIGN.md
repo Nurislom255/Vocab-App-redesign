@@ -139,6 +139,12 @@ overfitting and regularisation, text preprocessing and edit distance, bag-of-wor
 embeddings, RNNs/LSTMs and BIO tagging, attention and transformers, and LLM applications (prompting, RAG, evaluation,
 ethics). The syllabus's midterm week became the overfitting and regularisation lesson.
 
+**Build 1.18 (2026-12-05), Computer Organization and Architecture, to review:** 14 weeks: binary, two's complement
+and IEEE 754, Boolean algebra and K-maps, adders/muxes/decoders/ALU, latches, flip-flops, counters, timing and FSMs,
+Verilog, the RISC-V ISA and formats, assembly (branches, loops, arrays), procedures and the stack, performance (CPI,
+Amdahl's law), the single-cycle datapath and control, pipelining and hazards, caches and AMAT, virtual memory and the
+TLB, and I/O (polling, interrupts, DMA) with multicore and GPUs.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
