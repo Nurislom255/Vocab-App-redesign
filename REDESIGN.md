@@ -145,6 +145,14 @@ Verilog, the RISC-V ISA and formats, assembly (branches, loops, arrays), procedu
 Amdahl's law), the single-cycle datapath and control, pipelining and hazards, caches and AMAT, virtual memory and the
 TLB, and I/O (polling, interrupts, DMA) with multicore and GPUs.
 
+**Build 1.19 (2026-12-05), SQL and Data Modelling, to review:** 14 weeks: ER modelling and normal forms recap, outer
+joins, self-joins, correlated subqueries and anti-joins, CTEs and recursive CTEs, window functions (ranking, running
+totals, LAG/LEAD), stored procedures, functions and triggers, constraints, privileges and SQL injection, performance
+tuning (pages, B-tree and composite indexes, plans, join algorithms, partitioning), OLTP vs OLAP and column stores,
+Kimball dimensional modelling (grain, star vs snowflake, SCD types), cloud warehouses, ETL/ELT pipelines, data
+quality and governance, and NoSQL with data lakes and lakehouses. The syllabus's midterm week became the analytical
+SQL lesson (CASE, conditional aggregation, ROLLUP, CUBE, GROUPING SETS, pivoting).
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
