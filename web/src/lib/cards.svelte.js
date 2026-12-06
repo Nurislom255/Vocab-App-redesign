@@ -1,0 +1,84 @@
+// cards.svelte.js - Card challenge state on the device: the live stream from the server (room updates,
+// matchmaking status, connection pings) and the player's actions.
+// Drafted with help from Claude (AI); reviewed and modified by the team.
+import { session, api, attempt, invalidate, refreshUser } from "./app.svelte.js";
+
+export const cards = $state({
+  room: null,        // what the server lets this player see (see server/cards.js view())
+  queue: null,       // matchmaking status while waiting for random players
+  loaded: false,
+  deadline: 0,       // performance.now() time when the current timer runs out
+  shownAt: 0,        // performance.now() time when the current question arrived
+  lastSetup: null,   // { mode, opponents } to play again with the same choices
+});
+
+let stream = null;
+let lastQuestion = null;
+
+function apply(room) {
+  cards.room = room;
+  if (!room) return;
+  cards.deadline = performance.now() + room.timeLeftMs;
+  const qid = room.question ? room.question.id : null;
+  if (qid && qid !== lastQuestion) { lastQuestion = qid; cards.shownAt = performance.now(); }
+  if (room.phase === "ended") { invalidate("/api/dashboard", "/api/leaderboard"); refreshUser().catch(() => {}); }
+}
+
+// Opens the live stream (once) and loads the current state.
+export async function connect() {
+  if (!stream && session.token) {
+    stream = new EventSource("/api/stream?token=" + encodeURIComponent(session.token));
+    stream.addEventListener("cards", (e) => apply(JSON.parse(e.data)));
+    stream.addEventListener("cardsQueue", (e) => { cards.queue = JSON.parse(e.data); });
+    stream.addEventListener("ping", (e) => { api("/api/pong", { id: JSON.parse(e.data).id }).catch(() => {}); });
+  }
+  try {
+    const r = await api("/api/cards");
+    apply(r.room);
+    cards.queue = r.queue;
+  } catch { /* shown as "not in a game" */ }
+  cards.loaded = true;
+}
+
+export function disconnect() {
+  if (stream) { stream.close(); stream = null; }
+}
+
+// Starting a game. opponents: "bots" | "random" | "friends"
+export async function startGame(mode, opponents) {
+  cards.lastSetup = { mode, opponents };
+  if (opponents === "bots") {
+    const r = await attempt("/api/cards/bots", { mode });
+    if (r) { cards.queue = null; apply(r.room); }
+    return !!r;
+  }
+  if (opponents === "random") {
+    const r = await attempt("/api/cards/queue", { mode });
+    if (r && !r.started) { cards.room = null; cards.queue = r; }
+    return !!r;
+  }
+  const r = await attempt("/api/cards/create", { mode });
+  if (r) apply(r.room);
+  return !!r;
+}
+
+export async function joinRoom(code) {
+  const r = await attempt("/api/cards/join", { code });
+  if (r) { cards.lastSetup = { mode: r.room.mode, opponents: "friends" }; apply(r.room); }
+  return !!r;
+}
+
+export async function leaveGame() {
+  await attempt("/api/cards/leave", {});
+  cards.room = null;
+  cards.queue = null;
+}
+
+export const skipWaiting = () => attempt("/api/cards/skip", {});
+export const startRoom = () => attempt("/api/cards/start", {});
+export const playAgainTogether = () => attempt("/api/cards/again", {});
+export const setRoomMode = (mode) => attempt("/api/cards/mode", { mode });
+export const throwCard = (body) => attempt("/api/cards/throw", body);
+export function answer(choice) {
+  return attempt("/api/cards/answer", { choice, ms: Math.round(performance.now() - cards.shownAt) });
+}

@@ -12,6 +12,8 @@ const P = require("./server/players");
 const G = require("./server/games");
 const live = require("./server/live");
 const L = require("./server/lessons");
+const C = require("./server/cards");
+live.setOnDisconnect(C.onDisconnect);
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";   // 127.0.0.1 = only Caddy on the same server can reach it
@@ -126,6 +128,19 @@ const routes = [
   ["POST", "/api/room/start", true, (u) => { G.startLobby(u); return { ok: true }; }],
   ["POST", "/api/room/again", true, (u) => { G.backToLobby(u); return { ok: true }; }],
   ["POST", "/api/room/leave", true, (u) => { G.leave(u); return { ok: true }; }],
+  // Card challenge
+  ["GET", "/api/cards", true, (u) => ({ room: C.current(u), queue: C.queueStatus(u.id), modes: C.MODES, powers: C.POWERS })],
+  ["POST", "/api/cards/bots", true, (u, b) => ({ room: C.playBots(u, b.mode) })],
+  ["POST", "/api/cards/queue", true, (u, b) => C.joinQueue(u, b.mode)],
+  ["POST", "/api/cards/skip", true, (u) => C.skipQueue(u)],
+  ["POST", "/api/cards/create", true, (u, b) => ({ room: C.createRoom(u, b.mode) })],
+  ["POST", "/api/cards/join", true, (u, b) => ({ room: C.joinRoom(u, b.code) })],
+  ["POST", "/api/cards/mode", true, (u, b) => { C.setMode(u, b.mode); return { ok: true }; }],
+  ["POST", "/api/cards/start", true, (u) => { C.startRoom(u); return { ok: true }; }],
+  ["POST", "/api/cards/again", true, (u) => { C.again(u); return { ok: true }; }],
+  ["POST", "/api/cards/leave", true, (u) => { C.leave(u); return { ok: true }; }],
+  ["POST", "/api/cards/throw", true, (u, b) => C.throwCard(u, b)],
+  ["POST", "/api/cards/answer", true, (u, b) => C.answer(u, String(b.choice || ""), b.ms, G.fairTime)],
   ["POST", "/api/game/answer", true, (u, b) => G.answer(u, b.choice, b.ms)],
   ["POST", "/api/game/card", true, (u, b) => { G.chooseCard(u, b.id); return { ok: true }; }],
   ["POST", "/api/game/match", true, (u, b) => G.matchAttempt(u, b.word, b.def, b.ms)],
@@ -142,6 +157,8 @@ async function handleApi(req, res, url) {
     live.open(user.id, req, res);
     const room = G.current(user);
     if (room) live.send(user.id, "room", room);
+    const cards = C.current(user);
+    if (cards) live.send(user.id, "cards", cards);
     return;
   }
   const route = routes.find((r) => r[0] === req.method && r[1] === url.pathname);

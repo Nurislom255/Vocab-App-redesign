@@ -21,7 +21,8 @@
   const Page = $derived(pages[route.name] || Home);
   // While a quiz is running the navigation steps aside, so nothing competes with the question.
   const focusMode = $derived((route.name === "play" && route.args[0] === "quiz" && route.args[1] === "go")
-    || (route.name === "learn" && route.args[2] === "test"));
+    || (route.name === "learn" && route.args[2] === "test")
+    || (route.name === "play" && route.args[0] === "cards" && route.args[1] === "table"));
 </script>
 
 {#if !session.ready}

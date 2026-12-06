@@ -2,6 +2,8 @@
      #/play            -> game list
      #/play/quiz       -> Quiz setup
      #/play/quiz/go    -> Quiz with the last (or default) settings
+     #/play/cards      -> Card challenge setup
+     #/play/cards/table -> Card challenge: waiting, friends room, table, results
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import { fly } from "svelte/transition";
@@ -9,6 +11,8 @@
   import Icon from "../lib/Icon.svelte";
   import QuizSetup from "./QuizSetup.svelte";
   import Quiz from "./Quiz.svelte";
+  import CardsSetup from "./CardsSetup.svelte";
+  import CardTable from "./CardTable.svelte";
 
   import { quizFrom } from "../lib/quizPrefs.svelte.js";
 
@@ -16,7 +20,7 @@
   if (!args[0]) quizFrom();     // a Quiz opened from here (or from Home) returns to Play
   const games = [
     { id: "quiz", name: "Quiz", icon: "bolt", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
-    { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Blitz or Classic.", ready: false },
+    { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Classic or Blitz.", ready: true },
     { id: "matching", name: "Matching", icon: "link", tint: "green", who: "Solo or 4 players", text: "Match 13 words to their meanings, fast.", ready: false },
     { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", who: "Solo or 4 players", text: "Memorize words against the clock, then test yourself.", ready: false },
   ];
@@ -26,6 +30,10 @@
   <Quiz useDefaults={args[2] === "now"} />
 {:else if args[0] === "quiz"}
   <QuizSetup />
+{:else if args[0] === "cards" && args[1] === "table"}
+  <CardTable />
+{:else if args[0] === "cards"}
+  <CardsSetup />
 {:else}
   <div class="page">
     <header class="page-head">

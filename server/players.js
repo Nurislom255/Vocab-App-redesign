@@ -447,9 +447,32 @@ function leaderboard(tab, userId, limit = 50) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Card challenge helpers
+// ---------------------------------------------------------------------------
+// Words the player met most recently (Quiz, lessons' words, flashcards, games), newest first.
+function recentWords(userId, limit = 60) {
+  return all("SELECT word_uuid FROM word_stats WHERE user_id = ? ORDER BY last_seen DESC LIMIT ?", userId, limit)
+    .map((r) => r.word_uuid).filter((u) => W.WORDS.has(u));
+}
+
+// How often the player answers right, overall and per level group (A, B, C), over their recent words.
+// With too few answers the guess is 0.7.
+function accuracy(userId) {
+  const rows = all("SELECT word_uuid, correct, wrong FROM word_stats WHERE user_id = ? ORDER BY last_seen DESC LIMIT 300", userId);
+  const sum = { all: [0, 0], A: [0, 0], B: [0, 0], C: [0, 0] };
+  for (const r of rows) {
+    const g = ((W.WORDS.get(r.word_uuid) || {}).level || "B")[0];
+    for (const k of ["all", g]) if (sum[k]) { sum[k][0] += r.correct; sum[k][1] += r.correct + r.wrong; }
+  }
+  const rate = ([right, total]) => (total >= 15 ? right / total : null);
+  const overall = rate(sum.all) ?? 0.7;
+  return { all: overall, A: rate(sum.A) ?? Math.min(0.95, overall + 0.1), B: rate(sum.B) ?? overall, C: rate(sum.C) ?? Math.max(0.2, overall - 0.1) };
+}
+
 module.exports = {
   UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
-  recordGame, ratingChanges, dashboard, leaderboard, dayKey, weekKey,
+  recordGame, ratingChanges, recentWords, accuracy, dashboard, leaderboard, dayKey, weekKey,
 };

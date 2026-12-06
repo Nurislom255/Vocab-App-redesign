@@ -6,7 +6,7 @@
 const crypto = require("crypto");
 
 const players = new Map();     // userId -> { conns: Set(res), pings: Map(id -> sentAt), rtts: [] }
-let onDisconnect = () => {};
+const onDisconnect = [];   // listeners, called with the userId when their last tab closes
 
 function open(userId, req, res) {
   res.writeHead(200, {
@@ -23,7 +23,7 @@ function open(userId, req, res) {
     p.conns.delete(res);
     if (!p.conns.size && players.get(userId) === p) {
       players.delete(userId);
-      onDisconnect(userId);
+      onDisconnect.forEach((fn) => fn(userId));
     }
   });
 }
@@ -67,4 +67,4 @@ setInterval(() => {
   }
 }, 4000).unref();
 
-module.exports = { open, send, isOnline, pong, rtt, setOnDisconnect: (fn) => { onDisconnect = fn; } };
+module.exports = { open, send, isOnline, pong, rtt, setOnDisconnect: (fn) => { onDisconnect.push(fn); } };

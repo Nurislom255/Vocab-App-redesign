@@ -161,6 +161,42 @@ and their variants, the Church–Turing thesis, universal TMs and enumerators, d
 and reductions, Rice's theorem, P, NP and NP-completeness. The syllabus's midterm week became a full Chomsky normal
 form lesson (grammar simplification, CNF conversion, Greibach normal form).
 
+**Build 2 (2026-12-06), Card challenge, to review:** Play → Card challenge is playable. Setup has two steps: the game
+(Classic or Blitz), then who to play with (random players, friends with a 4-letter room code, or bots). There is no
+topic step, because cards come from words you studied recently (3.4b). Built as agreed in 3.4–3.4n and 4.1–4.4:
+- 4 seats, with bots tuned to the humans' accuracy per word level.
+- Classic: 3 rounds; each round deals 3 word cards and 1 power card, and each player throws 3. That makes 36
+  questions with 4 players, 12 s each.
+- Powers: Twin, Duel, Lightning, Steal and Safe throw.
+- Scoring: 30/20/10 for answers.
+- Matchmaking: the skill window widens while you wait, bots fill empty seats after 10 s, and a Skip button starts
+  right away.
+- Table, in the v3 preview's style (green felt; vertical side fans on wide screens):
+  - phones: opponents in a row at the top with scores under their cards;
+  - wide screens: a scoreboard that reorders as scores change;
+  - your hand slides down when you answer;
+  - throwing: hover-and-click with a mouse, two taps on touch.
+- Leaving mid-game asks first.
+
+Defaults used (easy to change):
+- Risk cards (3.4a): right answers get +0 / +5 / +10 on A / B / C cards; when nobody knows the card, the thrower
+  gets 10 / 20 / 30. Words without a level count as B.
+- Powers scaled to the bigger numbers (3.17):
+  - Duel ±30;
+  - Steal takes 20 from the leader;
+  - Safe throw +10.
+  - Twin throws 2 cards in one turn, so with Twin all 4 cards of a round get played.
+- The thrower sees the word; everyone else sees the meaning and picks the word.
+- Blitz: 3 rounds of 4 words (12 questions), 10 s each. 3.4g's "the same 4 words" is read as 4 per round, because
+  4 in total would be a 40-second game.
+- Skill for matchmaking = rating + a nudge for answer accuracy. The window starts at ±100 and grows 40 per second.
+- Rewards: XP = score + 40 / 20 / 10 / 0 for places 1–4, coins = XP ÷ 10. Rating changes only when two or more
+  people played. Bot games give full XP. Leaving gives nothing, and the server plays your cards.
+- Time to pick a card is 15 s, then one is thrown for you.
+
+Note: 3.4i (Classic, 4 cards, throw all 4, 16 questions) conflicts with 3.4f/3.4f2 (3 rounds, throw 3 of 4).
+Build 2 follows 3.4f2, since 3.4f4's 9–11 minutes matches it.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
@@ -243,7 +279,7 @@ form lesson (grammar simplification, CNF conversion, Greibach normal form).
 |---|---|---|
 | 4.1 | Feels like a real card game: opponents' face-down cards visible | Decided |
 | 4.2 | When someone challenges you, your own hand slides slightly down so the answer options are fully visible | Decided |
-| 4.3 | Table and cards look better than the first preview | Open (needs a new preview) |
+| 4.3 | Table and cards look better than the first preview | Built in build 2 from preview v3 (review in the app) |
 | 4.3a | Small screens: opponents' cards squeezed to the top (left, middle, right), the player's own cards at the bottom, so the main board stays clean and the player sees their cards clearly | Decided |
 | 4.3b | Touch screens (no hover): throwing takes two taps, the first lifts the card and the second throws the lifted card | Decided |
 | 4.3c | Scores: on small screens, each player's score sits below their cards. On bigger screens, a compact scoreboard table on the right | Decided |
