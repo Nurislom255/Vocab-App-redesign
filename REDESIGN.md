@@ -153,6 +153,14 @@ Kimball dimensional modelling (grain, star vs snowflake, SCD types), cloud wareh
 quality and governance, and NoSQL with data lakes and lakehouses. The syllabus's midterm week became the analytical
 SQL lesson (CASE, conditional aggregation, ROLLUP, CUBE, GROUPING SETS, pivoting).
 
+**Build 1.20 (2026-12-06), Theory of Automata, to review:** 14 weeks following Sipser: alphabets, strings, languages
+and proof techniques, DFAs and the product construction, NFAs, ε-closure and the subset construction, regular
+expressions (Thompson construction, state elimination), closure properties and DFA minimisation, the pumping lemma,
+context-free grammars and ambiguity, PDAs and DPDAs, the CFL pumping lemma, CFL closure and CYK, Turing machines
+and their variants, the Church–Turing thesis, universal TMs and enumerators, decidability and the halting problem,
+and reductions, Rice's theorem, P, NP and NP-completeness. The syllabus's midterm week became a full Chomsky normal
+form lesson (grammar simplification, CNF conversion, Greibach normal form).
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
