@@ -3,22 +3,20 @@
 //            one per turn, at everyone else; the 4th card is discarded. Answer time 12 s.
 //   Blitz:   nobody throws. The server shows the same 4 words to everyone; 10 s each.
 // Always 4 seats; bots fill empty ones and play at the humans' level.
-// Opponents: random players (skill-based matchmaking), friends (a room code) or bots.
+// Opponents: random players (skill-based matchmaking), friends (a room code) or bots: see rooms.js.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 "use strict";
 
 const crypto = require("crypto");
 const W = require("./words");
 const P = require("./players");
-const live = require("./live");
+const R = require("./rooms");
 const { UserError } = P;
 
 // ---- Settings (starting values; tune after play-testing) ----
 // GAME_SPEED=10 makes every wait 10x shorter (automated tests only).
-const SPEED = Math.max(1, Number(process.env.GAME_SPEED) || 1);
-const wait = (ms) => Math.round(ms / SPEED);
+const { wait, between, rand, group, now } = R;
 
-const SEATS = 4;
 const ROUNDS = 3;                              // Classic; Blitz is one round
 const HAND_WORDS = 3, HAND_POWERS = 1;        // dealt per player per round
 const THROWS = 3;                              // throws per player per round; the card left over is discarded
@@ -31,10 +29,6 @@ const ORDER_POINTS = [30, 20, 10];             // first, second and third right 
 const RISK_BONUS = { A: 5, B: 10, C: 15 };     // a harder card gives the people who know it more...
 const STUMP_POINTS = { A: 10, B: 20, C: 30 };  // ...and the thrower more when nobody knows it
 const DUEL_POINTS = 10, STEAL_POINTS = 10, SAFE_POINTS = 5;   // powers stay small, so knowing words decides games
-const PLACE_XP = [40, 30, 20, 10];             // XP = score + this; coins = XP / 10
-const QUEUE_WAIT_MS = 10000;                   // then empty seats get bots
-const RANGE_START = 100, RANGE_PER_SECOND = 40; // matchmaking skill window, widening while you wait
-const BOT_NAMES = ["Byte", "Pixel", "Turing", "Ada", "Kernel", "Lambda", "Nibble", "Vector", "Hopper", "Euler"];
 
 const POWERS = {
   twin: { name: "Twin", text: "Throw this card and one more at once." },
@@ -48,99 +42,14 @@ const MODES = {
   blitz: { name: "Blitz", text: "Nobody throws. Everyone gets the same 4 words, 10 seconds each. Fastest right answer wins most." },
 };
 
-const rooms = new Map();         // code -> room
-const roomOf = new Map();        // userId -> room code
-const queues = { classic: [], blitz: [] };
-
-const now = () => Date.now();
 const roundsOf = (room) => (room.mode === "blitz" ? 1 : ROUNDS);
-const rand = (n) => W.randomInt(n);
-const between = (a, b) => a + rand(Math.max(1, b - a + 1));
 const pickOne = (list) => list[rand(list.length)];
-const group = (uuid) => ((W.WORDS.get(uuid) || {}).level || "B")[0];
+// Words one player needs per game; a pick with fewer unmastered words is a replay (no coins or XP, 3.4p).
+const NEED_WORDS = { classic: (HAND_WORDS + HAND_POWERS) * ROUNDS, blitz: BLITZ_WORDS };
 
 // ---------------------------------------------------------------------------
 // Words
 // ---------------------------------------------------------------------------
-// Where the words come from (REDESIGN 3.4b): random players always get general words, so matchmaking never
-// depends on anyone's courses. Against bots or with friends, the player (the host, with friends) picks general
-// topics or their own courses, like the Quiz; nothing ticked means all of them.
-const NEED_WORDS = { classic: (HAND_WORDS + HAND_POWERS) * ROUNDS, blitz: BLITZ_WORDS };   // one player's words per game
-const GENERAL_SOURCE = { from: "general", ids: [] };
-const sourceCache = new Map();
-function sourceWords(src) {
-  const key = src.from + ":" + src.ids.slice().sort().join(",");
-  if (!sourceCache.has(key)) {
-    const list = W.quizPool(src.from === "courses" ? { from: "courses", courses: src.ids } : { from: "general", themes: src.ids });
-    const seenText = new Set();
-    sourceCache.set(key, list.filter((u) => { const t = W.WORDS.get(u).lower; if (seenText.has(t)) return false; seenText.add(t); return true; }));
-  }
-  return sourceCache.get(key);
-}
-
-function cardThemes() {
-  return [...W.THEMES.entries()].filter(([, l]) => l.length >= 40).map(([name]) => name).sort();
-}
-
-// Checks a picked source: topics must exist, courses must be the player's own.
-function checkSource(user, body) {
-  const from = body && body.from === "courses" ? "courses" : "general";
-  const ids = Array.isArray(body && body.ids) ? [...new Set(body.ids.map(String))] : [];
-  if (from === "general") {
-    const themes = new Set(cardThemes());
-    return { from, ids: ids.filter((t) => themes.has(t)) };
-  }
-  const owned = P.unlockedIds(user.id);
-  if (!owned.length) throw new UserError("You have no courses yet. Pick General words.");
-  const picked = ids.filter((id) => owned.includes(id));
-  return { from, ids: picked.length ? picked : owned };
-}
-
-function sourceLabel(src) {
-  if (src.from === "general") return src.ids.length === 1 ? src.ids[0] : src.ids.length ? src.ids.length + " topics" : "General words";
-  return src.ids.length === 1 ? W.SUBJECT_BY_ID.get(src.ids[0]).name : src.ids.length + " courses";
-}
-
-// The setup screen: topics and the player's courses, each with "mastered / total" (app-wide mastery).
-function sources(user) {
-  const mastered = P.masteredSet(user.id);
-  const count = (list) => list.reduce((n, u) => n + (mastered.has(u) ? 1 : 0), 0);
-  const owned = new Set(P.unlockedIds(user.id));
-  return {
-    // Counted like the Learn page (every word of the topic or course), so the numbers match across screens.
-    themes: cardThemes().map((t) => { const l = [...new Set(W.THEMES.get(t))]; return { id: t, name: t, total: l.length, mastered: count(l) }; }),
-    courses: W.SUBJECTS.filter((c) => owned.has(c.id)).map((c) => ({ id: c.id, name: c.name, total: c.words.length, mastered: count(c.words) })),
-    need: NEED_WORDS,
-  };
-}
-
-// A player's deck: words they haven't mastered come first, and among those the ones they haven't met at the
-// card table yet. Mastered words only fill up the rest.
-const POOL_SIZE = 200;
-function wordPool(userId, src) {
-  const words = sourceWords(src);
-  const mastered = P.masteredSet(userId);
-  const text = (u) => W.WORDS.get(u).lower;
-  const met = new Set(P.cardSeen(userId).map(text));
-  const tiers = [[], [], []];
-  for (const u of words) tiers[mastered.has(u) ? 2 : met.has(text(u)) ? 1 : 0].push(u);
-  const out = [];
-  for (const t of tiers) {
-    if (out.length >= POOL_SIZE) break;
-    out.push(...W.shuffle(t).slice(0, POOL_SIZE - out.length));
-  }
-  return out;
-}
-
-// Too few unmastered words left in the pick for one game: it can still be played, but gives no coins or XP
-// (so known words can't be farmed). General words for random players never run out.
-function isReplay(userId, src) {
-  const mastered = P.masteredSet(userId);
-  let fresh = 0;
-  for (const u of sourceWords(src)) if (!mastered.has(u) && ++fresh >= NEED_WORDS.classic) break;
-  return { classic: fresh < NEED_WORDS.classic, blitz: fresh < NEED_WORDS.blitz };
-}
-
 // Wrong options come from the same course (or the same general topic) as the answer.
 let generalPool = null;
 function optionPool(uuid) {
@@ -176,78 +85,24 @@ function topicName(uuid) {
 }
 
 // ---------------------------------------------------------------------------
-// Rooms and players
+// Rooms, seats, bots, matchmaking and friends rooms: shared with the other games (rooms.js)
 // ---------------------------------------------------------------------------
-function makeCode() {
-  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  let code;
-  do { code = Array.from({ length: 4 }, () => letters[rand(letters.length)]).join(""); } while (rooms.has(code));
-  return code;
-}
-
-function newRoom(kind, mode, hostId) {
-  const room = {
-    code: makeCode(), kind, mode, hostId, phase: "lobby", seq: 0, players: [], round: 0, turnIdx: -1,
-    words: GENERAL_SOURCE, q: null, queue: [], timer: null, botTimers: [], deadline: 0, log: [], results: null, usedText: new Set(),
-    usedOptions: new Set(), questionNo: 0, lastActive: now(),
-  };
-  rooms.set(room.code, room);
-  return room;
-}
-
-function addHuman(room, user) {
-  if (room.players.length >= SEATS) throw new UserError("That room is full (4 players).");
-  room.players.push({ id: user.id, name: user.name, bot: false, score: 0, correct: 0, left: false, hand: [], throws: 0 });
-  roomOf.set(user.id, room.code);
-}
-
-// Bots play at the humans' level (3.4n): per word level, they are right about as often as the humans are
-// (the average of the humans, so two players of different levels get bots between them).
-function addBots(room) {
-  const people = room.players.filter((p) => !p.bot);
-  const acc = people.map((p) => P.accuracy(p.id));
-  const avg = (k) => acc.reduce((s, a) => s + a[k], 0) / Math.max(1, acc.length);
-  const used = new Set(room.players.map((p) => p.name));
-  while (room.players.length < SEATS) {
-    const name = W.shuffle(BOT_NAMES.slice()).find((n) => !used.has(n)) || "Bot";
-    used.add(name);
-    const jitter = () => (rand(11) - 5) / 100;
-    const clamp = (x) => Math.min(0.95, Math.max(0.2, x));
-    room.players.push({
-      id: "bot-" + crypto.randomBytes(3).toString("hex"), name, bot: true, score: 0, correct: 0, left: false, hand: [], throws: 0,
-      skill: { A: clamp(avg("A") + jitter()), B: clamp(avg("B") + jitter()), C: clamp(avg("C") + jitter()) },
-    });
-  }
-}
-
-const humans = (room) => room.players.filter((p) => !p.bot);
+const hub = R.createHub({
+  id: "cards", name: "Card challenge", event: "cards", queueEvent: "cardsQueue", modes: MODES, need: NEED_WORDS,
+  newPlayer: () => ({ hand: [], throws: 0 }),
+  roomFields: () => ({ round: 0, turnIdx: -1, q: null, queue: [], usedText: new Set(), usedOptions: new Set(), questionNo: 0 }),
+  reset: (room) => { room.q = null; },
+  startGame: (room) => startGame(room),
+  view: (room, viewerId) => view(room, viewerId),
+  onLeave: (room, p) => {
+    if (room.phase === "question" && room.q.answerers.every((id) => room.q.answers.has(id) || byId(room, id).left)) finishQuestion(room);
+    if (room.phase === "throw" && room.players[room.turnIdx] === p) after(room, wait(1200), () => autoThrow(room, p));
+  },
+});
+const { humans, active, byId, log, clearTimers, after, botAfter, broadcast } = hub;
 const humanPoolOf = (room) => room.humanPool || [];
-const active = (room) => room.players.filter((p) => !p.left);
-const byId = (room, id) => room.players.find((p) => p.id === id);
 // A bot, or a person who left: the server plays their turns.
 const auto = (p) => p.bot || p.left;
-
-function log(room, text) {
-  room.log.push(text);
-  if (room.log.length > 12) room.log.shift();
-}
-
-function clearTimers(room) {
-  clearTimeout(room.timer);
-  room.botTimers.forEach(clearTimeout);
-  room.botTimers = [];
-}
-
-function after(room, ms, fn) {
-  clearTimeout(room.timer);
-  room.deadline = now() + ms;
-  room.timerMs = ms;
-  room.timer = setTimeout(() => { if (rooms.has(room.code)) fn(); }, ms);
-}
-
-function botAfter(room, ms, fn) {
-  room.botTimers.push(setTimeout(() => { if (rooms.has(room.code)) fn(); }, ms));
-}
 
 // ---------------------------------------------------------------------------
 // What each player sees. Other players' cards stay face down; answers stay secret until the reveal.
@@ -268,8 +123,6 @@ function view(room, viewerId) {
       answering: q ? q.answerers.includes(p.id) : false,
     })),
     log: room.log.slice(-5), results: room.results, powers: POWERS,
-    words: { from: room.words.from, ids: room.words.ids, label: sourceLabel(room.words) },
-    replay: room.kind === "random" ? false : room.phase === "lobby" ? isReplay(viewerId, room.words)[room.mode] : !!(me && me.replay),
   };
   if (me) v.hand = me.hand.map((c) => ({ ...c, power: c.power ? { id: c.power, ...POWERS[c.power] } : null }));
   if (q) {
@@ -290,37 +143,13 @@ function view(room, viewerId) {
   return v;
 }
 
-function broadcast(room) {
-  room.seq++;
-  room.lastActive = now();
-  const sentAt = {};
-  for (const p of room.players) {
-    if (p.bot) continue;
-    const t = live.send(p.id, "cards", view(room, p.id));
-    if (t) sentAt[p.id] = t;
-  }
-  return sentAt;
-}
-
 // ---------------------------------------------------------------------------
 // Game flow
 // ---------------------------------------------------------------------------
+// rooms.js has already seated the bots and built each human's deck (p.pool); bots throw from the humans' decks.
 function startGame(room) {
-  clearTimers(room);
-  addBots(room);
-  for (const p of room.players) {
-    p.score = 0; p.correct = 0; p.hand = []; p.throws = 0;
-    if (!p.bot) {
-      p.pool = wordPool(p.id, room.words);
-      p.replay = room.kind !== "random" && isReplay(p.id, room.words)[room.mode];
-    }
-  }
-  // Bots throw words from the humans' decks, taking turns between them so each human's best words come first.
-  const decks = humans(room).map((p) => p.pool);
-  const humanPool = [...new Set(Array.from({ length: Math.max(0, ...decks.map((d) => d.length)) }, (_, i) => decks.map((d) => d[i])).flat().filter(Boolean))];
-  for (const p of room.players) if (p.bot) p.pool = humanPool;
-  room.humanPool = humanPool;
-  room.results = null; room.round = 0; room.questionNo = 0; room.log = [];
+  for (const p of room.players) { p.hand = []; p.throws = 0; }
+  room.round = 0; room.questionNo = 0; room.q = null;
   room.usedText = new Set(); room.usedOptions = new Set();
   log(room, MODES[room.mode].name + " started.");
   startRound(room);
@@ -527,225 +356,15 @@ function finishQuestion(room) {
 }
 
 function endGame(room) {
-  clearTimers(room);
-  const ranked = [...room.players].sort((a, b) => b.score - a.score);
-  ranked.forEach((p, i) => { p.place = i > 0 && ranked[i - 1].score === p.score ? ranked[i - 1].place : i + 1; });
-  const people = humans(room).filter((p) => !p.left);
-  const rated = room.kind !== "bots" && people.length >= 2;
-  const changes = rated ? P.ratingChanges(people.map((p) => ({ userId: p.id, rating: P.getUser(p.id).rating, place: p.place }))) : new Map();
-  room.results = ranked.map((p) => {
-    const r = { id: p.id, name: p.name, bot: p.bot, left: p.left, score: p.score, place: p.place, correct: p.correct };
-    if (!p.bot && !p.left) {
-      r.replay = !!p.replay;
-      r.xp = p.replay ? 0 : Math.max(0, p.score) + PLACE_XP[p.place - 1];
-      r.coins = Math.round(r.xp / 10);
-      r.ratingChange = changes.get(p.id) || 0;
-      P.recordGame(p.id, { mode: "cards", opponents: people.length >= 2 ? "people" : "bots", score: Math.max(0, p.score),
-        place: p.place, players: room.players.length, correct: p.correct, coins: r.coins, xp: r.xp, ratingChange: r.ratingChange });
-    }
-    return r;
-  });
-  room.phase = "ended";
   room.q = null;
-  log(room, ranked[0].name + " wins!");
-  broadcast(room);
-  // Players stay linked to the finished room (so a reload still shows the results) until they leave
-  // or start another game.
-}
-
-// ---------------------------------------------------------------------------
-// Starting: bots, random players (matchmaking) or friends (room code)
-// ---------------------------------------------------------------------------
-function checkMode(mode) {
-  if (!MODES[mode]) throw new UserError("Pick Classic or Blitz.");
-  return mode;
-}
-
-function assertFree(user) {
-  const room = rooms.get(roomOf.get(user.id));
-  if (room && room.phase !== "ended" && room.players.some((p) => p.id === user.id && !p.left)) {
-    throw new UserError("You're already in a game. Leave it first.");
-  }
-  if (room) leaveRoom(user.id);
-  leaveQueue(user.id);
-}
-
-function playBots(user, mode, words) {
-  checkMode(mode);
-  const src = checkSource(user, words);
-  assertFree(user);
-  const room = newRoom("bots", mode, user.id);
-  room.words = src;
-  addHuman(room, user);
-  startGame(room);
-  return view(room, user.id);
-}
-
-// ---- Matchmaking (3.4k-m) ----
-// Skill = rating, nudged by how often the player answers right. The window starts narrow and widens
-// while they wait; after 10 s the game starts with whoever was found, and bots take the empty seats.
-function skillOf(user) {
-  return user.rating + Math.round(300 * (P.accuracy(user.id).all - 0.7));
-}
-const windowOf = (e, t) => RANGE_START + RANGE_PER_SECOND * (t - e.joinedAt) / 1000;
-
-function compatible(q, e, t) {
-  return q.filter((o) => o === e || Math.abs(o.skill - e.skill) <= Math.min(windowOf(e, t), windowOf(o, t)))
-    .sort((a, b) => (a === e ? -1 : b === e ? 1 : Math.abs(a.skill - e.skill) - Math.abs(b.skill - e.skill)))
-    .slice(0, SEATS);
-}
-
-function joinQueue(user, mode) {
-  checkMode(mode);
-  assertFree(user);
-  queues[mode].push({ id: user.id, name: user.name, skill: skillOf(user), joinedAt: now() });
-  matchTick(mode);
-  return queueStatus(user.id) || { started: true };
-}
-
-function queueStatus(userId) {
-  for (const mode of Object.keys(queues)) {
-    const q = queues[mode];
-    const e = q.find((x) => x.id === userId);
-    if (e) {
-      const t = now();
-      return { mode, found: compatible(q, e, t).length, waitedMs: t - e.joinedAt, startsInMs: Math.max(0, e.joinedAt + wait(QUEUE_WAIT_MS) - t) };
-    }
-  }
-  return null;
-}
-
-function startFromQueue(mode, members) {
-  const q = queues[mode];
-  for (const m of members) q.splice(q.indexOf(m), 1);
-  const room = newRoom("random", mode, members[0].id);
-  for (const m of members) addHuman(room, P.getUser(m.id));
-  startGame(room);
-}
-
-function matchTick(mode) {
-  const q = queues[mode];
-  const t = now();
-  for (const e of [...q].sort((a, b) => a.joinedAt - b.joinedAt)) {
-    if (!q.includes(e)) continue;
-    const found = compatible(q, e, t);
-    if (found.length >= SEATS || t - e.joinedAt >= wait(QUEUE_WAIT_MS)) startFromQueue(mode, found);
-  }
-  for (const e of q) live.send(e.id, "cardsQueue", queueStatus(e.id));
-}
-setInterval(() => { for (const mode of Object.keys(queues)) if (queues[mode].length) matchTick(mode); }, 500).unref();
-
-// "Skip": start now with whoever was found; with nobody found, against 3 bots.
-function skipQueue(user) {
-  for (const mode of Object.keys(queues)) {
-    const e = queues[mode].find((x) => x.id === user.id);
-    if (e) { startFromQueue(mode, compatible(queues[mode], e, now())); return { ok: true }; }
-  }
-  throw new UserError("You're not waiting for a game.");
-}
-
-function leaveQueue(userId) {
-  for (const q of Object.values(queues)) {
-    const i = q.findIndex((e) => e.id === userId);
-    if (i !== -1) q.splice(i, 1);
-  }
-}
-
-// ---- Friends ----
-function createRoom(user, mode, words) {
-  checkMode(mode);
-  const src = checkSource(user, words);
-  assertFree(user);
-  const room = newRoom("friends", mode, user.id);
-  room.words = src;
-  addHuman(room, user);
-  log(room, user.name + " opened the room.");
-  broadcast(room);
-  return view(room, user.id);
-}
-
-function joinRoom(user, code) {
-  const room = rooms.get(String(code || "").trim().toUpperCase());
-  if (!room || room.kind !== "friends") throw new UserError("No room with that code. Check the four letters.");
-  if (room.players.some((p) => p.id === user.id && !p.left)) return view(room, user.id);
-  if (room.phase !== "lobby") throw new UserError("That game has already started.");
-  assertFree(user);
-  addHuman(room, user);
-  log(room, user.name + " joined.");
-  broadcast(room);
-  return view(room, user.id);
-}
-
-function myRoom(user) {
-  const room = rooms.get(roomOf.get(user.id));
-  if (!room) throw new UserError("You're not in a game.");
-  return room;
-}
-
-function setMode(user, mode) {
-  const room = myRoom(user);
-  if (room.hostId !== user.id || room.phase !== "lobby") throw new UserError("Only the host can change the game before it starts.");
-  room.mode = checkMode(mode);
-  broadcast(room);
-}
-
-function startRoom(user) {
-  const room = myRoom(user);
-  if (room.hostId !== user.id) throw new UserError("Only the host can start the game.");
-  if (room.phase !== "lobby") throw new UserError("The game has already started.");
-  startGame(room);
-}
-
-// Friends can play again together: back to the room, bots removed.
-function again(user) {
-  const room = myRoom(user);
-  if (room.kind !== "friends" || room.phase !== "ended") throw new UserError("Only a finished friends game can be played again.");
-  if (room.hostId !== user.id) throw new UserError("Only the host can start a new game.");
-  room.players = room.players.filter((p) => !p.bot && !p.left && live.isOnline(p.id));
-  room.players.forEach((p) => { p.score = 0; p.correct = 0; p.hand = []; p.throws = 0; });
-  room.phase = "lobby"; room.results = null; room.q = null; room.log = [];
-  log(room, "Back in the room.");
-  broadcast(room);
-}
-
-function leaveRoom(userId) {
-  const room = rooms.get(roomOf.get(userId));
-  roomOf.delete(userId);
-  if (!room) return;
-  const p = byId(room, userId);
-  if (!p) return;
-  if (room.phase === "lobby" || room.phase === "ended") {
-    room.players = room.players.filter((x) => x !== p);
-    if (room.hostId === userId) room.hostId = (humans(room)[0] || {}).id || null;
-  } else {
-    p.left = true;
-    log(room, p.name + " left the game.");
-    if (room.phase === "question" && room.q.answerers.every((id) => room.q.answers.has(id) || byId(room, id).left)) finishQuestion(room);
-    if (room.phase === "throw" && room.players[room.turnIdx] === p) after(room, wait(1200), () => autoThrow(room, p));
-  }
-  if (!humans(room).some((h) => !h.left)) { clearTimers(room); rooms.delete(room.code); return; }
-  broadcast(room);
-}
-
-function leave(user) {
-  leaveQueue(user.id);
-  leaveRoom(user.id);
-}
-
-// A closed tab in a friends room's lobby frees the seat after a short grace period.
-function onDisconnect(userId) {
-  leaveQueue(userId);
-  const room = rooms.get(roomOf.get(userId));
-  if (room && room.phase === "lobby") setTimeout(() => {
-    if (!live.isOnline(userId) && roomOf.get(userId) === room.code) leaveRoom(userId);
-  }, 8000);
+  hub.finish(room);
 }
 
 // ---------------------------------------------------------------------------
 // Player actions
 // ---------------------------------------------------------------------------
 function throwCard(user, body) {
-  const room = myRoom(user);
+  const room = hub.myRoom(user);
   if (room.mode !== "classic" || room.phase !== "throw") throw new UserError("It's not time to throw a card.");
   const p = room.players[room.turnIdx];
   if (p.id !== user.id) throw new UserError("It's not your turn.");
@@ -754,7 +373,7 @@ function throwCard(user, body) {
 }
 
 function answer(user, choice, deviceMs, fairTime) {
-  const room = myRoom(user);
+  const room = hub.myRoom(user);
   const q = room.q;
   if (room.phase !== "question" || !q) throw new UserError("There's no question right now.");
   if (!q.answerers.includes(user.id)) throw new UserError(q.throwerId === user.id ? "You threw this card, so you don't answer it." : "Only the duel opponent answers this one.");
@@ -765,23 +384,8 @@ function answer(user, choice, deviceMs, fairTime) {
   return { ok: true };
 }
 
-function current(user) {
-  const room = rooms.get(roomOf.get(user.id));
-  return room ? view(room, user.id) : null;
-}
-
-// Forget rooms nobody has touched for 15 minutes.
-setInterval(() => {
-  for (const room of rooms.values()) {
-    if (now() - room.lastActive > 15 * 60 * 1000) {
-      clearTimers(room);
-      room.players.forEach((p) => { if (roomOf.get(p.id) === room.code) roomOf.delete(p.id); });
-      rooms.delete(room.code);
-    }
-  }
-}, 60000).unref();
-
 module.exports = {
-  MODES, POWERS, sources, playBots, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setMode, startRoom,
-  again, leave, throwCard, answer, current, onDisconnect,
+  MODES, POWERS, sources: hub.sources, playBots: hub.playBots, joinQueue: hub.joinQueue, skipQueue: hub.skipQueue,
+  leaveQueue: hub.leaveQueue, queueStatus: hub.queueStatus, createRoom: hub.createRoom, joinRoom: hub.joinRoom,
+  setMode: hub.setMode, startRoom: hub.startRoom, again: hub.again, leave: hub.leave, current: hub.current, throwCard, answer,
 };

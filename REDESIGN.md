@@ -205,6 +205,22 @@ Defaults still in use (easy to change):
   nothing, and the server plays your cards.
 - Time to pick a card is 15 s, then one is thrown for you.
 
+**Build 3a (2026-12-08), Matching, to review:** Play → Matching is playable. Setup: play alone, with random
+players, with friends (room code) or with bots, then "Words from" (random players always get general words). Built as
+decided for 3.5:
+- 10 word–meaning pairs and 90 s for everyone. With others, each player has their own board with the same 10 pairs
+  and sees the others' progress live.
+- Pick a word then its meaning (or the other way round). Right = 10 / 20 / 30 for A / B / C words (no level = B).
+  Wrong = −10 and only the word locks; the meaning stays on the board.
+- Time bonus = seconds left × 1, only with at least 7 of 10 matched.
+- XP: alone = score; with others = score + 40 / 30 / 20 / 10 by place. Coins = XP ÷ 10. Same replay rule per
+  player as Card challenge. The results list every pair (matched, wrong, missed).
+- Under the hood, Card challenge and Matching now share one room / matchmaking / word-source system, so a player can
+  be in only one game at a time, and room codes only work for their own game.
+
+Defaults used in Matching (easy to change): a 3 s countdown before the board opens; ties go to whoever finished
+first; bots try every 3.5–8.5 s. Next: Mnemonics (3.6), then the BE/IE courses.
+
 ## 1. Look and feel
 
 | # | Requirement | Status |
@@ -251,8 +267,12 @@ Defaults still in use (easy to change):
 | 3.4g | Blitz: nobody throws. The server picks the same 4 words for all players (4 words in the whole game) and everyone answers them on equal terms | Decided |
 | 3.4h | Blitz: 10 s per question (fast-paced); first right answer 30, second 20, third 10 | Decided |
 | 3.4o | Card challenge XP = game score + a place bonus of 40 / 30 / 20 / 10 for 1st–4th; coins = XP ÷ 10 | Decided |
-| 3.5 | Matching: single player and multiplayer (up to 4). Multiplayer is one shared board: a matched pair disappears/locks for everyone. A player who tries a wrong match is locked out of that word; the others can still match it | Decided |
-| 3.5a | Matching always uses 13 pairs; not changeable | Decided |
+| 3.5 | Matching: alone or with others (up to 4). With others, everyone gets the same 10 pairs on their own board at the same time and sees the others' progress live (changed 2026-12-08; was one shared board) | Decided |
+| 3.5a | Matching always uses 10 pairs (changed 2026-12-08; was 13); not changeable | Decided |
+| 3.5b | Matching time: 90 s for everyone, alone or with others | Decided |
+| 3.5c | Matching scoring: each pair 10 / 20 / 30 by level (A / B / C; no level counts as B). A wrong try costs 10 and locks that word for you (only the word: the meaning you picked stays on the board, so one mistake never removes two options). Time bonus: seconds left × 1 when you finish, only if you matched at least 7 of the 10 pairs. Most points wins | Decided |
+| 3.5d | Matching opponents and words, same as Card challenge: random players (general words, skill matchmaking, bots after 10 s), friends with a room code (the host picks the words) or bots; alone or with bots/friends, pick general topics or your courses with "mastered / total". The no-coins replay rule (3.4p) applies per player: only a player who has mastered nearly all of the pick (fewer than 10 unmastered words) gets no coins or XP | Decided |
+| 3.5e | Matching rewards: alone, XP = score; with others, XP = score + 40 / 30 / 20 / 10 place bonus. Coins = XP ÷ 10. Rating only for games with 2+ people | Decided |
 | 3.6 | Mnemonics (memorize in time): choose 7, 12 or 17 words and 30, 45 or 60 s. Move freely between words to see definitions, and examples on request, until time is up | Decided |
 | 3.6a | When time is up, each player takes their own quiz on those words (not shared, not in lockstep; anyone can finish early). 12 s per word. Most correct answers wins | Decided |
 | 3.6b | Mnemonics: alone or with up to 4 players; on a tie, the lower total answer time wins | Decided |
@@ -271,7 +291,7 @@ Defaults still in use (easy to change):
 | 3.10h | No giveaway questions: a meaning that contains the word or a close form of it (e.g. "of or relating to rhetoric" for *rhetorical*) is never used. Another meaning of the word is used instead; if every meaning gives it away, the word is left out of the Quiz | Decided |
 | 3.10f | Saved words: folders the player can make, rename and delete (like Oxford's Favourites). A split Save button: the main part saves to the default folder, the arrow opens "Save to" (tick folders, make a new one). The folder picked last becomes the default, and the menu says so at the bottom | Decided |
 | 3.10c | Quiz time: how fast you answer doesn't matter, but answering within 12 s gives a bonus | Decided (confirming: no hard cut-off at 12 s?) |
-| 3.11 | Matching single player: time limit and scoring | Open |
+| 3.11 | Matching single player: time limit and scoring → see 3.5b and 3.5c | Decided |
 | 3.12 | Mnemonics test: pick the word (shown the meaning, choose the right word) | Decided |
 | 3.13 | Onboarding: new users pick their major and year, then 2 free libraries | Decided |
 | 3.14 | Coins buy libraries, and are mainly for showing off and customization (badges, profile items, effects) | Decided |
