@@ -62,25 +62,83 @@ const group = (uuid) => ((W.WORDS.get(uuid) || {}).level || "B")[0];
 // ---------------------------------------------------------------------------
 // Words
 // ---------------------------------------------------------------------------
-// A player's cards come from words they studied recently (3.4b) mixed with other words from their courses
-// (general words for a player without courses). Words already met at the card table wait until the player has
-// been through the rest. The card game's own answers also count as "recently studied", so recent words met at
-// the table are skipped too; otherwise the deck would feed on itself and repeat the same words every game.
-const POOL_SIZE = 160, RECENT_SHARE = 40;
-function wordPool(userId) {
-  const fair = (list) => list.filter((u) => W.fairDefinition(u));
-  const seenList = P.cardSeen(userId);
-  const text = (u) => (W.WORDS.get(u) || {}).lower;
-  const seen = new Set(seenList.map(text));          // by text: the same word can sit in two courses
-  const fresh = (list) => list.filter((u) => !seen.has(text(u)));
-  const unlocked = P.unlockedIds(userId);
-  const recent = W.shuffle(fresh(fair(P.recentWords(userId, 200)))).slice(0, RECENT_SHARE);
-  let more = fair(unlocked.length ? W.pickWords(unlocked, 2000) : []);
-  if (more.length < POOL_SIZE) more = more.concat(W.shuffle(fair(W.quizPool({ from: "general", difficulty: "medium" }))).slice(0, 1200));
-  let pool = [...new Set(recent.concat(W.shuffle(fresh(more))))].slice(0, POOL_SIZE);
-  // Met nearly everything: bring back the words met longest ago.
-  if (pool.length < 60) pool = [...new Set(pool.concat(seenList.slice().reverse().filter((u) => W.fairDefinition(u))))].slice(0, POOL_SIZE);
-  return pool;
+// Where the words come from (REDESIGN 3.4b): random players always get general words, so matchmaking never
+// depends on anyone's courses. Against bots or with friends, the player (the host, with friends) picks general
+// topics or their own courses, like the Quiz; nothing ticked means all of them.
+const NEED_WORDS = { classic: (HAND_WORDS + HAND_POWERS) * ROUNDS, blitz: BLITZ_WORDS };   // one player's words per game
+const GENERAL_SOURCE = { from: "general", ids: [] };
+const sourceCache = new Map();
+function sourceWords(src) {
+  const key = src.from + ":" + src.ids.slice().sort().join(",");
+  if (!sourceCache.has(key)) {
+    const list = W.quizPool(src.from === "courses" ? { from: "courses", courses: src.ids } : { from: "general", themes: src.ids });
+    const seenText = new Set();
+    sourceCache.set(key, list.filter((u) => { const t = W.WORDS.get(u).lower; if (seenText.has(t)) return false; seenText.add(t); return true; }));
+  }
+  return sourceCache.get(key);
+}
+
+function cardThemes() {
+  return [...W.THEMES.entries()].filter(([, l]) => l.length >= 40).map(([name]) => name).sort();
+}
+
+// Checks a picked source: topics must exist, courses must be the player's own.
+function checkSource(user, body) {
+  const from = body && body.from === "courses" ? "courses" : "general";
+  const ids = Array.isArray(body && body.ids) ? [...new Set(body.ids.map(String))] : [];
+  if (from === "general") {
+    const themes = new Set(cardThemes());
+    return { from, ids: ids.filter((t) => themes.has(t)) };
+  }
+  const owned = P.unlockedIds(user.id);
+  if (!owned.length) throw new UserError("You have no courses yet. Pick General words.");
+  const picked = ids.filter((id) => owned.includes(id));
+  return { from, ids: picked.length ? picked : owned };
+}
+
+function sourceLabel(src) {
+  if (src.from === "general") return src.ids.length === 1 ? src.ids[0] : src.ids.length ? src.ids.length + " topics" : "General words";
+  return src.ids.length === 1 ? W.SUBJECT_BY_ID.get(src.ids[0]).name : src.ids.length + " courses";
+}
+
+// The setup screen: topics and the player's courses, each with "mastered / total" (app-wide mastery).
+function sources(user) {
+  const mastered = P.masteredSet(user.id);
+  const count = (list) => list.reduce((n, u) => n + (mastered.has(u) ? 1 : 0), 0);
+  const owned = new Set(P.unlockedIds(user.id));
+  return {
+    // Counted like the Learn page (every word of the topic or course), so the numbers match across screens.
+    themes: cardThemes().map((t) => { const l = [...new Set(W.THEMES.get(t))]; return { id: t, name: t, total: l.length, mastered: count(l) }; }),
+    courses: W.SUBJECTS.filter((c) => owned.has(c.id)).map((c) => ({ id: c.id, name: c.name, total: c.words.length, mastered: count(c.words) })),
+    need: NEED_WORDS,
+  };
+}
+
+// A player's deck: words they haven't mastered come first, and among those the ones they haven't met at the
+// card table yet. Mastered words only fill up the rest.
+const POOL_SIZE = 200;
+function wordPool(userId, src) {
+  const words = sourceWords(src);
+  const mastered = P.masteredSet(userId);
+  const text = (u) => W.WORDS.get(u).lower;
+  const met = new Set(P.cardSeen(userId).map(text));
+  const tiers = [[], [], []];
+  for (const u of words) tiers[mastered.has(u) ? 2 : met.has(text(u)) ? 1 : 0].push(u);
+  const out = [];
+  for (const t of tiers) {
+    if (out.length >= POOL_SIZE) break;
+    out.push(...W.shuffle(t).slice(0, POOL_SIZE - out.length));
+  }
+  return out;
+}
+
+// Too few unmastered words left in the pick for one game: it can still be played, but gives no coins or XP
+// (so known words can't be farmed). General words for random players never run out.
+function isReplay(userId, src) {
+  const mastered = P.masteredSet(userId);
+  let fresh = 0;
+  for (const u of sourceWords(src)) if (!mastered.has(u) && ++fresh >= NEED_WORDS.classic) break;
+  return { classic: fresh < NEED_WORDS.classic, blitz: fresh < NEED_WORDS.blitz };
 }
 
 // Wrong options come from the same course (or the same general topic) as the answer.
@@ -93,11 +151,11 @@ function optionPool(uuid) {
   return generalPool || (generalPool = W.quizPool({ from: "general" }));
 }
 
-// Takes up to n words from the pool that nobody has had yet this game (by text, so "set" the noun and the verb
-// don't both appear).
+// Takes up to n words from the pool, in its order (best words first), that nobody has had yet this game
+// (by text, so "set" the noun and the verb don't both appear).
 function draw(room, pool, n) {
   const out = [];
-  for (const u of W.shuffle(pool.slice())) {
+  for (const u of pool) {
     if (out.length >= n) break;
     const t = W.WORDS.get(u).lower;
     if (room.usedText.has(t)) continue;
@@ -130,7 +188,7 @@ function makeCode() {
 function newRoom(kind, mode, hostId) {
   const room = {
     code: makeCode(), kind, mode, hostId, phase: "lobby", seq: 0, players: [], round: 0, turnIdx: -1,
-    q: null, queue: [], timer: null, botTimers: [], deadline: 0, log: [], results: null, usedText: new Set(),
+    words: GENERAL_SOURCE, q: null, queue: [], timer: null, botTimers: [], deadline: 0, log: [], results: null, usedText: new Set(),
     usedOptions: new Set(), questionNo: 0, lastActive: now(),
   };
   rooms.set(room.code, room);
@@ -163,6 +221,7 @@ function addBots(room) {
 }
 
 const humans = (room) => room.players.filter((p) => !p.bot);
+const humanPoolOf = (room) => room.humanPool || [];
 const active = (room) => room.players.filter((p) => !p.left);
 const byId = (room, id) => room.players.find((p) => p.id === id);
 // A bot, or a person who left: the server plays their turns.
@@ -209,6 +268,8 @@ function view(room, viewerId) {
       answering: q ? q.answerers.includes(p.id) : false,
     })),
     log: room.log.slice(-5), results: room.results, powers: POWERS,
+    words: { from: room.words.from, ids: room.words.ids, label: sourceLabel(room.words) },
+    replay: room.kind === "random" ? false : room.phase === "lobby" ? isReplay(viewerId, room.words)[room.mode] : !!(me && me.replay),
   };
   if (me) v.hand = me.hand.map((c) => ({ ...c, power: c.power ? { id: c.power, ...POWERS[c.power] } : null }));
   if (q) {
@@ -249,10 +310,16 @@ function startGame(room) {
   addBots(room);
   for (const p of room.players) {
     p.score = 0; p.correct = 0; p.hand = []; p.throws = 0;
-    if (!p.bot) p.pool = wordPool(p.id);
+    if (!p.bot) {
+      p.pool = wordPool(p.id, room.words);
+      p.replay = room.kind !== "random" && isReplay(p.id, room.words)[room.mode];
+    }
   }
-  const humanPool = [...new Set(humans(room).flatMap((p) => p.pool))];
+  // Bots throw words from the humans' decks, taking turns between them so each human's best words come first.
+  const decks = humans(room).map((p) => p.pool);
+  const humanPool = [...new Set(Array.from({ length: Math.max(0, ...decks.map((d) => d.length)) }, (_, i) => decks.map((d) => d[i])).flat().filter(Boolean))];
   for (const p of room.players) if (p.bot) p.pool = humanPool;
+  room.humanPool = humanPool;
   room.results = null; room.round = 0; room.questionNo = 0; room.log = [];
   room.usedText = new Set(); room.usedOptions = new Set();
   log(room, MODES[room.mode].name + " started.");
@@ -263,7 +330,7 @@ function startRound(room) {
   room.round++;
   room.q = null;
   if (room.mode === "blitz") {
-    room.queue = draw(room, [...new Set(room.players.flatMap((p) => p.pool))], BLITZ_WORDS).map((u) => ({ uuid: u }));
+    room.queue = draw(room, humanPoolOf(room), BLITZ_WORDS).map((u) => ({ uuid: u }));
     log(room, "4 words, 10 seconds each.");
     room.phase = "deal";
     broadcast(room);
@@ -469,7 +536,8 @@ function endGame(room) {
   room.results = ranked.map((p) => {
     const r = { id: p.id, name: p.name, bot: p.bot, left: p.left, score: p.score, place: p.place, correct: p.correct };
     if (!p.bot && !p.left) {
-      r.xp = Math.max(0, p.score) + PLACE_XP[p.place - 1];
+      r.replay = !!p.replay;
+      r.xp = p.replay ? 0 : Math.max(0, p.score) + PLACE_XP[p.place - 1];
       r.coins = Math.round(r.xp / 10);
       r.ratingChange = changes.get(p.id) || 0;
       P.recordGame(p.id, { mode: "cards", opponents: people.length >= 2 ? "people" : "bots", score: Math.max(0, p.score),
@@ -502,10 +570,12 @@ function assertFree(user) {
   leaveQueue(user.id);
 }
 
-function playBots(user, mode) {
+function playBots(user, mode, words) {
   checkMode(mode);
+  const src = checkSource(user, words);
   assertFree(user);
   const room = newRoom("bots", mode, user.id);
+  room.words = src;
   addHuman(room, user);
   startGame(room);
   return view(room, user.id);
@@ -582,10 +652,12 @@ function leaveQueue(userId) {
 }
 
 // ---- Friends ----
-function createRoom(user, mode) {
+function createRoom(user, mode, words) {
   checkMode(mode);
+  const src = checkSource(user, words);
   assertFree(user);
   const room = newRoom("friends", mode, user.id);
+  room.words = src;
   addHuman(room, user);
   log(room, user.name + " opened the room.");
   broadcast(room);
@@ -710,6 +782,6 @@ setInterval(() => {
 }, 60000).unref();
 
 module.exports = {
-  MODES, POWERS, playBots, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setMode, startRoom,
+  MODES, POWERS, sources, playBots, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setMode, startRoom,
   again, leave, throwCard, answer, current, onDisconnect,
 };

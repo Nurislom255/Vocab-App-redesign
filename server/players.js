@@ -456,6 +456,11 @@ function recentWords(userId, limit = 60) {
     .map((r) => r.word_uuid).filter((u) => W.WORDS.has(u));
 }
 
+// The words the player has mastered (app-wide: Learn, review, Quiz and games together).
+function masteredSet(userId) {
+  return new Set(all("SELECT word_uuid FROM word_stats WHERE user_id = ? AND mastered = 1", userId).map((r) => r.word_uuid));
+}
+
 // Words the player met at the card table, newest first. Only the latest 400 are kept.
 const CARD_SEEN_KEEP = 400;
 function cardSeen(userId) {
@@ -488,5 +493,5 @@ module.exports = {
   UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
-  recordGame, ratingChanges, recentWords, accuracy, cardSeen, markCardSeen, dashboard, leaderboard, dayKey, weekKey,
+  recordGame, ratingChanges, recentWords, accuracy, cardSeen, markCardSeen, masteredSet, dashboard, leaderboard, dayKey, weekKey,
 };

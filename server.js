@@ -130,10 +130,11 @@ const routes = [
   ["POST", "/api/room/leave", true, (u) => { G.leave(u); return { ok: true }; }],
   // Card challenge
   ["GET", "/api/cards", true, (u) => ({ room: C.current(u), queue: C.queueStatus(u.id), modes: C.MODES, powers: C.POWERS })],
-  ["POST", "/api/cards/bots", true, (u, b) => ({ room: C.playBots(u, b.mode) })],
+  ["GET", "/api/cards/sources", true, (u) => C.sources(u)],
+  ["POST", "/api/cards/bots", true, (u, b) => ({ room: C.playBots(u, b.mode, b.words) })],
   ["POST", "/api/cards/queue", true, (u, b) => C.joinQueue(u, b.mode)],
   ["POST", "/api/cards/skip", true, (u) => C.skipQueue(u)],
-  ["POST", "/api/cards/create", true, (u, b) => ({ room: C.createRoom(u, b.mode) })],
+  ["POST", "/api/cards/create", true, (u, b) => ({ room: C.createRoom(u, b.mode, b.words) })],
   ["POST", "/api/cards/join", true, (u, b) => ({ room: C.joinRoom(u, b.code) })],
   ["POST", "/api/cards/mode", true, (u, b) => { C.setMode(u, b.mode); return { ok: true }; }],
   ["POST", "/api/cards/start", true, (u) => { C.startRoom(u); return { ok: true }; }],

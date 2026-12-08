@@ -110,11 +110,11 @@
   }
 
   // ---- After the game ----
-  const setup = $derived(cards.lastSetup || (room ? { mode: room.mode, opponents: room.kind } : null));
+  const setup = $derived(cards.lastSetup || (room ? { mode: room.mode, opponents: room.kind, words: room.words } : null));
   async function playAgain() {
     const s = setup;
     await leaveGame();
-    await startGame(s.mode, s.opponents);
+    await startGame(s.mode, s.opponents, s.opponents === "random" ? null : s.words);
   }
   async function changeGame() { await leaveGame(); go("#/play/cards"); }
 
@@ -226,10 +226,12 @@
           <button class:on={room.mode === "classic"} onclick={() => setRoomMode("classic")}>Classic</button>
           <button class:on={room.mode === "blitz"} onclick={() => setRoomMode("blitz")}>Blitz</button>
         </div>
+        <p class="muted small">Words: {room.words.label}</p>
         <button class="btn primary big" onclick={startRoom}>Start {room.modeName}<Icon name="arrow" size={18} stroke={2.2} /></button>
       {:else}
-        <p class="muted">{room.modeName} · waiting for the host to start…</p>
+        <p class="muted">{room.modeName} · {room.words.label} · waiting for the host to start…</p>
       {/if}
+      {#if room.replay}<p class="replay-note small">You've mastered almost all of these words, so this game gives you no coins or XP.</p>{/if}
     </div>
 
   {:else if room.phase === "ended"}
@@ -253,6 +255,7 @@
           <div><b class="coin"><Icon name="coin" size={20} />{mine.coins}</b><span>coins</span></div>
           {#if mine.ratingChange}<div><b class:up={mine.ratingChange > 0}>{mine.ratingChange > 0 ? "+" : ""}{mine.ratingChange}</b><span>rating</span></div>{/if}
         </div>
+        {#if mine.replay}<p class="replay-note small">No coins or XP: you had already mastered almost all of {room.words.label}. Pick other words for rewards.</p>{/if}
       {/if}
       <div class="actions">
         {#if room.kind === "friends"}
@@ -454,6 +457,7 @@
   .found span.on { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); transform: scale(1.06); }
 
   /* Friends room */
+  .replay-note { max-width: 30rem; padding: 0.55rem 0.9rem; border-radius: 12px; background: var(--fill); color: var(--text-2); text-align: center; }
   .lobby { max-width: 460px; margin: 0 auto; padding: 3rem 0 2rem; display: grid; justify-items: center; text-align: center; gap: 0.7rem; position: relative; }
   .lobby .close { position: absolute; left: 0; top: 1rem; }
   .code { font-size: 3.6rem; letter-spacing: 0.25em; margin-right: -0.25em; font-variant-numeric: tabular-nums; }

@@ -1,18 +1,56 @@
 <!-- CardsSetup.svelte - Card challenge setup, step by step (REDESIGN 3.1): the game (Classic or Blitz),
-     then who to play with (random players, friends with a room code, or bots).
-     Cards are dealt from words you studied recently, so there is no topic step.
+     then who to play with (random players, friends with a room code, or bots), then, for bots and friends, where
+     the words come from (general topics or your courses, like the Quiz). Random games always use general words.
+     Each topic and course shows how many of its words you have mastered; a pick with almost everything mastered
+     can still be played, but gives no coins or XP (REDESIGN 3.4b).
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import { go } from "../lib/app.svelte.js";
+  import MultiSelect from "../components/MultiSelect.svelte";
+  import { go, resource } from "../lib/app.svelte.js";
   import { startGame, joinRoom } from "../lib/cards.svelte.js";
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem("va-cards") || "{}"); } catch { return {}; } })();
   let mode = $state(saved.mode === "blitz" ? "blitz" : "classic");
   let opponents = $state(["random", "friends", "bots"].includes(saved.opponents) ? saved.opponents : "random");
+  let from = $state(saved.from === "courses" ? "courses" : "general");
+  let themes = $state(Array.isArray(saved.themes) ? saved.themes : []);
+  let courses = $state(Array.isArray(saved.courses) ? saved.courses : []);
   let code = $state("");
+  const src = resource("/api/cards/sources");
+  const noCourses = $derived(src.data && !src.data.courses.length);
+  const general = $derived(from !== "courses" || noCourses);
+  const note = (x) => x.mastered + "/" + x.total + " mastered";
+  const themeItems = $derived((src.data?.themes || []).map((t) => ({ id: t.id, label: t.name, note: note(t) })));
+  const courseItems = $derived((src.data?.courses || []).map((c) => ({ id: c.id, label: c.name, note: note(c) })));
+  const pickWords = $derived(opponents !== "random");
+  // Drop ticks for topics or courses that are gone (e.g. picked on another account on this device).
+  $effect(() => {
+    if (!src.data) return;
+    const t = themes.filter((id) => src.data.themes.some((x) => x.id === id));
+    const c = courses.filter((id) => src.data.courses.some((x) => x.id === id));
+    if (t.length !== themes.length) themes = t;
+    if (c.length !== courses.length) courses = c;
+  });
+  // Mastered nearly everything in the pick? Then the game gives no coins or XP (the server decides for sure).
+  const replay = $derived.by(() => {
+    if (!src.data || !pickWords) return false;
+    const list = general ? src.data.themes : src.data.courses;
+    const ids = general ? themes : courses;
+    if (general && !ids.length) return false;                      // all general words: never runs out
+    const picked = ids.length ? list.filter((x) => ids.includes(x.id)) : list;
+    return picked.reduce((n, x) => n + x.total - x.mastered, 0) < src.data.need[mode];
+  });
+  const wordsLabel = $derived.by(() => {
+    if (!pickWords) return "General words";
+    const ids = general ? themes : courses;
+    const items = general ? themeItems : courseItems;
+    if (ids.length === 1) return items.find((i) => i.id === ids[0])?.label || "1 pick";
+    if (ids.length) return ids.length + (general ? " topics" : " courses");
+    return general ? "General words" : "All my courses";
+  });
   let busy = $state(false);
 
   const MODES = [
@@ -25,12 +63,13 @@
     { id: "bots", name: "Bots", icon: "sparkle", text: "Three bots that play at your level. Starts right away." },
   ];
 
-  function remember() { localStorage.setItem("va-cards", JSON.stringify({ mode, opponents })); }
+  function remember() { localStorage.setItem("va-cards", JSON.stringify({ mode, opponents, from, themes, courses })); }
 
   async function start() {
     if (busy) return;
     busy = true; remember();
-    const ok = await startGame(mode, opponents);
+    const words = pickWords ? { from: general ? "general" : "courses", ids: general ? themes : courses } : null;
+    const ok = await startGame(mode, opponents, words);
     busy = false;
     if (ok) go("#/play/cards/table");
   }
@@ -48,7 +87,7 @@
   <a class="back" href="#/play"><Icon name="back" size={20} />Play</a>
   <header class="page-head">
     <h1>Card challenge</h1>
-    <p class="muted">Four players, word cards from what you studied recently. Know the word, win the points.</p>
+    <p class="muted">Four players, a hand of word cards each. Know the word, win the points.</p>
   </header>
 
   <h3 class="section-title">1 · Game</h3>
@@ -86,6 +125,30 @@
     </form>
   {/if}
 
+  <h3 class="section-title">3 · Words from</h3>
+  {#if pickWords}
+    <div class="from" in:fly={{ y: 10, duration: 300 }}>
+      <div class="segmented">
+        <button class:on={general} onclick={() => { from = "general"; remember(); }}>General words</button>
+        <button class:on={!general} onclick={() => { from = "courses"; remember(); }} disabled={noCourses}>My courses</button>
+      </div>
+      {#if !src.data}
+        <div class="sk" style="height: 48px"></div>
+      {:else if general}
+        <MultiSelect items={themeItems} bind:selected={themes} allLabel="All topics" noun="topics" onchange={remember} />
+      {:else}
+        <MultiSelect items={courseItems} bind:selected={courses} allLabel="All my courses" noun="courses" onchange={remember} />
+      {/if}
+      {#if replay}
+        <p class="replay small" in:fly={{ y: 6, duration: 250 }}><Icon name="star" size={16} />You've mastered almost all of these words. You can still play, but the game gives no coins or XP. Pick other words for rewards.</p>
+      {:else if opponents === "friends"}
+        <p class="muted small">Everyone in the room plays with these words.</p>
+      {/if}
+    </div>
+  {:else}
+    <p class="muted small fixed">General words for everyone, so you can be matched with anyone.</p>
+  {/if}
+
   <div class="scoring muted small">
     {#if mode === "classic"}
       <span><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer, plus 5, 10 or 15 on A, B or C cards</span>
@@ -96,7 +159,7 @@
   </div>
 
   <div class="startbar glass">
-    <span class="sum">{mode === "classic" ? "Classic" : "Blitz"} · {OPPONENTS.find((o) => o.id === opponents).name}</span>
+    <span class="sum">{mode === "classic" ? "Classic" : "Blitz"} · {OPPONENTS.find((o) => o.id === opponents).name} · {wordsLabel}{replay ? " · no coins" : ""}</span>
     <button class="btn primary big" onclick={start} disabled={busy}>
       {opponents === "friends" ? "Make a room" : opponents === "random" ? "Find players" : "Start"}<Icon name="arrow" size={18} stroke={2.2} />
     </button>
@@ -120,6 +183,11 @@
   .meta { font-size: 0.76rem; color: var(--text-3); font-weight: 560; }
   .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; transition: border 0.2s var(--spring); }
   .choice.on .radio { border: 7px solid var(--accent); }
+  .from { display: grid; gap: 0.7rem; }
+  .from .segmented { justify-self: start; }
+  .fixed { margin: 0 0.2rem; }
+  .replay { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.65rem 0.9rem; border-radius: 12px; background: var(--fill); color: var(--text-2); }
+  .replay :global(svg) { flex: none; margin-top: 0.1rem; }
   .join { margin-top: 0.8rem; padding: 1rem 1.1rem; }
   .code { width: 8rem; font-family: var(--display); font-size: 1.2rem; font-weight: 650; letter-spacing: 0.25em; text-transform: uppercase; }
   .scoring { display: grid; gap: 0.3rem; margin: 1.8rem 0 0.4rem 0.2rem; }

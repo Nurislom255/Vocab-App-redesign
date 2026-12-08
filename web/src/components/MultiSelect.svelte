@@ -7,7 +7,7 @@
   import { backOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
 
-  // items: [{ id, label }]. selected: ids (bindable). allLabel: shown when nothing is ticked. noun: "topics".
+  // items: [{ id, label, note? }] (note: a short green text after the label). selected: ids (bindable). allLabel: shown when nothing is ticked. noun: "topics".
   let { items = [], selected = $bindable([]), allLabel = "All", noun = "items", onchange = () => {} } = $props();
   let open = $state(false);
   let query = $state("");
@@ -60,7 +60,7 @@
           {@const on = selected.includes(i.id)}
           <button type="button" class="opt" class:on onclick={() => flip(i.id)} role="option" aria-selected={on}>
             <span class="box">{#if on}<span in:scale={{ duration: 250, easing: backOut }}><Icon name="check" size={13} stroke={3} /></span>{/if}</span>
-            <span class="lbl">{i.label}</span>
+            <span class="lbl">{i.label}</span>{#if i.note}<span class="note">{i.note}</span>{/if}
           </button>
         {:else}
           <p class="none">No {noun} match “{query}”.</p>
@@ -94,6 +94,7 @@
   .box { width: 20px; height: 20px; border-radius: 6px; flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--fill-2); transition: background 0.2s, box-shadow 0.2s; }
   .opt.on .box { background: var(--accent); color: #fff; box-shadow: none; }
   .lbl { flex: 1; min-width: 0; }
+  .note { flex: none; font-size: 0.8rem; font-weight: 600; color: var(--good-ink); font-variant-numeric: tabular-nums; }
   .none { padding: 0.6rem; color: var(--text-2); font-size: 0.9rem; }
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.4rem 0.2rem; margin-top: 0.3rem; border-top: 0.5px solid var(--line); }
 </style>

@@ -186,6 +186,17 @@ Changed on 2026-12-08 after review (now Decided, see 3.4a, 3.4d, 3.4g, 3.4o):
 - XP = score + 40 / 30 / 20 / 10 for places 1–4.
 - 3.4i was removed; Classic follows 3.4f2.
 
+Changed on 2026-12-08 after more review (now Decided, see 3.4b, 3.4p, 3.4q):
+- The table looks bigger: cards and seats scale with the screen. On phones and tablets a scoreboard pop-up opens from
+  the top bar.
+- Words no longer repeat from game to game. Words met at the table are remembered (the last 400 per player) and
+  dealt last.
+- Random players always get general words, so matchmaking doesn't depend on anyone's courses. Against bots, or
+  with friends (the host picks), a third setup step "Words from" picks general topics or your courses, like the
+  Quiz. Each topic and course shows "mastered / total" in green.
+- Words you haven't mastered are dealt first. If the pick has too few of them left for one game (12 in Classic,
+  4 in Blitz), the game can still be played but gives no coins or XP. Setup, the room and the results say so.
+
 Defaults still in use (easy to change):
 - Twin throws 2 cards in one turn, so with Twin all 4 cards of a round get played.
 - The thrower sees the word; everyone else sees the meaning and picks the word.
@@ -223,7 +234,9 @@ Defaults still in use (easy to change):
 | 3.3 | Quiz (was "Quiz race"): single player only | Decided |
 | 3.4 | Card challenge: the multiplayer game (friends, random, bots) | Decided |
 | 3.4a | Risk cards: every card shows its difficulty; a hard card earns the thrower more if nobody knows it, and gives the others more if they do. Right answers get +5 / +10 / +15 on A / B / C cards on top of 30/20/10; nobody knows it → thrower gets 10 / 20 / 30 | Decided |
-| 3.4b | Hand from your words: the hand is dealt from words the player studied recently | Decided |
+| 3.4b | Words: random players always get general words (so anyone can be matched). Against bots, or with friends (the host picks), the player picks general topics or their courses, like the Quiz (nothing ticked = all). Each topic/course shows "mastered / total" (app-wide mastery) in green. Unmastered words are dealt first, words already met at the table last | Decided |
+| 3.4p | Replays: if a pick has fewer unmastered words than one game needs (12 in Classic, 4 in Blitz), the game can be played but gives no coins or XP, so known words can't be farmed. Setup, the friends room and the results say so | Decided |
+| 3.4q | Bots and friends setup has only the word source and topics/courses (no difficulty or part-of-speech filters); difficulty stays mixed because A/B/C levels matter for scoring | Decided |
 | 3.4c | Power cards: the power is printed on some word cards themselves (no separate power to pick, no second card choice). Not Double, Shield or Peek | Decided |
 | 3.4d | Powers, kept small so knowledge decides the game: Twin (throw 2 cards at once), Duel (pick one opponent; only they answer; miss → thrower +10, right → they +10), Lightning (half answer time, 6 s), Steal (nobody knows it → thrower also takes 10 from the leader), Safe throw (thrower gets +5 even if someone knows it) | Decided |
 | 3.4e | Power cards are rare, so the game stays fair and balanced | Decided |

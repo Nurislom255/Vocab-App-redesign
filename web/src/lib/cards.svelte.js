@@ -9,7 +9,7 @@ export const cards = $state({
   loaded: false,
   deadline: 0,       // performance.now() time when the current timer runs out
   shownAt: 0,        // performance.now() time when the current question arrived
-  lastSetup: null,   // { mode, opponents } to play again with the same choices
+  lastSetup: null,   // { mode, opponents, words } to play again with the same choices
 });
 
 let stream = null;
@@ -45,10 +45,11 @@ export function disconnect() {
 }
 
 // Starting a game. opponents: "bots" | "random" | "friends"
-export async function startGame(mode, opponents) {
-  cards.lastSetup = { mode, opponents };
+// words: { from: "general" | "courses", ids } for bots and friends; random players always get general words.
+export async function startGame(mode, opponents, words = null) {
+  cards.lastSetup = { mode, opponents, words };
   if (opponents === "bots") {
-    const r = await attempt("/api/cards/bots", { mode });
+    const r = await attempt("/api/cards/bots", { mode, words });
     if (r) { cards.queue = null; apply(r.room); }
     return !!r;
   }
@@ -57,7 +58,7 @@ export async function startGame(mode, opponents) {
     if (r && !r.started) { cards.room = null; cards.queue = r; }
     return !!r;
   }
-  const r = await attempt("/api/cards/create", { mode });
+  const r = await attempt("/api/cards/create", { mode, words });
   if (r) apply(r.room);
   return !!r;
 }
