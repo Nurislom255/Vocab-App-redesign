@@ -456,6 +456,20 @@ function recentWords(userId, limit = 60) {
     .map((r) => r.word_uuid).filter((u) => W.WORDS.has(u));
 }
 
+// Words the player met at the card table, newest first. Only the latest 400 are kept.
+const CARD_SEEN_KEEP = 400;
+function cardSeen(userId) {
+  return all("SELECT word_uuid FROM card_seen WHERE user_id = ? ORDER BY seen_at DESC", userId).map((r) => r.word_uuid);
+}
+function markCardSeen(userIds, uuid) {
+  const t = Date.now();
+  for (const id of userIds) {
+    run("INSERT INTO card_seen (user_id, word_uuid, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, word_uuid) DO UPDATE SET seen_at = excluded.seen_at", id, uuid, t);
+    run(`DELETE FROM card_seen WHERE user_id = ? AND word_uuid NOT IN
+         (SELECT word_uuid FROM card_seen WHERE user_id = ? ORDER BY seen_at DESC LIMIT ?)`, id, id, CARD_SEEN_KEEP);
+  }
+}
+
 // How often the player answers right, overall and per level group (A, B, C), over their recent words.
 // With too few answers the guess is 0.7.
 function accuracy(userId) {
@@ -474,5 +488,5 @@ module.exports = {
   UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
-  recordGame, ratingChanges, recentWords, accuracy, dashboard, leaderboard, dayKey, weekKey,
+  recordGame, ratingChanges, recentWords, accuracy, cardSeen, markCardSeen, dashboard, leaderboard, dayKey, weekKey,
 };

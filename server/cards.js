@@ -62,13 +62,25 @@ const group = (uuid) => ((W.WORDS.get(uuid) || {}).level || "B")[0];
 // ---------------------------------------------------------------------------
 // Words
 // ---------------------------------------------------------------------------
-// A player's cards come from words they studied recently (3.4b); a new player gets words from their courses.
+// A player's cards come from words they studied recently (3.4b) mixed with other words from their courses
+// (general words for a player without courses). Words already met at the card table wait until the player has
+// been through the rest. The card game's own answers also count as "recently studied", so recent words met at
+// the table are skipped too; otherwise the deck would feed on itself and repeat the same words every game.
+const POOL_SIZE = 160, RECENT_SHARE = 40;
 function wordPool(userId) {
   const fair = (list) => list.filter((u) => W.fairDefinition(u));
-  let pool = fair(P.recentWords(userId, 80));
-  if (pool.length < 24) pool = pool.concat(fair(W.pickWords(P.unlockedIds(userId), 80)));
-  if (pool.length < 24) pool = pool.concat(fair(W.quizPool({ from: "general", difficulty: "medium" })).slice(0, 400));
-  return [...new Set(pool)];
+  const seenList = P.cardSeen(userId);
+  const text = (u) => (W.WORDS.get(u) || {}).lower;
+  const seen = new Set(seenList.map(text));          // by text: the same word can sit in two courses
+  const fresh = (list) => list.filter((u) => !seen.has(text(u)));
+  const unlocked = P.unlockedIds(userId);
+  const recent = W.shuffle(fresh(fair(P.recentWords(userId, 200)))).slice(0, RECENT_SHARE);
+  let more = fair(unlocked.length ? W.pickWords(unlocked, 2000) : []);
+  if (more.length < POOL_SIZE) more = more.concat(W.shuffle(fair(W.quizPool({ from: "general", difficulty: "medium" }))).slice(0, 1200));
+  let pool = [...new Set(recent.concat(W.shuffle(fresh(more))))].slice(0, POOL_SIZE);
+  // Met nearly everything: bring back the words met longest ago.
+  if (pool.length < 60) pool = [...new Set(pool.concat(seenList.slice().reverse().filter((u) => W.fairDefinition(u))))].slice(0, POOL_SIZE);
+  return pool;
 }
 
 // Wrong options come from the same course (or the same general topic) as the answer.
@@ -366,6 +378,7 @@ function askQuestion(room, item, thrower) {
   const answerers = item.target ? [item.target]
     : active(room).filter((x) => !thrower || x.id !== thrower.id).map((x) => x.id);
   room.questionNo++;
+  P.markCardSeen(humans(room).map((x) => x.id), item.uuid);
   room.q = {
     id: qb.id, uuid: item.uuid, definition: qb.definition, options: qb.options, limitMs,
     throwerId: thrower ? thrower.id : null, power: item.power || null, targetId: item.target || null, twin: item.twin || null,

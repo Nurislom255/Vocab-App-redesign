@@ -76,6 +76,14 @@ db.exec(`
     PRIMARY KEY (user_id, word_uuid)
   );
 
+  -- Words a player has met at the card table, so the next games deal other ones.
+  CREATE TABLE IF NOT EXISTS card_seen (
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_uuid TEXT    NOT NULL,
+    seen_at   INTEGER NOT NULL,
+    PRIMARY KEY (user_id, word_uuid)
+  );
+
   CREATE TABLE IF NOT EXISTS weekly_xp (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     week    TEXT    NOT NULL,                -- e.g. 2026-W49
