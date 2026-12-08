@@ -70,6 +70,14 @@ export async function chooseMajor(major) {
   return true;
 }
 
+// How long the account stays signed in without being used (90, 135 or 180 days).
+export async function chooseSessionDays(days) {
+  const r = await attempt("/api/session-days", { days });
+  if (!r) return false;
+  session.user = r.user;
+  return true;
+}
+
 export async function refreshUser() {
   const { user } = await api("/api/me");
   session.user = user;
@@ -154,6 +162,8 @@ export function toast(message, kind = "info") {
 // Small helpers
 // ---------------------------------------------------------------------------
 export const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+// The search dialog (components/Search.svelte), opened from the search button by the coins or Ctrl/⌘ + K.
+export const searchUI = $state({ open: false });
 export const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 export function greeting() {
   const h = new Date().getHours();

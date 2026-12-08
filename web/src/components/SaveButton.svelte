@@ -12,7 +12,9 @@
   import { saved, loadFolders, saveWord, newFolder } from "../lib/saved.svelte.js";
 
   // word: the word's id. savedIn: ids of the folders already holding it, when the caller knows them.
-  let { word, savedIn = null, up = true } = $props();
+  // floating: draw the menu over everything (fixed to the window), for places that clip, like the search dialog.
+  let { word, savedIn = null, up = true, floating = false } = $props();
+  let menuEl = $state(), pos = $state("");
   let inFolders = $state(savedIn ? [...savedIn] : []);
   let open = $state(false);
   let creating = $state(false);
@@ -74,7 +76,29 @@
     });
   }
 
-  function onDocDown(e) { if (open && root && !root.contains(e.target)) { open = false; creating = false; } }
+  function onDocDown(e) { if (open && root && !root.contains(e.target) && !menuEl?.contains(e.target)) { open = false; creating = false; } }
+
+  // Floating menu: right-aligned under the button (above it when there's no room below), kept on screen.
+  function place() {
+    const r = root.getBoundingClientRect(), w = Math.min(300, innerWidth - 16);
+    const left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8));
+    const below = innerHeight - r.bottom > 320;
+    pos = `left: ${left}px; width: ${w}px; ` + (below ? `top: ${r.bottom + 8}px;` : `bottom: ${innerHeight - r.top + 8}px;`);
+  }
+  // Keep a floating menu attached to its button when something scrolls or the window resizes.
+  $effect(() => {
+    if (!floating || !open) return;
+    const follow = () => place();
+    addEventListener("scroll", follow, true);
+    addEventListener("resize", follow);
+    return () => { removeEventListener("scroll", follow, true); removeEventListener("resize", follow); };
+  });
+  function toggleMenu() { open = !open; creating = false; if (open && floating) place(); }
+  function portal(node) {
+    if (!floating) return;
+    document.body.appendChild(node);
+    return { destroy: () => node.remove() };
+  }
   function onDocKey(e) {
     if (!open || e.key !== "Escape") return;
     e.stopPropagation();
@@ -92,13 +116,13 @@
       <span class="lbl">{inDefault ? "Saved" : "Save"}</span>
     </button>
     <span class="sep"></span>
-    <button class="arrow" class:open onclick={() => { open = !open; creating = false; }} aria-label="Choose a folder" aria-expanded={open}>
+    <button class="arrow" class:open onclick={toggleMenu} aria-label="Choose a folder" aria-expanded={open}>
       <Icon name="down" size={16} stroke={2.2} />
     </button>
   </div>
 
   {#if open}
-    <div class="menu glass" class:up role="dialog" aria-label="Save to a folder"
+    <div class="menu glass" class:up={up && !floating} class:floating style={floating ? pos : null} bind:this={menuEl} use:portal role="dialog" aria-label="Save to a folder"
       in:scale={{ start: 0.92, duration: 260, easing: backOut, opacity: 0 }} out:scale={{ start: 0.92, duration: 140, opacity: 0 }}>
       <p class="m-title">Save to</p>
       <div class="m-list">
@@ -157,6 +181,13 @@
     border-radius: 20px;
     top: calc(100% + 8px); transform-origin: top left; text-align: left;
   }
+  /* Floating over a dialog: solid, so the text underneath doesn't show through. */
+  .menu.floating {
+    position: fixed; z-index: 120; transform-origin: top right;
+    background: color-mix(in srgb, var(--surface-2) 100%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 0 0 0.5px var(--line-2), 0 18px 50px rgba(0, 0, 0, 0.35), 0 3px 10px rgba(0, 0, 0, 0.18);
+  }
+  :global([data-theme="dark"]) .menu.floating { background: #2c2c2e; }
   .menu.up { top: auto; bottom: calc(100% + 8px); transform-origin: bottom left; }
   .m-title { font-size: 0.75rem; font-weight: 650; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; padding: 0.35rem 0.6rem 0.4rem; }
   .m-list { display: grid; gap: 2px; max-height: 220px; overflow-y: auto; }

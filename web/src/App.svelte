@@ -6,6 +6,7 @@
   import { session, route, boot } from "./lib/app.svelte.js";
   import Nav from "./components/Nav.svelte";
   import Toasts from "./components/Toasts.svelte";
+  import Search from "./components/Search.svelte";
   import Welcome from "./pages/Welcome.svelte";
   import Starter from "./pages/Starter.svelte";
   import Home from "./pages/Home.svelte";
@@ -27,14 +28,14 @@
 </script>
 
 {#if !session.ready}
-  <div class="splash"><span class="logo">V</span></div>
+  <div class="splash"><img class="logo" src="/logo.svg" alt="" width="64" height="64" /></div>
 {:else if !session.user}
   {#if route.name === "profile"}<Profile />{:else}<Welcome />{/if}
 {:else if !session.user.unlocked.length}
   <Starter />
 {:else}
   <div class="shell" class:focus={focusMode}>
-    {#if !focusMode}<Nav />{/if}
+    {#if !focusMode}<Nav /><Search />{/if}
     <main class="main">
       {#key route.name + "/" + route.args.join("/")}
         <div in:fly={{ y: 12, duration: 320, easing: cubicOut }}>
@@ -49,8 +50,7 @@
 <style>
   .splash { min-height: 100dvh; display: grid; place-items: center; }
   .logo {
-    width: 64px; height: 64px; border-radius: 18px; background: var(--accent); color: #fff; display: grid; place-items: center;
-    font-family: var(--serif); font-size: 2rem; animation: breathe 1.4s ease-in-out infinite;
+    width: 64px; height: 64px; border-radius: 18px; display: block; animation: breathe 1.4s ease-in-out infinite;
   }
   @keyframes breathe { 50% { transform: scale(0.92); opacity: 0.7; } }
   .shell { min-height: 100dvh; padding-left: var(--sidebar); }

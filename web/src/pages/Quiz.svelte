@@ -10,11 +10,13 @@
   import { backOut, cubicOut } from "svelte/easing";
   import { Tween } from "svelte/motion";
   import Icon from "../lib/Icon.svelte";
+  import PencilCursor from "../components/PencilCursor.svelte";
   import SaveButton from "../components/SaveButton.svelte";
   import { api, attempt, refreshUser, invalidate, go, session } from "../lib/app.svelte.js";
   import { quizPrefs, quizDefaults, quizOrigin } from "../lib/quizPrefs.svelte.js";
 
-  let { useDefaults = false } = $props();
+  // review: the words due for review (from Home) instead of the Quiz settings.
+  let { useDefaults = false, review = false } = $props();
   let phase = $state("loading");   // loading | question | result | summary | error
   let title = $state("");
   let q = $state(null);
@@ -29,7 +31,7 @@
   async function start() {
     phase = "loading";
     try {
-      const body = useDefaults ? quizDefaults() : { ...quizPrefs };
+      const body = review ? { from: "review" } : useDefaults ? quizDefaults() : { ...quizPrefs };
       const r = await api("/api/quiz/start", body);
       title = r.title;
       score.set(0, { duration: 0 });
@@ -134,6 +136,7 @@
   const levelTone = (lv) => !lv ? "" : lv[0] === "A" ? "good" : lv[0] === "B" ? "accent" : "gold";
 </script>
 
+<PencilCursor />
 <div class="quiz">
   <header class="top glass">
     <button class="close" onclick={askLeave} aria-label="Leave the quiz"><Icon name="x" size={20} stroke={2.2} /></button>
@@ -169,9 +172,13 @@
         <div><b class="coin"><Icon name="coin" size={20} />{result.summary.coins}</b><span>coins</span></div>
       </div>
       <div class="actions">
+        {#if review}
+          <a class="btn primary big" href="#/"><Icon name="home" size={18} />Back to Home</a>
+        {:else}
         <button class="btn primary big" onclick={start}><Icon name="quiz" size={18} />Play again</button>
         <a class="btn big" href="#/play/quiz"><Icon name="target" size={18} />Choose different words</a>
-        {#if quizOrigin.hash === "#/play"}<a class="btn big" href="#/"><Icon name="home" size={18} />Home</a>
+        {/if}
+        {#if review}{:else if quizOrigin.hash === "#/play"}<a class="btn big" href="#/"><Icon name="home" size={18} />Home</a>
         {:else}<a class="btn big" href={quizOrigin.hash}><Icon name="back" size={18} />Back to {quizOrigin.label}</a>{/if}
       </div>
     </div>

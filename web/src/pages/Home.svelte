@@ -40,9 +40,14 @@
     </svg>
     <div class="today-text">
       <h3>{left ? "Daily goal: " + u.dailyGoal + " words" : "Daily goal done"}</h3>
-      <p class="muted small">{left ? left + " more to go today." : "Your streak is safe for today."}
-        {#if d.data && d.data.dueNow} {plural(d.data.dueNow, "word")} {d.data.dueNow === 1 ? "is" : "are"} due for review.{/if}</p>
+      <p class="muted small">{left ? left + " more to go today." : "Your streak is safe for today."}</p>
     </div>
+    <!-- Words answered wrong come back for review on their day; a quick quiz of up to 10 of them. -->
+    {#if d.data && d.data.dueNow}
+      <a class="btn review-btn" href="#/play/quiz/go/review" onclick={() => quizFrom("#/", "Home")}>
+        <Icon name="refresh" size={17} />Review {Math.min(10, d.data.dueNow)}{d.data.dueNow > 10 ? " of " + d.data.dueNow : ""}
+      </a>
+    {/if}
   </section>
 
   <section class="stats">
@@ -62,7 +67,7 @@
       <p class="muted small">Quiz, Card challenge, Matching and Mnemonics.</p>
     </a>
     <a class="card pressable way" href="#/learn">
-      <span class="way-icon learn"><Icon name="book" size={22} /></span>
+      <span class="way-icon learn"><Icon name="cap" size={22} /></span>
       <h3>Learn</h3>
       <p class="muted small">Your courses, lessons and practice.</p>
     </a>
@@ -85,7 +90,12 @@
   .ring-bg { fill: none; stroke: var(--fill); stroke-width: 8; }
   .ring-fg { fill: none; stroke: var(--good); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s var(--ease); }
   .ring-num { fill: var(--text); font-weight: 700; font-size: 18px; font-family: var(--display); }
-  .today-text { display: grid; gap: 0.2rem; }
+  .today-text { display: grid; gap: 0.2rem; flex: 1; min-width: 0; }
+  .review-btn { flex: none; gap: 0.4rem; white-space: nowrap; }
+  @media (max-width: 520px) {
+    .today { flex-wrap: wrap; }
+    .review-btn { width: 100%; justify-content: center; }
+  }
 
   .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin-top: 1rem; }
   .stat { display: grid; gap: 0.15rem; padding: 1rem 1.1rem; }

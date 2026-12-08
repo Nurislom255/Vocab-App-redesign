@@ -4,6 +4,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import RulesInfo from "../components/RulesInfo.svelte";
   import { session, resource, prefetch } from "../lib/app.svelte.js";
 
   const TABS = [["daily", "Today"], ["weekly", "This week"], ["total", "All time"], ["streak", "Streaks"]];
@@ -16,7 +17,13 @@
 
 <div class="page narrow">
   <header class="page-head">
-    <h1>Ranks</h1>
+    <h1>Ranks <RulesInfo id="ranks" title="How Ranks work">
+      <ul>
+        <li><b>XP</b> comes from games, the Quiz and lessons. <b>Today</b> resets at midnight, <b>This week</b> every Monday (Tashkent time), and <b>All time</b> never.</li>
+        <li><b>Streaks</b>: answer at least one question every day to keep yours going. Missing a day starts it again.</li>
+        <li>Guests don't appear here. <a href="#/profile">Create an account</a> to be ranked.</li>
+      </ul>
+    </RulesInfo></h1>
     <p class="muted">{tab === "streak" ? "Longest active daily streaks." : "XP earned from games and learning."}</p>
   </header>
   <div class="segmented" role="tablist">
@@ -48,7 +55,10 @@
 </div>
 
 <style>
-  .segmented { margin-bottom: 1rem; }
+  /* Four equal tabs in one row that fills the width; they never wrap to a second line. */
+  .segmented { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 520px; margin-bottom: 1rem; }
+  .segmented button { padding: 0.45rem 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 380px) { .segmented button { font-size: 0.8rem; padding: 0.45rem 0.1rem; } }
   .guest { display: flex; gap: 0.7rem; align-items: center; margin-bottom: 1rem; padding: 0.9rem 1.1rem; color: var(--text-2); }
   .board { padding: 0.4rem; }
   .r { display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 0.8rem; border-radius: 12px; }

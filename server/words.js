@@ -19,11 +19,15 @@ const SUBJECT_BY_ID = new Map(SUBJECTS.map((s) => [s.id, s]));
 const SUBJECT_BY_NAME = new Map(SUBJECTS.map((s) => [s.name, s]));
 
 // ---- Dictionary: one object keyed by UUID ----
+// words.json: the word list with Oxford levels, used by games. oewn-extra.json: the rest of Open English WordNet
+// (scripts/import-oewn.js), with no level: in search and word pages, never dealt in games.
 const RAW = JSON.parse(fs.readFileSync(path.join(DATA, "words.json"), "utf8"));
+const EXTRA_FILE = path.join(DATA, "oewn-extra.json");
+const EXTRA = fs.existsSync(EXTRA_FILE) ? JSON.parse(fs.readFileSync(EXTRA_FILE, "utf8")) : {};
 const WORDS = new Map();          // uuid -> word
 const BY_TEXT = new Map();        // lower-case text -> [uuid, ...]
 
-for (const [uuid, w] of Object.entries(RAW)) {
+for (const [uuid, w] of [...Object.entries(RAW), ...Object.entries(EXTRA).map(([u, w]) => [u, { ...w, extra: true }])]) {
   const subject = w.topic ? SUBJECT_BY_NAME.get(w.topic) : null;
   const word = {
     uuid,
@@ -35,6 +39,7 @@ for (const [uuid, w] of Object.entries(RAW)) {
     subject: subject ? subject.id : null,
     definitions: w.definitions || [],
     examples: w.examples || [],
+    extra: !!w.extra,               // from OEWN only: dictionary, not games
   };
   if (!word.definitions.length) continue;
   WORDS.set(uuid, word);
@@ -43,12 +48,16 @@ for (const [uuid, w] of Object.entries(RAW)) {
   if (subject) subject.words.push(uuid);
 }
 const ALL_TEXTS = [...BY_TEXT.keys()];
+// Which letters a text has, one bit each: a quick way to skip texts too different for a typo match.
+const letterMask = (t) => { let m = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i) - 97; if (c >= 0 && c < 26) m |= 1 << c; } return m; };
+const MASKS = Uint32Array.from(ALL_TEXTS, letterMask);
+const popcount = (x) => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; };
 
 // ---- General words (not tied to a course), grouped by theme and level ----
 const GENERAL = [];               // uuids
 const THEMES = new Map();         // theme name -> [uuid, ...]
 for (const w of WORDS.values()) {
-  if (w.subject) continue;
+  if (w.subject || w.extra) continue;
   GENERAL.push(w.uuid);
   if (w.topic) {
     if (!THEMES.has(w.topic)) THEMES.set(w.topic, []);
@@ -183,12 +192,15 @@ function search(query, limit = 30) {
   const exact = (BY_TEXT.get(q) || []).slice();
   const scored = [];
   const typos = q.length >= 4 ? (q.length >= 7 ? 2 : 1) : 0;
-  for (const text of ALL_TEXTS) {
+  const qMask = letterMask(q);
+  for (let i = 0; i < ALL_TEXTS.length; i++) {
+    const text = ALL_TEXTS[i];
     if (text === q) continue;
     let rank = -1;
     if (text.startsWith(q)) rank = 1;
     else if (q.length >= 3 && text.includes(q)) rank = 2;
-    else if (typos && Math.abs(text.length - q.length) <= typos) {
+    // One edit adds or removes at most 2 letters from the letter set.
+    else if (typos && Math.abs(text.length - q.length) <= typos && popcount(MASKS[i] ^ qMask) <= 2 * typos) {
       const d = editDistance(q, text, typos);
       if (d <= typos) rank = 2 + d;       // 1 typo ranks above 2 typos
     }

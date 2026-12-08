@@ -75,7 +75,7 @@ it, and every 4 s it measures the player's ping. If the device time fits inside 
 
 ```
 server.js            HTTP routes, static files, live event stream
-server/words.js      loads words.json + subjects.txt, search (exact + similar with typo distance), questions
+server/words.js      loads words.json, oewn-extra.json + subjects.txt, search (exact + similar with typo distance), questions
 server/db.js         SQLite tables and helpers
 server/players.js    guests and accounts, coins, libraries, favourites, spaced repetition, dashboard, leaderboards
 server/live.js       Server-Sent Events per player and ping measurement
@@ -86,7 +86,8 @@ public/js/core.js    API calls, live stream, small DOM helper, router, icons
 public/js/spotlight.js  the search dialog and word cards
 public/js/app.js     top bar, welcome screen, routes
 public/js/views/     home, play (setup + game table), learn, library, leaderboard, account
-data/words.json      30,852 words (dictionary + subject words)
+data/words.json      30,852 words with levels (dictionary + subject words); the ones games use
+data/oewn-extra.json 42,605 more Open English WordNet 2025 words, dictionary only (scripts/import-oewn.js)
 data/subjects.txt    the 15 subjects
 deploy/              systemd services, Caddyfile, backup script
 ```

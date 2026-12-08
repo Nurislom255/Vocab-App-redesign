@@ -8,6 +8,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import RulesInfo from "../components/RulesInfo.svelte";
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
   import { startGame, joinRoom } from "../lib/cards.svelte.js";
@@ -34,8 +35,8 @@
   ];
   const OPPONENTS = [
     { id: "random", name: "Random players", icon: "globe", text: "Players at your level. Bots fill empty seats after 10 seconds." },
-    { id: "friends", name: "Friends", icon: "user", text: "Make a room and share its code, or join a friend's room." },
-    { id: "bots", name: "Bots", icon: "sparkle", text: "Three bots that play at your level. Starts right away." },
+    { id: "friends", name: "Friends", icon: "users", text: "Make a room and share its code, or join a friend's room." },
+    { id: "bots", name: "Bots", icon: "bot", text: "Three bots that play at your level. Starts right away." },
   ];
 
   function remember() { localStorage.setItem("va-cards", JSON.stringify({ mode, opponents, ...choice })); }
@@ -61,7 +62,39 @@
 <div class="page narrow">
   <a class="back" href="#/play"><Icon name="back" size={20} />Play</a>
   <header class="page-head">
-    <h1>Card challenge</h1>
+    <h1>Card challenge <RulesInfo id="cards" title="How Card challenge works" firstVisit>
+      <p>Four players at a table. Know the word, win the points.</p>
+      <h3>Classic</h3>
+      <ul>
+        <li><b>3 rounds.</b> Each round you get 3 word cards and 1 power card, and you throw 3 of them. If you don't pick within 15 s, a card is thrown for you.</li>
+        <li>When you throw a word card, you see the word; everyone else sees its meaning and picks the word, in <b>12 seconds</b>.</li>
+        <li><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer, plus <b>5 · 10 · 15</b> on A, B or C cards.</li>
+        <li>If nobody knows it, the thrower gets <b>10 · 20 · 30</b> for an A, B or C card.</li>
+      </ul>
+      <h3>Power cards</h3>
+      <ul>
+        <li><b>Twin:</b> throw this card and one more at once.</li>
+        <li><b>Duel:</b> pick one opponent; only they answer. A miss gives you +10, a right answer gives them +10.</li>
+        <li><b>Lightning:</b> half the answer time (6 s).</li>
+        <li><b>Steal:</b> if nobody knows it, you also take 10 from the leader.</li>
+        <li><b>Safe throw:</b> you get +5 even if someone knows it.</li>
+      </ul>
+      <h3>Blitz</h3>
+      <ul>
+        <li>Nobody throws. Everyone gets the same <b>4 words</b>, 10 seconds each. <b>30 · 20 · 10</b> for the fastest three right answers.</li>
+      </ul>
+      <h3>Players</h3>
+      <ul>
+        <li><b>Random players</b> always get general words and are matched by skill; bots fill empty seats after 10 seconds. With <b>friends</b>, the host picks the words.</li>
+        <li>Your <b>rating</b> only changes in games with two or more people.</li>
+      </ul>
+    <h3>Rewards</h3>
+    <ul>
+      <li><b>XP</b> = your score plus 40 · 30 · 20 · 10 for places 1–4. <b>Coins</b> = XP ÷ 10.</li>
+      <li>If you've mastered almost all of the words you picked, you can still play, but the game gives <b>no coins or XP</b>. Setup tells you before you start.</li>
+      <li>Leaving before the end gives nothing for that game.</li>
+    </ul>
+    </RulesInfo></h1>
     <p class="muted">Four players, a hand of word cards each. Know the word, win the points.</p>
   </header>
 
@@ -108,15 +141,6 @@
     <p class="muted small fixed">General words for everyone, so you can be matched with anyone.</p>
   {/if}
 
-  <div class="scoring muted small">
-    {#if mode === "classic"}
-      <span><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer, plus 5, 10 or 15 on A, B or C cards</span>
-      <span><b>10 · 20 · 30</b> to the thrower of an A, B or C card nobody knows</span>
-    {:else}
-      <span><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer</span>
-    {/if}
-  </div>
-
   <div class="startbar glass">
     <span class="sum">{mode === "classic" ? "Classic" : "Blitz"} · {OPPONENTS.find((o) => o.id === opponents).name} · {wordsLabel}{replay ? " · no coins" : ""}</span>
     <button class="btn primary big" onclick={start} disabled={busy}>
@@ -145,8 +169,6 @@
   .fixed { margin: 0 0.2rem; }
   .join { margin-top: 0.8rem; padding: 1rem 1.1rem; }
   .code { width: 8rem; font-family: var(--display); font-size: 1.2rem; font-weight: 650; letter-spacing: 0.25em; text-transform: uppercase; }
-  .scoring { display: grid; gap: 0.3rem; margin: 1.8rem 0 0.4rem 0.2rem; }
-  .scoring b { color: var(--text); }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
     border-radius: 999px;

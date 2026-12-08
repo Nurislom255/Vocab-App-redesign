@@ -5,6 +5,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import RulesInfo from "../components/RulesInfo.svelte";
   import { resource, attempt, refreshUser, invalidate, toast, go } from "../lib/app.svelte.js";
   import { quizPrefs, saveQuizPrefs, quizFrom } from "../lib/quizPrefs.svelte.js";
   import Course from "./Course.svelte";
@@ -50,7 +51,21 @@
 {:else}
 <div class="page">
   <header class="page-head">
-    <h1>Learn</h1>
+    <h1>Learn <RulesInfo id="learn" title="How Learn works">
+      <h3>Courses</h3>
+      <ul>
+        <li>You start with <b>2 free</b> first-year courses. Others unlock with coins: the first costs <b>100</b>, and each one after that <b>50 more</b>.</li>
+        <li>Each course has its course words (used in the Quiz and games) and weekly <b>lessons</b>.</li>
+      </ul>
+      <h3>Lessons</h3>
+      <ul>
+        <li>Questions inside a lesson give <b>10 XP and 2 coins</b> for a right first answer. Only your first answer counts.</li>
+        <li>Each lesson ends with a <b>final test</b> of 10 questions; its problems get new numbers every time. Pass with <b>8 right</b>.</li>
+        <li>The first pass gives <b>50 XP and 10 coins</b> and counts toward the course's progress.</li>
+      </ul>
+      <h3>Saved words</h3>
+      <ul><li>Press <b>Save</b> under an answer in any game to keep a word. It goes to the folder you picked last.</li></ul>
+    </RulesInfo></h1>
     <p class="muted">Your courses, and the ones you can unlock with coins.</p>
   </header>
 

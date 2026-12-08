@@ -274,7 +274,7 @@ function askQuestion(room, item, thrower) {
   const answerers = item.target ? [item.target]
     : active(room).filter((x) => !thrower || x.id !== thrower.id).map((x) => x.id);
   room.questionNo++;
-  P.markCardSeen(humans(room).map((x) => x.id), item.uuid);
+  P.markMet(humans(room).map((x) => x.id), item.uuid);
   room.q = {
     id: qb.id, uuid: item.uuid, definition: qb.definition, options: qb.options, limitMs,
     throwerId: thrower ? thrower.id : null, power: item.power || null, targetId: item.target || null, twin: item.twin || null,

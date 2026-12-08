@@ -211,7 +211,7 @@ decided for 3.5:
 - 10 word–meaning pairs and 90 s for everyone. With others, each player has their own board with the same 10 pairs
   and sees the others' progress live.
 - Pick a word then its meaning (or the other way round). Right = 10 / 20 / 30 for A / B / C words (no level = B).
-  Wrong = −10 and only the word locks; the meaning stays on the board.
+  Wrong = no points lost; only the word locks (it can't score any more), and the meaning stays on the board.
 - Time bonus = seconds left × 1, only with at least 7 of 10 matched.
 - XP: alone = score; with others = score + 40 / 30 / 20 / 10 by place. Coins = XP ÷ 10. Same replay rule per
   player as Card challenge. The results list every pair (matched, wrong, missed).
@@ -220,6 +220,47 @@ decided for 3.5:
 
 Defaults used in Matching (easy to change): a 3 s countdown before the board opens; ties go to whoever finished
 first; bots try every 3.5–8.5 s. Next: Mnemonics (3.6), then the BE/IE courses.
+
+**Account form (2026-12-08):** Create account checks the username 300 ms after the last key and shows a green ✓
+("Available") or a red ✕ with the reason (taken, or not 3–20 letters, numbers or _). The eye button shows or hides the
+password, and the password must be typed twice. Create account stays disabled until all three are fine. Display
+name has its own row on Profile (guests and accounts) and can be changed at any time.
+
+**Pencil cursor (2026-12-08):** On the Quiz, Card challenge and Matching boards, a mouse pointer becomes a pencil
+with four wooden tiles, W O R D (no point numbers), trailing behind it one after another. Menus and forms keep the
+normal cursor. Touch screens don't get it; with "reduce motion" on, the tiles follow without the delay.
+
+**Words at your level, and vocabulary size (2026-12-08):** 69% of general words are C2, and Card challenge and
+Matching used to pick them at random. Now general words in Quiz, Card challenge and Matching follow the player:
+60% at their level (the hardest level they know at least 70% of), 20% one easier, 20% one harder. Players with
+fewer than 20 answered words get an even A/B/C mix. Course words are unchanged. Profile has a "Your vocabulary"
+card: each level's known share × its size in the dictionary, summed, shown with a 90% range and a bar per level.
+It shows after 50 answered words, is saved on the user and on the device with its date, and Update gets a fresh
+one at most once a day.
+
+**Hover glass, and the full Open English WordNet (2026-12-08):** Cards you can press (outside the game boards)
+lift on hover, their rim catches the light and a soft sheen follows the pointer; the coins at the top right do the
+same. Profile no longer repeats the coins (they're always at the top right). The dictionary now also has the
+42,605 one-word entries of Open English WordNet 2025 (the newest edition) that the word list didn't have, with
+their definitions (scripts/import-oewn.js → data/oewn-extra.json). They have no level, so they are in search, word
+pages and saved words but never dealt in games. The vocabulary estimate counts them as a "Rare" row, guessed at
+half the player's C2 rate. Search skips texts that are too different for a typo before measuring edit distance,
+so it got faster despite the bigger list.
+
+**New icons and logo (2026-12-08):** Matching's icon is two columns of word blocks joined by lines; Card challenge's
+is two fanned playing cards. The logo is two fanned word cards on blue, the front one with a serif V
+(web/public/logo.svg), used in the sidebar, on Welcome, as the browser-tab icon and as the phone home-screen icon
+(apple-touch-icon.png, 180 px, rendered from the same SVG).
+
+**Search is back (2026-12-08):** A search dialog (components/Search.svelte) over the whole 70,000-word dictionary.
+Open it from the round search button next to the coins (on hover it stretches to show "Search Ctrl K"), Ctrl/⌘ + K,
+or "/". It opens with a short drop-and-grow (transform and opacity only) as one solid panel. Exact matches come first, with similar words (typos too) behind a "Show N similar" toggle; with no exact
+match the similar words show right away. Wide screens show the list on the left and the word card on the right
+(definitions, examples, level, course, Save, whose folder menu floats above the dialog so it's never cut off); on
+phones the list and the card are two screens that glide sideways, like Matching's columns (tap a word, the Results
+link, or swipe).
+Words from courses the player hasn't unlocked show a lock and a link to Learn. Search is off during games and
+lesson tests, so it can't be used to look up answers.
 
 ## 1. Look and feel
 
@@ -270,7 +311,7 @@ first; bots try every 3.5–8.5 s. Next: Mnemonics (3.6), then the BE/IE courses
 | 3.5 | Matching: alone or with others (up to 4). With others, everyone gets the same 10 pairs on their own board at the same time and sees the others' progress live (changed 2026-12-08; was one shared board) | Decided |
 | 3.5a | Matching always uses 10 pairs (changed 2026-12-08; was 13); not changeable | Decided |
 | 3.5b | Matching time: 90 s for everyone, alone or with others | Decided |
-| 3.5c | Matching scoring: each pair 10 / 20 / 30 by level (A / B / C; no level counts as B). A wrong try costs 10 and locks that word for you (only the word: the meaning you picked stays on the board, so one mistake never removes two options). Time bonus: seconds left × 1 when you finish, only if you matched at least 7 of the 10 pairs. Most points wins | Decided |
+| 3.5c | Matching scoring: each pair 10 / 20 / 30 by level (A / B / C; no level counts as B). A wrong try costs no points (changed 2026-12-08: the 7-of-10 rule for the time bonus already stops guessing) but locks that word for you (only the word: the meaning you picked stays on the board, so one mistake never removes two options). Time bonus: seconds left × 1 when you finish, only if you matched at least 7 of the 10 pairs. Most points wins | Decided |
 | 3.5d | Matching opponents and words, same as Card challenge: random players (general words, skill matchmaking, bots after 10 s), friends with a room code (the host picks the words) or bots; alone or with bots/friends, pick general topics or your courses with "mastered / total". The no-coins replay rule (3.4p) applies per player: only a player who has mastered nearly all of the pick (fewer than 10 unmastered words) gets no coins or XP | Decided |
 | 3.5e | Matching rewards: alone, XP = score; with others, XP = score + 40 / 30 / 20 / 10 place bonus. Coins = XP ÷ 10. Rating only for games with 2+ people | Decided |
 | 3.6 | Mnemonics (memorize in time): choose 7, 12 or 17 words and 30, 45 or 60 s. Move freely between words to see definitions, and examples on request, until time is up | Decided |

@@ -6,6 +6,7 @@
 const crypto = require("crypto");
 const W = require("./words");
 const P = require("./players");
+const V = require("./vocab");
 const live = require("./live");
 const { UserError } = P;
 
@@ -634,7 +635,18 @@ function levelPoints(uuid) {
   return LEVEL_POINTS[W.WORDS.get(uuid).level] || 20;
 }
 
+// Review: the words due for review (answered wrong and not yet right), up to 10, with general words as wrong options.
+function reviewStart(user) {
+  const words = W.shuffle(P.dueWords(user.id, QUIZ_COUNT));
+  if (!words.length) throw new UserError("No words are due for review right now.");
+  const pool = W.quizPool({ from: "general", themes: [], courses: [], difficulty: null, pos: [] });
+  const dirs = W.shuffle(words.map((_, i) => (i % 2 ? "word" : "meaning")));
+  quizzes.set(user.id, { words, dirs, pool, used: new Set(), n: 0, score: 0, correct: 0, q: null });
+  return { total: words.length, title: "Review" };
+}
+
 function quizStart(user, body) {
+  if (body.from === "review") return reviewStart(user);
   const from = body.from === "courses" ? "courses" : "general";
   const owned = P.unlockedIds(user.id);
   const list = (v) => (Array.isArray(v) ? v.map(String).slice(0, 100) : []);
@@ -647,8 +659,25 @@ function quizStart(user, body) {
   const difficulty = W.DIFFICULTY[body.difficulty] ? body.difficulty : null;
   const pos = list(body.pos).filter((p) => W.POS.includes(p));
   const pool = W.quizPool({ from, themes, courses, difficulty, pos });
-  // Without a difficulty, mix A, B and C words evenly (most dictionary words are C2,
-  // so a plain random pick would make almost every question very hard).
+  // General words without a difficulty: mostly at the player's level (vocab.js), or an even A/B/C mix
+  // for new players (most dictionary words are C2, so a plain random pick would be almost all very hard).
+  // Course words without a difficulty: A, B and C words evenly.
+  const words = from === "general" && !difficulty
+    ? V.pickByLevel(pool, V.levelWeights(user.id) || V.EVEN, QUIZ_COUNT)
+    : evenMix(pool, difficulty);
+  W.shuffle(words);
+  if (words.length < QUIZ_COUNT) throw new UserError("Not enough words match these filters. Try a wider choice.");
+  // Half the questions go each way, in random order.
+  const dirs = W.shuffle(words.map((_, i) => (i % 2 ? "word" : "meaning")));
+  quizzes.set(user.id, { words, dirs, pool, used: new Set(), n: 0, score: 0, correct: 0, q: null });
+  const names = from === "courses" ? courses.map((id) => W.SUBJECT_BY_ID.get(id).name) : themes;
+  const title = names.length === 1 ? names[0]
+    : from === "courses" ? (courses.length === owned.length ? "All your courses" : names.length + " courses")
+    : names.length ? names.length + " topics" : "General words";
+  return { total: words.length, title };
+}
+
+function evenMix(pool, difficulty) {
   const buckets = new Map();
   for (const u of pool) {
     const key = difficulty ? "all" : (W.WORDS.get(u).level || "?")[0];
@@ -666,16 +695,7 @@ function quizStart(user, body) {
       seen.add(t); words.push(l[i]);
     }
   }
-  W.shuffle(words);
-  if (words.length < QUIZ_COUNT) throw new UserError("Not enough words match these filters. Try a wider choice.");
-  // Half the questions go each way, in random order.
-  const dirs = W.shuffle(words.map((_, i) => (i % 2 ? "word" : "meaning")));
-  quizzes.set(user.id, { words, dirs, pool, used: new Set(), n: 0, score: 0, correct: 0, q: null });
-  const names = from === "courses" ? courses.map((id) => W.SUBJECT_BY_ID.get(id).name) : themes;
-  const title = names.length === 1 ? names[0]
-    : from === "courses" ? (courses.length === owned.length ? "All your courses" : names.length + " courses")
-    : names.length ? names.length + " topics" : "General words";
-  return { total: words.length, title };
+  return words;
 }
 
 // dir "word": the prompt is a word and the options are meanings.

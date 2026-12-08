@@ -10,7 +10,6 @@ const W = require("./words");
 const STARTER_PICKS = 2;          // free first-year libraries for a new player
 const BASE_PRICE = 100;           // first library you buy
 const PRICE_STEP = 50;            // each later library costs this much more
-const MASTERED_IN_A_ROW = 3;      // correct answers in a row to count a word as mastered
 const REVIEW_DAYS = [0, 1, 2, 4, 8, 16];   // spaced repetition: days until a word comes back, per box
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TZ_OFFSET_MIN = Number(process.env.TZ_OFFSET_MIN || 300);   // Tashkent is UTC+5
@@ -60,7 +59,22 @@ function createGuest(name) {
   return { token: newSession(id), user: getUser(id) };
 }
 
+function setName(user, name) {
+  const clean = cleanName(name);
+  if (clean.length < 2) throw new UserError("Choose a name with at least 2 characters.");
+  run("UPDATE users SET name = ? WHERE id = ?", clean, user.id);
+  return getUser(user.id);
+}
+
 // Turns the current guest into a real account, keeping all progress.
+// Live check while someone types a username: { ok, reason }. Same rules as register.
+function checkUsername(username) {
+  const uname = String(username || "").trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(uname)) return { ok: false, reason: "Use 3–20 letters, numbers or _." };
+  if (one("SELECT id FROM users WHERE username = ?", uname)) return { ok: false, reason: "That username is taken." };
+  return { ok: true, reason: "" };
+}
+
 function register(user, username, password, name) {
   const uname = String(username || "").trim().toLowerCase();
   if (!/^[a-z0-9_]{3,20}$/.test(uname)) throw new UserError("Usernames use 3–20 letters, numbers or _.");
@@ -86,14 +100,34 @@ function logout(token) {
   run("DELETE FROM sessions WHERE token = ?", token);
 }
 
+// sessions.created_at is moved forward at most once a day while the session is used, so it also tells when the
+// player was last active. The cleanup below uses it to end unused sessions and remove abandoned guests.
 function userFromToken(token) {
   if (!token) return null;
-  const row = one("SELECT user_id FROM sessions WHERE token = ?", String(token));
-  return row ? getUser(row.user_id) : null;
+  const row = one(`SELECT s.user_id, s.created_at, u.is_guest, u.session_days FROM sessions s
+      JOIN users u ON u.id = s.user_id WHERE s.token = ?`, String(token));
+  if (!row) return null;
+  // An account's session unused for longer than the player's limit has ended (guests are removed after 3 days).
+  if (!row.is_guest && Date.now() - row.created_at > row.session_days * DAY_MS) {
+    run("DELETE FROM sessions WHERE token = ?", String(token));
+    return null;
+  }
+  if (Date.now() - row.created_at > DAY_MS) run("UPDATE sessions SET created_at = ? WHERE token = ?", Date.now(), String(token));
+  return getUser(row.user_id);
 }
 
 function getUser(id) {
   return one("SELECT * FROM users WHERE id = ?", id) || null;
+}
+
+// How long an account stays signed in without being used.
+const SESSION_DAY_CHOICES = [90, 135, 180];
+function setSessionDays(u, days) {
+  const d = Number(days);
+  if (!SESSION_DAY_CHOICES.includes(d)) throw new UserError("Pick 90, 135 or 180 days.");
+  if (u.is_guest) throw new UserError("Create an account first. Guests are removed after 3 days unused.");
+  run("UPDATE users SET session_days = ? WHERE id = ?", d, u.id);
+  return getUser(u.id);
 }
 
 // The player's major (cs | be | ie) decides which Physics lessons they see and their week numbers.
@@ -108,7 +142,7 @@ function publicUser(u) {
   return {
     id: u.id, name: u.name, username: u.username, guest: !!u.is_guest, coins: u.coins,
     rating: u.rating, streak: currentStreak(u), todayCount: u.today_day === dayKey() ? u.today_count : 0,
-    dailyGoal: u.daily_goal, major: u.major || null, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
+    dailyGoal: u.daily_goal, major: u.major || null, sessionDays: u.session_days, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
   };
 }
 
@@ -154,6 +188,7 @@ function addCoins(userId, amount) {
 
 function addXP(userId, xp) {
   if (!xp) return;
+  run("UPDATE users SET total_xp = total_xp + ? WHERE id = ?", xp, userId);
   run(`INSERT INTO weekly_xp (user_id, week, xp) VALUES (?, ?, ?)
        ON CONFLICT(user_id, week) DO UPDATE SET xp = xp + excluded.xp`, userId, weekKey(), xp);
   run(`INSERT INTO daily_xp (user_id, day, xp) VALUES (?, ?, ?)
@@ -294,17 +329,17 @@ function recordAnswer(userId, uuid, correct) {
   if (!w) return;
   const now = Date.now();
   const s = one("SELECT * FROM word_stats WHERE user_id = ? AND word_uuid = ?", userId, uuid)
-    || { correct: 0, wrong: 0, in_a_row: 0, box: 0 };
+    || { correct: 0, wrong: 0, in_a_row: 0, box: 0, mastered: 0 };
   const inARow = correct ? s.in_a_row + 1 : 0;
   const box = correct ? Math.min(s.box + 1, REVIEW_DAYS.length - 1) : 0;
   const due = correct ? now + REVIEW_DAYS[box] * DAY_MS : now;
   run(`INSERT INTO word_stats (user_id, word_uuid, subject_id, correct, wrong, in_a_row, box, due_at, mastered, last_seen)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(user_id, word_uuid) DO UPDATE SET correct = excluded.correct, wrong = excluded.wrong,
+       ON CONFLICT(user_id, word_uuid) DO UPDATE SET subject_id = excluded.subject_id, correct = excluded.correct, wrong = excluded.wrong,
          in_a_row = excluded.in_a_row, box = excluded.box, due_at = excluded.due_at,
          mastered = excluded.mastered, last_seen = excluded.last_seen`,
     userId, uuid, w.subject, s.correct + (correct ? 1 : 0), s.wrong + (correct ? 0 : 1),
-    inARow, box, due, inARow >= MASTERED_IN_A_ROW ? 1 : 0, now);
+    inARow, box, due, correct || s.mastered ? 1 : 0, now);   // mastered = answered right at least once
 
   // Daily goal and streak
   const u = getUser(userId);
@@ -322,7 +357,7 @@ function learnCards(user, subjectId, count = 20) {
   if (!unlockedIds(user.id).includes(subjectId)) throw new UserError("Unlock this library first.");
   const subject = W.SUBJECT_BY_ID.get(subjectId);
   const now = Date.now();
-  const seen = new Map(all("SELECT word_uuid, due_at, box FROM word_stats WHERE user_id = ? AND subject_id = ?",
+  const seen = new Map(all("SELECT word_uuid, due_at, box FROM word_stats WHERE user_id = ? AND subject_id = ? AND correct + wrong > 0",
     user.id, subjectId).map((r) => [r.word_uuid, r]));
   const due = subject.words.filter((u) => seen.has(u) && seen.get(u).due_at <= now)
     .sort((a, b) => seen.get(a).box - seen.get(b).box);
@@ -375,10 +410,10 @@ function ratingChanges(results) {
 // Dashboard
 // ---------------------------------------------------------------------------
 function dashboard(user) {
-  const totals = one(`SELECT COUNT(*) AS seen, COALESCE(SUM(mastered), 0) AS mastered,
+  const totals = one(`SELECT COALESCE(SUM(correct + wrong > 0), 0) AS seen, COALESCE(SUM(mastered), 0) AS mastered,
       COALESCE(SUM(correct), 0) AS correct, COALESCE(SUM(wrong), 0) AS wrong
       FROM word_stats WHERE user_id = ?`, user.id);
-  const subjects = all(`SELECT subject_id, SUM(correct) AS correct, SUM(wrong) AS wrong, COUNT(*) AS seen,
+  const subjects = all(`SELECT subject_id, SUM(correct) AS correct, SUM(wrong) AS wrong, SUM(correct + wrong > 0) AS seen,
       SUM(mastered) AS mastered FROM word_stats WHERE user_id = ? AND subject_id IS NOT NULL
       GROUP BY subject_id`, user.id).map((r) => ({
     id: r.subject_id, name: W.SUBJECT_BY_ID.get(r.subject_id)?.name, answered: r.correct + r.wrong,
@@ -391,7 +426,7 @@ function dashboard(user) {
     .map((r) => ({ uuid: r.word_uuid, word: W.WORDS.get(r.word_uuid)?.word, wrong: r.wrong, correct: r.correct }));
   const recent = all(`SELECT mode, opponents, score, place, players, coins, xp, rating_change, played_at
       FROM games WHERE user_id = ? ORDER BY played_at DESC LIMIT 5`, user.id);
-  const dueNow = one("SELECT COUNT(*) AS n FROM word_stats WHERE user_id = ? AND due_at <= ? AND mastered = 0",
+  const dueNow = one("SELECT COUNT(*) AS n FROM word_stats WHERE user_id = ? AND due_at <= ? AND mastered = 0 AND correct + wrong > 0",
     user.id, Date.now()).n;
   const week = one("SELECT xp FROM weekly_xp WHERE user_id = ? AND week = ?", user.id, weekKey());
   const rank = user.is_guest ? null : leaderboardRank("weekly", user.id);
@@ -409,7 +444,7 @@ function dashboard(user) {
 // ---------------------------------------------------------------------------
 const BOARDS = {
   daily:    { sql: "SELECT u.id, u.name, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN daily_xp x ON x.user_id = u.id AND x.day = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP today", day: true },
-  total:    { sql: "SELECT u.id, u.name, (SELECT COALESCE(SUM(xp), 0) FROM weekly_xp w WHERE w.user_id = u.id) AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Total XP" },
+  total:    { sql: "SELECT u.id, u.name, u.total_xp AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Total XP" },
   streak:   { sql: "SELECT u.id, u.name, u.streak AS value FROM users u WHERE u.is_guest = 0 AND u.streak > 0 ORDER BY value DESC, u.id", label: "Day streak" },
   rating:   { sql: "SELECT u.id, u.name, u.rating AS value FROM users u WHERE u.is_guest = 0 AND u.games_played > 0 ORDER BY value DESC, u.id", label: "Rating" },
   weekly:   { sql: "SELECT u.id, u.name, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN weekly_xp x ON x.user_id = u.id AND x.week = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP this week", week: true },
@@ -452,8 +487,14 @@ function leaderboard(tab, userId, limit = 50) {
 // ---------------------------------------------------------------------------
 // Words the player met most recently (Quiz, lessons' words, flashcards, games), newest first.
 function recentWords(userId, limit = 60) {
-  return all("SELECT word_uuid FROM word_stats WHERE user_id = ? ORDER BY last_seen DESC LIMIT ?", userId, limit)
+  return all("SELECT word_uuid FROM word_stats WHERE user_id = ? AND correct + wrong > 0 ORDER BY last_seen DESC LIMIT ?", userId, limit)
     .map((r) => r.word_uuid).filter((u) => W.WORDS.has(u));
+}
+
+// Words due for review: answered before, never answered right yet, and their review day has come. Oldest first.
+function dueWords(userId, limit = 10) {
+  return all(`SELECT word_uuid FROM word_stats WHERE user_id = ? AND mastered = 0 AND correct + wrong > 0 AND due_at <= ?
+      ORDER BY due_at LIMIT ?`, userId, Date.now(), limit).map((r) => r.word_uuid).filter((u) => W.WORDS.has(u));
 }
 
 // The words the player has mastered (app-wide: Learn, review, Quiz and games together).
@@ -461,18 +502,41 @@ function masteredSet(userId) {
   return new Set(all("SELECT word_uuid FROM word_stats WHERE user_id = ? AND mastered = 1", userId).map((r) => r.word_uuid));
 }
 
-// Words the player met at the card table, newest first. Only the latest 400 are kept.
-const CARD_SEEN_KEEP = 400;
-function cardSeen(userId) {
-  return all("SELECT word_uuid FROM card_seen WHERE user_id = ? ORDER BY seen_at DESC", userId).map((r) => r.word_uuid);
+// Words the player met in a game (Card challenge, Matching), newest first, so the next games deal other ones.
+function metWords(userId) {
+  return all("SELECT word_uuid FROM word_stats WHERE user_id = ? AND met_at > 0 ORDER BY met_at DESC", userId).map((r) => r.word_uuid);
 }
-function markCardSeen(userIds, uuid) {
+// A word only met (not answered yet) gets a row that is never due for review; answering it later fills it in.
+const NEVER = 8640000000000000;
+function markMet(userIds, uuid) {
   const t = Date.now();
+  const subject = W.WORDS.get(uuid)?.subject || null;
   for (const id of userIds) {
-    run("INSERT INTO card_seen (user_id, word_uuid, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, word_uuid) DO UPDATE SET seen_at = excluded.seen_at", id, uuid, t);
-    run(`DELETE FROM card_seen WHERE user_id = ? AND word_uuid NOT IN
-         (SELECT word_uuid FROM card_seen WHERE user_id = ? ORDER BY seen_at DESC LIMIT ?)`, id, id, CARD_SEEN_KEEP);
+    run(`INSERT INTO word_stats (user_id, word_uuid, subject_id, due_at, met_at) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, word_uuid) DO UPDATE SET met_at = excluded.met_at`, id, uuid, subject, NEVER, t);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Cleanup: keep only the data the app reads, so the database doesn't grow forever.
+// ---------------------------------------------------------------------------
+const GUEST_IDLE_DAYS = 3;      // a guest unused this long is removed with all its data
+const GAMES_KEPT = 20;          // games kept per player (Home shows the last 5)
+function cleanup(now = Date.now()) {
+  return transaction(() => {
+    const guests = run(`DELETE FROM users WHERE is_guest = 1 AND created_at < ?1
+        AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = users.id AND s.created_at >= ?1)`,
+      now - GUEST_IDLE_DAYS * DAY_MS).changes;
+    // Each account's own limit from Settings (90, 135 or 180 days).
+    const sessions = run(`DELETE FROM sessions WHERE created_at <
+        ? - (SELECT u.session_days FROM users u WHERE u.id = sessions.user_id) * ?`, now, DAY_MS).changes;
+    const games = run(`DELETE FROM games WHERE id IN (SELECT id FROM (SELECT id,
+        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY played_at DESC, id DESC) AS n FROM games) WHERE n > ?)`, GAMES_KEPT).changes;
+    // Only today and this week are read; a little margin covers time zones and the turn of the day.
+    const days = run("DELETE FROM daily_xp WHERE day < ?", dayKey(now - 2 * DAY_MS)).changes;
+    const weeks = run("DELETE FROM weekly_xp WHERE week < ?", weekKey(now - 8 * DAY_MS)).changes;
+    return { guests, sessions, games, days, weeks };
+  });
 }
 
 // How often the player answers right, overall and per level group (A, B, C), over their recent words.
@@ -490,8 +554,8 @@ function accuracy(userId) {
 }
 
 module.exports = {
-  UserError, createGuest, register, login, logout, userFromToken, getUser, publicUser, setMajor,
+  UserError, createGuest, register, checkUsername, setName, login, logout, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
-  recordGame, ratingChanges, recentWords, accuracy, cardSeen, markCardSeen, masteredSet, dashboard, leaderboard, dayKey, weekKey,
+  recordGame, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
 };

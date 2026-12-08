@@ -1,15 +1,16 @@
 <!-- MatchingBoard.svelte - Matching (REDESIGN 3.5): waiting for random players, the friends room, the board and
      the results. Everything follows the room state the server sends down the live stream.
-     The board: words on the left, meanings on the right (on phones, words in a grid above the meanings).
-     Pick a word, then its meaning (or the meaning first). Right: the pair turns green and the meaning leaves the
-     board. Wrong: −10 and the word is locked (the meaning stays). Others' progress shows live along the top.
+     The board: words on the left, meanings on the right, in rows of equal height. On phones the two columns slide:
+     words fill the screen with the meanings peeking at the edge; picking one side slides to the other.
+     Pick a word, then its meaning (or the meaning first). Right: both turn green and are crossed out, in place.
+     Wrong: no points lost, but the word is locked (red, crossed out); the meaning stays. Others' progress shows live along the top.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import { onMount, onDestroy } from "svelte";
-  import { fly, fade, scale, slide } from "svelte/transition";
-  import { flip } from "svelte/animate";
+  import { fly, fade, scale } from "svelte/transition";
   import { backOut, cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import PencilCursor from "../components/PencilCursor.svelte";
   import { go } from "../lib/app.svelte.js";
   import {
     matching, connect, disconnect, startMatching, leaveMatching, skipWaiting, startRoom, playAgainTogether, tryPair,
@@ -40,21 +41,48 @@
   let busy = $state(false);
   $effect(() => { if (!room || room.phase !== "play") { word = null; meaning = null; } });
 
+  // Phones show one column at a time ("words" or "meanings"); the other peeks at the edge.
+  let narrow = $state(false);
+  let view = $state("words");
+  onMount(() => {
+    const mq = matchMedia("(max-width: 700px)");
+    const set = () => (narrow = mq.matches);
+    set(); mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  });
+  // On a phone, a tap on the peeking column only slides it into view, so a stray tap never answers.
   function pickWord(w) {
     if (busy || w.state !== "open" || room.phase !== "play") return;
+    if (narrow && view !== "words") { view = "words"; return; }
     if (meaning) return send(w.id, meaning);
     word = word === w.id ? null : w.id;
+    if (narrow && word) view = "meanings";
   }
   function pickMeaning(m) {
     if (busy || m.matched || room.phase !== "play") return;
+    if (narrow && view !== "meanings") { view = "meanings"; return; }
     if (word) return send(word, m.id);
     meaning = meaning === m.id ? null : m.id;
+    if (narrow && meaning) view = "words";
+  }
+  // The slide is a transform; the box itself must never scroll sideways (focus can try to), or the columns shift.
+  let viewportEl = $state();
+  $effect(() => { view; if (viewportEl) viewportEl.scrollLeft = 0; });
+  // Swipe left or right to slide between the columns.
+  let swipe = null;
+  function swipeStart(e) { swipe = { x: e.clientX, y: e.clientY }; }
+  function swipeEnd(e) {
+    if (!swipe || !narrow) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) view = dx < 0 ? "meanings" : "words";
   }
   async function send(w, m) {
     busy = true;
     const r = await tryPair(w, m);
     busy = false;
     word = null; meaning = null;
+    if (narrow) view = "words";
     if (r.error) return;
     flash = { ...flash, [w]: r.right ? "right" : "wrong", [m]: r.right ? "right" : "wrong" };
     setTimeout(() => { const f = { ...flash }; delete f[w]; delete f[m]; flash = f; }, 700);
@@ -100,6 +128,7 @@
   });
 </script>
 
+<PencilCursor />
 <div class="match-page">
   {#if !matching.loaded}
     <div class="center-screen"><div class="spinner"></div></div>
@@ -107,7 +136,7 @@
   {:else if !room && matching.queue}
     <!-- Matchmaking -->
     <div class="center-screen" in:fade>
-      <span class="big-icon"><Icon name="link" size={34} /></span>
+      <span class="big-icon"><Icon name="match" size={34} /></span>
       <h1>Finding players</h1>
       <p class="muted">Looking for players at your level. The range widens the longer you wait.</p>
       <div class="found" aria-label="{matching.queue.found} of 4 players">
@@ -143,7 +172,7 @@
               <span class="grow">{p.id === meId ? p.name + " (you)" : p.name}</span>
               {#if p.id === room.hostId}<span class="pill">Host</span>{/if}
             {:else}
-              <span class="avatar ghost"><Icon name="sparkle" size={14} /></span><span class="grow muted">Open seat · a bot plays here if nobody joins</span>
+              <span class="avatar ghost"><Icon name="bot" size={14} /></span><span class="grow muted">Open seat · a bot plays here if nobody joins</span>
             {/if}
           </div>
         {/each}
@@ -161,7 +190,7 @@
     <!-- Results -->
     {@const mine = room.results.find((r) => r.id === meId)}
     <div class="results" in:scale={{ start: 0.94, duration: 450, easing: backOut }}>
-      <span class="trophy" class:first={mine && (solo ? mine.matched === room.pairs : mine.place === 1)}><Icon name={solo ? "link" : "trophy"} size={34} /></span>
+      <span class="trophy" class:first={mine && (solo ? mine.matched === room.pairs : mine.place === 1)}><Icon name={solo ? "match" : "trophy"} size={34} /></span>
       {#if solo}
         <h1>{mine ? mine.matched + " of " + room.pairs + " matched" : "Done"}</h1>
         <p class="muted">{mine && mine.bonus ? "Finished with " + mine.bonus + " s to spare." : mine && mine.matched >= 7 ? "Time ran out." : "Match 7 or more to earn the time bonus."}</p>
@@ -186,7 +215,7 @@
           {/if}
           {#if mine.ratingChange}<div><b class:up={mine.ratingChange > 0}>{mine.ratingChange > 0 ? "+" : ""}{mine.ratingChange}</b><span>rating</span></div>{/if}
         </div>
-        <p class="muted small">{mine.matched} matched · {mine.wrong} wrong (−{mine.wrong * 10}){mine.bonus ? " · +" + mine.bonus + " time bonus" : ""}</p>
+        <p class="muted small">{mine.matched} matched · {mine.wrong} wrong{mine.bonus ? " · +" + mine.bonus + " time bonus" : ""}</p>
         {#if mine.replay}<p class="replay-note small">No coins or XP: you had already mastered almost all of {room.words.label}. Pick other words for rewards.</p>{/if}
       {/if}
       {#if room.review}
@@ -204,7 +233,7 @@
           {#if room.hostId === meId}<button class="btn primary big" onclick={playAgainTogether}>Play again together</button>
           {:else}<p class="muted small">Waiting for the host to play again…</p>{/if}
         {:else}
-          <button class="btn primary big" onclick={playAgain}><Icon name="link" size={18} />Play again</button>
+          <button class="btn primary big" onclick={playAgain}><Icon name="match" size={18} />Play again</button>
         {/if}
         <button class="btn big" onclick={async () => { await leaveMatching(); go("#/play/matching"); }}>Change game</button>
         <button class="btn big" onclick={async () => { await leaveMatching(); go("#/"); }}><Icon name="home" size={18} />Home</button>
@@ -223,14 +252,14 @@
         <div class="bar"><i style="width:{room.phase === 'play' ? Math.min(100, (timeLeft / room.limitMs) * 100) : 100}%"></i></div>
         <span><Icon name="clock" size={15} />{room.phase === "play" ? secondsLeft : 90}s</span>
       </div>
-      <span class="my-score"><b>{me ? me.score : 0}</b> pts</span>
+      <span class="my-score"><b>{me ? me.score : 0}</b> XP</span>
     </header>
 
     {#if !solo}
       <div class="rivals">
         {#each others as p (p.id)}
           <div class="rival" class:gone={p.left}>
-            <span class="avatar">{p.name[0]}{#if p.done}<span class="done"><Icon name="check" size={10} stroke={3} /></span>{/if}</span>
+            <span class="avatar">{p.name[0]}{#if p.done}<span class="done-badge"><Icon name="check" size={10} stroke={3} /></span>{/if}</span>
             <div class="r-text">
               <span class="r-name">{p.name}{#if p.left} · left{/if}</span>
               <div class="r-bar"><i style="width:{(p.matched / room.pairs) * 100}%"></i></div>
@@ -251,27 +280,32 @@
         {#if me && me.done}You're done. Waiting for the others…
         {:else if word}Now pick its meaning.
         {:else if meaning}Now pick the word.
-        {:else}Pick a word, then its meaning. A wrong try costs 10 and locks the word.{/if}
+        {:else}Pick a word, then its meaning. A wrong try locks the word.{/if}
       </p>
-      <div class="board" class:done={me && me.done}>
-        <div class="words">
-          {#each board.words as w (w.id)}
+      {#if narrow}
+        <div class="tabs" role="tablist">
+          <span class="tab-lens" style="transform: translateX({view === 'words' ? 0 : 100}%)"></span>
+          <button role="tab" aria-selected={view === "words"} class:on={view === "words"} onclick={() => (view = "words")}>Words</button>
+          <button role="tab" aria-selected={view === "meanings"} class:on={view === "meanings"} onclick={() => (view = "meanings")}>Meanings</button>
+        </div>
+      {/if}
+      <div class="viewport v-{view}" bind:this={viewportEl} onscroll={() => (viewportEl.scrollLeft = 0)} onpointerdown={swipeStart} onpointerup={swipeEnd} onpointercancel={() => (swipe = null)}>
+        <div class="board" class:finished={me && me.done}>
+          {#each board.words as w, i (w.id)}
+            {@const m = board.meanings[i]}
             <button class="word {w.state}" class:picked={word === w.id} class:flash-right={flash[w.id] === "right"} class:flash-wrong={flash[w.id] === "wrong"}
               disabled={w.state !== "open" || (me && me.done)} onclick={() => pickWord(w)} aria-pressed={word === w.id}>
               <span class="w-text" lang="en">{w.word}</span>
-              {#if w.state === "matched"}<Icon name="check" size={15} stroke={2.6} />
-              {:else if w.state === "locked"}<Icon name="lock" size={14} />
-              {:else if w.level}<span class={tone(w.level)}>{w.level}</span>{/if}
+              {#if w.state === "matched"}<span class="w-tag"><Icon name="check" size={15} stroke={2.6} /></span>
+              {:else if w.state === "locked"}<span class="w-tag"><Icon name="lock" size={14} /></span>
+              {:else if w.level}<span class="w-tag {tone(w.level)}">{w.level}</span>{/if}
             </button>
-          {/each}
-        </div>
-        <div class="meanings">
-          {#each board.meanings.filter((m) => !m.matched || flash[m.id]) as m (m.id)}
-            <button class="meaning" class:picked={meaning === m.id} class:flash-right={flash[m.id] === "right"} class:flash-wrong={flash[m.id] === "wrong"}
-              disabled={me && me.done} onclick={() => pickMeaning(m)} aria-pressed={meaning === m.id}
-              animate:flip={{ duration: 350, easing: cubicOut }} out:slide={{ duration: 260 }}>
-              {m.text}
-            </button>
+            {#if m}
+              <button class="meaning" class:matched={m.matched} class:picked={meaning === m.id} class:flash-right={flash[m.id] === "right"} class:flash-wrong={flash[m.id] === "wrong"}
+                disabled={m.matched || (me && me.done)} onclick={() => pickMeaning(m)} aria-pressed={meaning === m.id}>
+                {m.text}
+              </button>
+            {/if}
           {/each}
         </div>
       </div>
@@ -349,18 +383,19 @@
   .clock { flex: 1; display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
   .clock .bar { flex: 1; height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
   .clock .bar i { display: block; height: 100%; background: var(--good); border-radius: inherit; transition: background 0.3s; }
-  .clock span { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 3.2rem; }
+  /* The seconds and the XP use the same size and line, so they sit level in the bar. */
+  .clock span { display: inline-flex; align-items: center; gap: 0.3rem; font: 650 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; min-width: 3.4rem; }
   .clock.low .bar i { background: var(--bad); }
   .clock.low span { color: var(--bad); }
-  .my-score { font-size: 0.85rem; color: var(--text-2); white-space: nowrap; }
-  .my-score b { color: var(--text); font-family: var(--display); font-size: 1.15rem; }
+  .my-score { display: inline-flex; align-items: baseline; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; line-height: 1; color: var(--text-2); white-space: nowrap; }
+  .my-score b { color: var(--text); font: 650 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; }
 
   /* Others' progress */
   .rivals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; max-width: 760px; margin: 0.8rem auto 0; }
   .rival { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1); transition: opacity 0.3s; }
   .rival.gone { opacity: 0.45; }
   .rival .avatar { width: 28px; height: 28px; font-size: 0.78rem; }
-  .done { position: absolute; right: -4px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; }
+  .done-badge { position: absolute; right: -4px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; }
   .r-text { flex: 1; min-width: 0; display: grid; gap: 0.25rem; }
   .r-name { font-size: 0.8rem; font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .r-bar { height: 5px; border-radius: 999px; background: var(--fill); overflow: hidden; }
@@ -372,22 +407,24 @@
 
   /* The board */
   .hint { text-align: center; margin: 1rem 0 0.7rem; min-height: 1.3em; }
-  .board { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 1rem; align-items: start; }
-  .board.done { opacity: 0.6; pointer-events: none; }
-  .words, .meanings { display: grid; gap: 0.5rem; }
+  /* One grid, so a word and the meaning beside it always share a row height. */
+  .board { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 0.5rem 1rem; align-items: stretch; }
+  .board.finished { opacity: 0.6; pointer-events: none; }
   .word, .meaning {
-    border: 2px solid transparent; background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); border-radius: 14px; text-align: left;
-    transition: transform 0.25s var(--spring), border-color 0.2s, background 0.25s, opacity 0.3s;
+    border: 2px solid transparent; background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); border-radius: 14px;
+    transition: transform 0.25s var(--spring), border-color 0.2s, background 0.25s, color 0.25s, opacity 0.3s;
   }
-  .word { display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 0.9rem; min-height: 48px; font-family: var(--serif); font-size: 1.08rem; font-weight: 600; }
-  .w-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .meaning { padding: 0.65rem 0.9rem; font-size: 0.95rem; line-height: 1.4; }
+  .word { position: relative; display: grid; place-items: center; text-align: center; padding: 0.6rem 2.8rem; min-height: 48px; font-family: var(--serif); font-size: 1.08rem; font-weight: 600; }
+  .w-text { min-width: 0; overflow-wrap: anywhere; }
+  .w-tag { position: absolute; right: 0.75rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; }
+  .meaning { display: flex; align-items: center; text-align: left; padding: 0.65rem 0.9rem; font-size: 0.95rem; line-height: 1.4; }
   .word:hover:enabled, .meaning:hover:enabled { transform: translateY(-1px); }
   .word:active:enabled, .meaning:active:enabled { transform: scale(0.98); }
   .word.picked, .meaning.picked { border-color: var(--accent); background: var(--accent-soft); }
-  .word.matched { background: var(--good-soft); color: var(--good-ink); box-shadow: none; }
-  .word.locked { background: var(--fill); color: var(--text-3); box-shadow: none; }
-  .word.locked .w-text { text-decoration: line-through; }
+  /* Matched pairs stay in place, green and crossed out; a locked word is red and crossed out. */
+  .word.matched, .meaning.matched { background: var(--good-soft); color: var(--good-ink); box-shadow: none; }
+  .word.locked { background: var(--bad-soft); color: var(--bad-ink); box-shadow: none; }
+  .word.matched .w-text, .word.locked .w-text, .meaning.matched { text-decoration: line-through; text-decoration-thickness: 1.5px; }
   .word:disabled, .meaning:disabled { cursor: default; }
   .flash-right { border-color: var(--good) !important; background: var(--good-soft) !important; animation: pop 0.45s var(--spring); }
   .flash-wrong { border-color: var(--bad) !important; background: var(--bad-soft) !important; animation: shake 0.45s; }
@@ -415,10 +452,18 @@
     .rival { padding: 0.35rem 0.45rem; gap: 0.35rem; }
     .rival .avatar { display: none; }
     .r-name { font-size: 0.72rem; }
-    .board { grid-template-columns: 1fr; gap: 0.8rem; }
-    .words { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-    .word { padding: 0.5rem 0.65rem; min-height: 42px; font-size: 0.98rem; }
-    .meaning { font-size: 0.9rem; padding: 0.55rem 0.75rem; }
+    /* Two columns, each almost a screen wide; the board slides so one fills the screen and the other peeks
+       48px at the edge. Shift = half the board minus the peek and half the gap. */
+    .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--fill); margin: 0 auto 0.6rem; max-width: 320px; }
+    .tabs button { position: relative; z-index: 1; border: 0; background: none; padding: 0.4rem; font-weight: 600; font-size: 0.88rem; color: var(--text-2); }
+    .tabs button.on { color: var(--text); }
+    .tab-lens { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9px; background: var(--surface); box-shadow: var(--shadow-1); transition: transform 0.3s var(--spring); }
+    .viewport { overflow-x: clip; margin: 0 -0.6rem; padding: 2px 0.6rem 4px; touch-action: pan-y; }
+    .board { width: calc(200% - 96px - 8px); grid-template-columns: 1fr 1fr; gap: 0.45rem 8px; transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .v-meanings .board { transform: translateX(calc(-50% + 52px)); }
+    .v-words .meaning, .v-meanings .word { opacity: 0.4; }
+    .word { padding: 0.5rem 2.6rem; min-height: 46px; font-size: 1.05rem; }
+    .meaning { font-size: 0.92rem; padding: 0.55rem 0.8rem; }
     .code { font-size: 2.8rem; }
   }
 </style>

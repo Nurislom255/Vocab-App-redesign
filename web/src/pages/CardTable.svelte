@@ -12,6 +12,7 @@
   import { flip } from "svelte/animate";
   import { backOut, cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import PencilCursor from "../components/PencilCursor.svelte";
   import { go, session } from "../lib/app.svelte.js";
   import {
     cards, connect, disconnect, startGame, leaveGame, skipWaiting, startRoom, playAgainTogether, setRoomMode, throwCard, answer,
@@ -173,6 +174,7 @@
   </div>
 {/snippet}
 
+<PencilCursor />
 <div class="cards-page">
   {#if !cards.loaded}
     <div class="center-screen"><div class="spinner"></div></div>
@@ -216,7 +218,7 @@
               <span class="grow">{p.id === meId ? p.name + " (you)" : p.name}</span>
               {#if p.id === room.hostId}<span class="pill">Host</span>{/if}
             {:else}
-              <span class="avatar ghost"><Icon name="sparkle" size={14} /></span><span class="grow muted">Open seat · a bot plays here if nobody joins</span>
+              <span class="avatar ghost"><Icon name="bot" size={14} /></span><span class="grow muted">Open seat · a bot plays here if nobody joins</span>
             {/if}
           </div>
         {/each}
@@ -281,7 +283,7 @@
         {#if classic}{#each Array(room.rounds) as _, i}<i class:done={i < room.round - 1} class:now={i === room.round - 1}></i>{/each}
         {:else}{#each Array(4) as _, i}<i class:done={i < room.questionNo - 1 || (i === room.questionNo - 1 && room.phase === "reveal")} class:now={i === room.questionNo - 1 && room.phase === "question"}></i>{/each}{/if}
       </div>
-      <span class="my-score"><b>{me ? me.score : 0}</b> pts</span>
+      <span class="my-score"><b>{me ? me.score : 0}</b> XP</span>
       <button class="score-btn" class:open={showBoard} onclick={() => (showBoard = !showBoard)} aria-expanded={showBoard} aria-label="Scoreboard, you are number {myRank}">
         <Icon name="trophy" size={16} />#{myRank}
       </button>
@@ -296,7 +298,7 @@
     <div class="arena">
       <div class="felt" class:blitz={!classic} class:asking={answering}>
         {#each others as p, i (p.id)}
-          <div class="seat s{i}">
+          <div class="seat s{i}" class:picking={!!duelCard}>
             {#if classic}{@render backs(p.cards, i === 0 ? "left" : i === 2 ? "right" : "top")}{/if}
             {@render seatLabel(p)}
           </div>
@@ -320,8 +322,19 @@
               {#if myTurn}
                 {#if duelCard}
                   <p class="hint"><b>Duel.</b> Who has to answer?</p>
-                  <div class="duel-pick">
-                    {#each others.filter((o) => !o.left) as o (o.id)}<button class="btn" onclick={() => send({ card: duelCard, target: o.id })}>{o.name}</button>{/each}
+                  <div class="duel-pick" role="group" aria-label="Pick who has to answer">
+                    {#each others as o, i (o.id)}
+                      {#if !o.left}
+                        <!-- each opponent flies in from their seat: left, across or right -->
+                        <button class="duel-foe" style="--k:{i}" onclick={() => send({ card: duelCard, target: o.id })}
+                          in:fly={{ x: i === 0 ? -220 : i === 2 ? 220 : 0, y: i === 1 ? -180 : 0, duration: 520, delay: 70 * i, easing: backOut }}
+                          out:scale={{ start: 0.85, duration: 160 }}>
+                          <span class="foe-av">{o.name[0]}</span>
+                          <span class="foe-name">{o.name}</span>
+                          <span class="foe-score">{o.score} XP</span>
+                        </button>
+                      {/if}
+                    {/each}
                   </div>
                   <button class="link" onclick={() => { duelCard = null; lifted = null; }}>Pick another card</button>
                 {:else if twinFirst}
@@ -491,8 +504,8 @@
   .rounds i { width: 34px; height: 6px; border-radius: 999px; background: var(--fill); }
   .rounds i.done { background: var(--accent); }
   .rounds i.now { background: color-mix(in srgb, var(--accent) 50%, var(--fill)); }
-  .my-score { font-size: 0.85rem; color: var(--text-2); }
-  .my-score b { color: var(--text); font-family: var(--display); font-size: 1.15rem; }
+  .my-score { display: inline-flex; align-items: baseline; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; line-height: 1; color: var(--text-2); }
+  .my-score b { color: var(--text); font: 650 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; }
 
   /* Table. Everything on the felt is sized from the felt itself (container units), so the table, the cards and the
      text grow on big screens and shrink to fit small ones.
@@ -545,7 +558,24 @@
   .turn-box { display: grid; justify-items: center; gap: 1rem; text-align: center; width: min(32rem, 100%); }
   .hint { font-size: clamp(1rem, 2.5cqh, 1.45rem); }
   .hint b { color: #fac775; }
-  .duel-pick { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+  .duel-pick { display: flex; gap: clamp(0.5rem, 2cqw, 1rem); flex-wrap: wrap; justify-content: center; }
+  /* While picking a Duel opponent, the seats fade: their players have "come forward" to the middle. */
+  .seat { transition: opacity 0.25s; }
+  .seat.picking { opacity: 0.25; }
+  .duel-foe {
+    display: grid; justify-items: center; gap: 0.35rem; min-width: clamp(6.5rem, 18cqw, 9rem);
+    padding: 0.9rem 0.8rem 0.8rem; border-radius: 16px; border: 2px solid #7f77dd;
+    background: #fbf7ee; color: #26215c; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    transition: transform 0.18s var(--spring, ease), box-shadow 0.18s, background 0.18s;
+    animation: foe-glow 1.6s ease-in-out infinite; animation-delay: calc(var(--k) * 0.2s);
+  }
+  .duel-foe:hover, .duel-foe:focus-visible { animation: none; transform: translateY(-6px) scale(1.05); background: #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(127, 119, 221, 0.45); }
+  .duel-foe:active { transform: scale(0.96); }
+  .foe-av { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.3rem; color: #fff; background: linear-gradient(140deg, #9f98f0, #5b52c9); }
+  .foe-name { font-weight: 650; font-size: 1rem; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foe-score { font-family: var(--display); font-weight: 700; font-size: 0.82rem; background: #fac775; color: #412402; border-radius: 999px; padding: 0.05em 0.6em; }
+  @keyframes foe-glow { 0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); } 50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 0 5px rgba(127, 119, 221, 0.35); } }
+  @media (prefers-reduced-motion: reduce) { .duel-foe { animation: none; } }
   .link { border: 0; background: none; color: var(--felt-soft); text-decoration: underline; font-size: 0.9rem; }
   .timer { width: min(30rem, 100%); height: clamp(6px, 0.9cqh, 9px); border-radius: 999px; background: rgba(0, 0, 0, 0.3); overflow: hidden; }
   .timer i { display: block; height: 100%; background: #fac775; border-radius: inherit; }

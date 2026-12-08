@@ -1,7 +1,7 @@
 // matching.js - Matching (REDESIGN 3.5-3.5e): match 10 words to their meanings in 90 seconds.
 //   Alone or with up to 3 others (random players, friends or bots). With others, everyone gets the same
 //   10 pairs on their own board at the same time and sees the others' progress live.
-//   Each pair scores 10 / 20 / 30 by level (A / B / C; no level counts as B). A wrong try costs 10 and locks
+//   Each pair scores 10 / 20 / 30 by level (A / B / C; no level counts as B). A wrong try costs nothing but locks
 //   that word for the player (only the word: the meaning they picked stays on the board). Finishing early adds
 //   1 point per second left, but only with at least 7 of the 10 pairs matched. Most points wins; on a tie,
 //   the faster finish wins.
@@ -20,7 +20,6 @@ const PAIRS = 10;
 const LIMIT_MS = 90000;
 const READY_MS = 3000;                         // "Get ready" before the board opens
 const PAIR_POINTS = { A: 10, B: 20, C: 30 };
-const WRONG_POINTS = -10;
 const BONUS_MIN_MATCHED = 7;                   // the time bonus needs at least 7 of 10 pairs
 const MODES = { standard: { name: "Matching" } };
 
@@ -55,7 +54,7 @@ function makeBoard(pool) {
 function startGame(room) {
   const pool = room.humanPool.length >= PAIRS ? room.humanPool : room.humanPool.concat(W.pickWords([], 200));
   room.board = makeBoard(pool);
-  for (const u of room.board.words) P.markCardSeen(humans(room).map((p) => p.id), u);
+  for (const u of room.board.words) P.markMet(humans(room).map((p) => p.id), u);
   for (const p of room.players) Object.assign(p, { matched: new Set(), locked: new Set(), wrong: 0, doneMs: null, bonus: 0, correct: 0, score: 0 });
   room.phase = "ready";
   log(room, room.kind === "solo" ? "Match 10 words in 90 seconds." : "Same 10 words for everyone. 90 seconds.");
@@ -74,7 +73,7 @@ function openBoard(room) {
 
 const resolved = (p) => p.matched.size + p.locked.size;
 
-// One try: a word and a meaning. Right → the pair's points; wrong → −10 and the word is locked.
+// One try: a word and a meaning. Right → the pair's points; wrong → no points lost, but the word is locked.
 function attempt(room, p, uuid, meaningId, ms) {
   const right = room.board.byMeaning.get(meaningId) === uuid;
   if (right) {
@@ -84,7 +83,6 @@ function attempt(room, p, uuid, meaningId, ms) {
   } else {
     p.locked.add(uuid);
     p.wrong++;
-    p.score += WRONG_POINTS;
   }
   if (!p.bot) P.recordAnswer(p.id, uuid, right);
   if (resolved(p) >= PAIRS) finishPlayer(room, p, ms);

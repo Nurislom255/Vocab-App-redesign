@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- VocabApp logo: two fanned word cards, the front one with a serif V. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b95ff"/><stop offset="1" stop-color="#0066e0"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="25" y="10" width="23" height="32" rx="4" fill="#b9dbff" transform="rotate(14 36.5 26)"/>
+  <g transform="rotate(-8 28 36)">
+    <rect x="16" y="19" width="24" height="33" rx="4.2" fill="#fff"/>
+    <path d="M20.2 28.3h7.2v1.5l-1.9.35 4 10.6 3.95-10.6-1.95-.35v-1.5h6.1v1.5l-1.45.4-5.75 14.3h-2.1l-5.85-14.3-1.45-.4z" fill="#0a6fe8"/>
+  </g>
+</svg>

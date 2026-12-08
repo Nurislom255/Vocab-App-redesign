@@ -3,12 +3,12 @@
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
-  import { session, route, prefetch } from "../lib/app.svelte.js";
+  import { session, route, prefetch, searchUI, isMac } from "../lib/app.svelte.js";
 
   const items = [
     { key: "", href: "#/", label: "Home", icon: "home", data: "/api/dashboard" },
     { key: "play", href: "#/play", label: "Play", icon: "play", data: "/api/quiz/options" },
-    { key: "learn", href: "#/learn", label: "Learn", icon: "book", data: "/api/library" },
+    { key: "learn", href: "#/learn", label: "Learn", icon: "cap", data: "/api/library" },
     { key: "ranks", href: "#/ranks", label: "Ranks", icon: "trophy", data: "/api/leaderboard?tab=weekly" },
   ];
   const mobile = [...items, { key: "profile", href: "#/profile", label: "Profile", icon: "user" }];
@@ -21,7 +21,7 @@
 </script>
 
 <aside class="sidebar glass">
-  <a class="brand" href="#/"><span class="mark">V</span>VocabApp</a>
+  <a class="brand" href="#/"><img class="mark" src="/logo.svg" alt="" width="30" height="30" />VocabApp</a>
   <nav class="links" aria-label="Main">
     {#if onMain}<span class="glider lens" style="transform: translateY({activeIndex * 44}px)"></span>{/if}
     {#each items as item}
@@ -32,7 +32,6 @@
     {/each}
   </nav>
   <div class="foot">
-    <a class="coins" href="#/learn" title="Your coins"><Icon name="coin" size={18} />{u.coins}</a>
     <a class="me" class:on={route.name === "profile"} href="#/profile">
       <span class="avatar">{(u.name[0] || "?").toUpperCase()}</span>
       <span class="who"><b>{u.name}</b><small>{u.guest ? "Guest" : "@" + u.username}</small></span>
@@ -40,6 +39,15 @@
     <a class="gear" class:on={route.name === "settings"} href="#/settings" aria-label="Settings"><Icon name="gear" size={19} /></a>
   </div>
 </aside>
+
+<!-- Coins stay in sight on every page, top right; tapping them opens Learn, where courses are bought. -->
+<div class="corner">
+  <!-- Search: a round glass button that stretches on hover to show its name and shortcut. -->
+  <button class="find-fab glass" onclick={() => (searchUI.open = true)} aria-label="Search words" aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}>
+    <Icon name="search" size={18} /><span class="ff-label">Search<kbd>{isMac ? "⌘" : "Ctrl"} K</kbd></span>
+  </button>
+  <a class="wallet glass" href="#/learn" title="Your coins" aria-label="{u.coins} coins"><Icon name="coin" size={18} />{u.coins}</a>
+</div>
 
 <nav class="tabbar glass" aria-label="Main">
   {#if tabIndex >= 0}<span class="tab-lens lens" style="transform: translateX({tabIndex * 100}%)"></span>{/if}
@@ -58,7 +66,23 @@
     padding: 1.1rem 0.7rem; border-radius: 26px;
   }
   .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.08rem; color: var(--text); padding: 0.3rem 0.7rem 1.4rem; letter-spacing: -0.02em; }
-  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--serif); font-size: 1.05rem; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; display: block; }
+  .find-fab {
+    position: relative; display: inline-flex; align-items: center; height: 38px; padding: 0 10px; border: 0; border-radius: 999px;
+    color: var(--text); font-size: 0.88rem; font-weight: 560; white-space: nowrap;
+    --sheen: 0;
+    background-image: radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / calc(var(--sheen) * 0.28)), transparent 75%);
+    transition: box-shadow 0.25s var(--ease), --sheen 0.3s var(--ease);
+  }
+  .ff-label {
+    display: inline-flex; align-items: center; gap: 0.5rem; overflow: hidden; max-width: 0; opacity: 0; margin-left: 0;
+    transition: max-width 0.4s var(--spring), opacity 0.25s var(--ease), margin-left 0.4s var(--spring);
+  }
+  .ff-label kbd { font: inherit; font-size: 0.72rem; font-weight: 600; padding: 0.08rem 0.4rem; border-radius: 6px; background: var(--fill); color: var(--text-2); }
+  @media (hover: hover) {
+    .find-fab:hover, .find-fab:focus-visible { --sheen: 1; box-shadow: var(--hover-rim), var(--glass-bevel), var(--glass-shadow); }
+    .find-fab:hover .ff-label, .find-fab:focus-visible .ff-label { max-width: 10rem; opacity: 1; margin-left: 0.5rem; }
+  }
   .links { position: relative; display: grid; gap: 4px; }
   .links a {
     position: relative; z-index: 1; height: 40px; display: flex; align-items: center; gap: 0.75rem; padding: 0 0.8rem;
@@ -66,13 +90,24 @@
   }
   .links a:hover { color: var(--text); }
   .links a.on { color: var(--accent); }
+  /* The focus ring hugs the lens instead of floating outside it. */
+  .links a:focus-visible { outline-width: 2px; outline-offset: 0; border-radius: 12px; }
   .glider {
     position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 12px;
     transition: transform 0.5s var(--spring);
   }
   .foot { margin-top: auto; display: grid; gap: 0.5rem; grid-template-columns: 1fr auto; align-items: center; }
-  .coins { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 650; color: var(--text); padding: 0.4rem 0.8rem; border-radius: 10px; justify-self: start; }
-  .coins:hover { background: var(--fill); }
+  .corner { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 30; display: flex; align-items: center; gap: 8px; }
+  .wallet {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.42rem 0.85rem 0.42rem 0.6rem; border-radius: 999px;
+    font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text);
+    --sheen: 0;
+    background-image: radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / calc(var(--sheen) * 0.28)), transparent 75%);
+    transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), --sheen 0.3s var(--ease);
+  }
+  .wallet:hover { --sheen: 1; transform: translateY(-1px) scale(1.04); box-shadow: var(--hover-rim), var(--glass-bevel), var(--glass-shadow); }
+  .wallet:active { transform: scale(0.94); }
   .me { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.55rem; border-radius: 12px; color: var(--text); min-width: 0; transition: background 0.2s; }
   .me:hover, .me.on { background: var(--fill); }
   .avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 650; color: #fff; background: linear-gradient(140deg, #5ac8fa, #007aff); }
@@ -97,6 +132,7 @@
     .tabbar a { position: relative; z-index: 1; }
     .tabbar a { display: grid; justify-items: center; gap: 2px; color: var(--text-3); padding: 4px 0; }
     .tabbar a.on { color: var(--accent); }
+    .tabbar a:focus-visible { outline-width: 2px; outline-offset: 0; border-radius: 23px; }
     .ti { transition: transform 0.4s var(--spring); }
     .tabbar a:active .ti { transform: scale(0.85); }
     .tabbar a.on .ti { transform: translateY(-1px); }

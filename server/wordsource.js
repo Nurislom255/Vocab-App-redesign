@@ -3,6 +3,7 @@
 //   Alone, against bots or with friends (the host picks), the player picks general topics or their own courses,
 //   like the Quiz; nothing ticked means all of them.
 //   Each player's deck puts words they haven't mastered first, then words they haven't met in a game yet.
+//   General words come mostly at the player's own level (vocab.js).
 //   A pick with too few unmastered words left for one game can still be played, but gives that player no coins
 //   or XP (so known words can't be farmed).
 // Drafted with help from Claude (AI); reviewed and modified by the team.
@@ -10,6 +11,7 @@
 
 const W = require("./words");
 const P = require("./players");
+const V = require("./vocab");
 const { UserError } = P;
 
 const GENERAL_SOURCE = { from: "general", ids: [] };
@@ -70,13 +72,15 @@ function wordPool(userId, src) {
   const words = sourceWords(src);
   const mastered = P.masteredSet(userId);
   const text = (u) => W.WORDS.get(u).lower;
-  const met = new Set(P.cardSeen(userId).map(text));
+  const met = new Set(P.metWords(userId).map(text));
   const tiers = [[], [], []];
   for (const u of words) tiers[mastered.has(u) ? 2 : met.has(text(u)) ? 1 : 0].push(u);
+  // General words follow the player's level (see vocab.js); course words are all the player's to learn.
+  const weights = src.from === "general" ? V.levelWeights(userId) || V.EVEN : null;
   const out = [];
   for (const t of tiers) {
     if (out.length >= POOL_SIZE) break;
-    out.push(...W.shuffle(t).slice(0, POOL_SIZE - out.length));
+    out.push(...(weights ? V.pickByLevel(t, weights, POOL_SIZE - out.length) : W.shuffle(t).slice(0, POOL_SIZE - out.length)));
   }
   return out;
 }

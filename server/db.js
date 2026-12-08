@@ -76,13 +76,6 @@ db.exec(`
     PRIMARY KEY (user_id, word_uuid)
   );
 
-  -- Words a player has met at the card table, so the next games deal other ones.
-  CREATE TABLE IF NOT EXISTS card_seen (
-    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    word_uuid TEXT    NOT NULL,
-    seen_at   INTEGER NOT NULL,
-    PRIMARY KEY (user_id, word_uuid)
-  );
 
   CREATE TABLE IF NOT EXISTS weekly_xp (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -138,11 +131,39 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_games_user ON games(user_id, played_at DESC);
   CREATE INDEX IF NOT EXISTS idx_stats_due ON word_stats(user_id, due_at);
   CREATE INDEX IF NOT EXISTS idx_weekly ON weekly_xp(week, xp DESC);
+  CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 `);
 
 // Columns added after the first release: add them to an existing database.
 const userCols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
 if (!userCols.includes("major")) db.exec("ALTER TABLE users ADD COLUMN major TEXT");   // 'cs' | 'be' | 'ie' | NULL (not chosen yet)
+if (!userCols.includes("session_days")) {
+  // How long an account stays signed in without being used: 90, 135 or 180 days (Settings).
+  db.exec("ALTER TABLE users ADD COLUMN session_days INTEGER NOT NULL DEFAULT 90");
+}
+if (!userCols.includes("vocab_json")) {
+  // The saved vocabulary-size estimate (JSON) and when it was worked out; refreshed at most once a day.
+  db.exec("ALTER TABLE users ADD COLUMN vocab_json TEXT");
+  db.exec("ALTER TABLE users ADD COLUMN vocab_at INTEGER NOT NULL DEFAULT 0");
+}
+if (!userCols.includes("total_xp")) {
+  // All-time XP lives on the user, so old weekly rows can be deleted without changing "Total XP".
+  db.exec("ALTER TABLE users ADD COLUMN total_xp INTEGER NOT NULL DEFAULT 0");
+  db.exec("UPDATE users SET total_xp = (SELECT COALESCE(SUM(xp), 0) FROM weekly_xp w WHERE w.user_id = users.id)");
+}
+const statCols = db.prepare("PRAGMA table_info(word_stats)").all().map((c) => c.name);
+if (!statCols.includes("met_at")) {
+  // met_at: when the player last met the word in a game (it replaces the old card_seen table).
+  // A row with no answers yet is a word only met: it is never due for review.
+  db.exec("ALTER TABLE word_stats ADD COLUMN met_at INTEGER NOT NULL DEFAULT 0");
+  const hasSeen = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'card_seen'").get();
+  if (hasSeen) db.exec(`INSERT INTO word_stats (user_id, word_uuid, due_at, met_at)
+             SELECT user_id, word_uuid, 8640000000000000, seen_at FROM card_seen WHERE 1
+           ON CONFLICT(user_id, word_uuid) DO UPDATE SET met_at = excluded.met_at`);
+  // Mastered now means "answered right at least once".
+  db.exec("UPDATE word_stats SET mastered = 1 WHERE correct > 0");
+}
+db.exec("DROP TABLE IF EXISTS card_seen");
 
 // Small helpers so the other files read like plain English.
 const cache = new Map();

@@ -6,6 +6,7 @@
   import { fly, scale } from "svelte/transition";
   import { cubicOut, backOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import RulesInfo from "../components/RulesInfo.svelte";
   import MultiSelect from "../components/MultiSelect.svelte";
   import { resource } from "../lib/app.svelte.js";
   import { quizPrefs, saveQuizPrefs, quizOrigin } from "../lib/quizPrefs.svelte.js";
@@ -45,8 +46,22 @@
 <div class="page narrow">
   <a class="back" href={quizOrigin.hash}><Icon name="back" size={20} />{quizOrigin.label}</a>
   <header class="page-head">
-    <h1>Quiz</h1>
-    <p class="muted">10 words, asked both ways. Harder words are worth more, and answering within 12 seconds adds a bonus.</p>
+    <h1>Quiz <RulesInfo id="quiz" title="How the Quiz works" firstVisit>
+      <p><b>10 words</b>, asked both ways: sometimes you get the word and pick its meaning, sometimes the other way round.</p>
+      <h3>XP</h3>
+      <ul>
+        <li><b>10 · 20 · 30 XP</b> for a right answer on an A, B or C level word.</li>
+        <li><b>+5 XP</b> for answering within 12 seconds. A ring around the timer shows the bonus time.</li>
+        <li><b>Remove an option:</b> takes away one wrong option for <b>−10 XP</b> at once, up to twice per question.</li>
+        <li>If removed options cost more than you won, the quiz gives no XP (never less than 0).</li>
+      </ul>
+      <h3>Rewards</h3>
+      <ul>
+        <li><b>Coins</b> = XP ÷ 10. Leaving before the end gives nothing.</li>
+        <li>Every answer counts toward your daily goal. A word you answer right counts as <b>mastered</b>.</li>
+      </ul>
+    </RulesInfo></h1>
+    <p class="muted">10 words, asked both ways.</p>
   </header>
 
   <h3 class="section-title">Words from</h3>
@@ -79,12 +94,6 @@
   </div>
   <p class="muted small note">{quizPrefs.pos.length ? "Only these kinds of words." : "None picked: all kinds of words, mixed."}</p>
 
-  <div class="scoring muted small">
-    <span><b>10 · 20 · 30</b> XP for A, B and C level words</span>
-    <span><b>+5 XP</b> for answering within 12 s</span>
-    <span><b>−10 XP</b> each time you remove an option</span>
-  </div>
-
   <div class="startbar glass" in:fly={{ y: 30, duration: 450, easing: cubicOut }}>
     <span class="sum">{summary}</span>
     <a class="btn primary big" href="#/play/quiz/go">Start<Icon name="arrow" size={18} stroke={2.2} /></a>
@@ -103,8 +112,6 @@
   .page { container-type: inline-size; }
   @container (max-width: 540px) { .chips.even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .note { margin: 0.5rem 0.2rem 0; }
-  .scoring { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 2rem 0 0.4rem 0.2rem; }
-  .scoring b { color: var(--text); }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
     border-radius: 999px;

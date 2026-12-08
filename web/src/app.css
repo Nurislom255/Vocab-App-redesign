@@ -175,8 +175,16 @@ html.lg-refract .glass { backdrop-filter: var(--glass-blur) url(#lg-refract); }
   background: var(--surface); border-radius: var(--r-lg); padding: 1.25rem 1.35rem;
   box-shadow: var(--shadow-1); border: 0.5px solid var(--line);
 }
-.pressable { transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), background 0.2s; }
-.pressable:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+/* Hover glass: the card lifts, its rim catches light and a soft sheen follows the pointer (--mx/--my, set in main.js). */
+@property --sheen { syntax: "<number>"; inherits: false; initial-value: 0; }
+:root { --sheen-rgb: 10 132 255; --sheen-alpha: 0.09; --hover-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 0.5px rgba(10, 132, 255, 0.18); }
+:root[data-theme="dark"] { --sheen-rgb: 255 255 255; --sheen-alpha: 0.14; --hover-rim: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(255, 255, 255, 0.06), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+.pressable {
+  --sheen: 0;
+  background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--sheen-rgb) / calc(var(--sheen) * var(--sheen-alpha))), transparent 70%);
+  transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), background-color 0.2s, --sheen 0.35s var(--ease);
+}
+.pressable:hover { --sheen: 1; transform: translateY(-2px); box-shadow: var(--hover-rim), var(--shadow-2); }
 .pressable:active { transform: scale(0.98); transition-duration: 0.1s; }
 
 .btn {
@@ -279,6 +287,8 @@ html.lg-refract .glass { backdrop-filter: var(--glass-blur) url(#lg-refract); }
 @media (max-width: 760px) {
   body { font-size: 15.5px; }
   .page { padding: 1.2rem 1rem calc(var(--tabbar) + 2.5rem + env(safe-area-inset-bottom)); }
+  /* Leave room for the search button and coins in the top-right corner (Nav.svelte). */
+  .page-head h1 { padding-right: 7.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

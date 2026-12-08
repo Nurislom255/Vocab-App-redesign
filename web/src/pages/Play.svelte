@@ -25,13 +25,13 @@
   const games = [
     { id: "quiz", name: "Quiz", icon: "quiz", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
     { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Classic or Blitz.", ready: true },
-    { id: "matching", name: "Matching", icon: "link", tint: "green", who: "Solo or 4 players", text: "Match 10 words to their meanings in 90 seconds.", ready: true },
+    { id: "matching", name: "Matching", icon: "match", tint: "green", who: "Solo or 4 players", text: "Match 10 words to their meanings in 90 seconds.", ready: true },
     { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", who: "Solo or 4 players", text: "Memorize words against the clock, then test yourself.", ready: false },
   ];
 </script>
 
 {#if args[0] === "quiz" && args[1] === "go"}
-  <Quiz useDefaults={args[2] === "now"} />
+  <Quiz useDefaults={args[2] === "now"} review={args[2] === "review"} />
 {:else if args[0] === "quiz"}
   <QuizSetup />
 {:else if args[0] === "cards" && args[1] === "table"}

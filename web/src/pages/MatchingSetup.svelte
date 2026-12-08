@@ -6,6 +6,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import RulesInfo from "../components/RulesInfo.svelte";
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
   import { startMatching, joinMatching } from "../lib/matching.svelte.js";
@@ -26,10 +27,10 @@
   const replay = $derived(pickWords && pickedReplay);
 
   const OPPONENTS = [
-    { id: "solo", name: "Alone", icon: "target", text: "Just you and the clock." },
+    { id: "solo", name: "Alone", icon: "user", text: "Just you and the clock." },
     { id: "random", name: "Random players", icon: "globe", text: "Players at your level. Bots fill empty seats after 10 seconds." },
-    { id: "friends", name: "Friends", icon: "user", text: "Make a room and share its code, or join a friend's room." },
-    { id: "bots", name: "Bots", icon: "sparkle", text: "Three bots that play at your level. Starts right away." },
+    { id: "friends", name: "Friends", icon: "users", text: "Make a room and share its code, or join a friend's room." },
+    { id: "bots", name: "Bots", icon: "bot", text: "Three bots that play at your level. Starts right away." },
   ];
 
   function remember() { localStorage.setItem("va-matching", JSON.stringify({ opponents, ...choice })); }
@@ -55,8 +56,27 @@
 <div class="page narrow">
   <a class="back" href="#/play"><Icon name="back" size={20} />Play</a>
   <header class="page-head">
-    <h1>Matching</h1>
-    <p class="muted">10 words, 10 meanings, 90 seconds. Pick a word, then its meaning.</p>
+    <h1>Matching <RulesInfo id="matching" title="How Matching works" firstVisit>
+      <p>Match 10 words to their 10 meanings in <b>90 seconds</b>. Pick a word, then its meaning (or the meaning first).</p>
+      <h3>Points</h3>
+      <ul>
+        <li><b>10 · 20 · 30</b> for each A, B or C word you match. Words without a level count as B.</li>
+        <li>A <b>wrong try</b> costs no points, but that word is <b>locked</b>: it can't score any more. Only the word locks; the meaning stays on the board.</li>
+        <li><b>Time bonus:</b> +1 for every second left when you finish, but only if you matched <b>at least 7 of 10</b>.</li>
+      </ul>
+      <h3>With others</h3>
+      <ul>
+        <li>Everyone gets the <b>same 10 pairs</b> on their own board and sees the others' progress live. Most points wins; on a tie, whoever finished first.</li>
+        <li><b>Random players</b> always get general words, so anyone can be matched. With <b>friends</b>, the host picks the words. Bots fill empty seats.</li>
+      </ul>
+    <h3>Rewards</h3>
+    <ul>
+      <li><b>XP</b> = your score (with others, plus 40 · 30 · 20 · 10 for places 1–4). <b>Coins</b> = XP ÷ 10.</li>
+      <li>If you've mastered almost all of the words you picked, you can still play, but the game gives <b>no coins or XP</b>. Setup tells you before you start.</li>
+      <li>Leaving before the end gives nothing for that game.</li>
+    </ul>
+    </RulesInfo></h1>
+    <p class="muted">10 words, 10 meanings, 90 seconds.</p>
   </header>
 
   <h3 class="section-title">1 · Play with</h3>
@@ -90,13 +110,6 @@
     <p class="muted small fixed">General words for everyone, so you can be matched with anyone.</p>
   {/if}
 
-  <div class="scoring muted small">
-    <span><b>10 · 20 · 30</b> for each A, B or C word you match</span>
-    <span><b>−10</b> for a wrong try, and that word is locked for you</span>
-    <span><b>+1 per second left</b> when you finish, if you matched at least 7 of 10</span>
-    {#if opponents !== "solo"}<span>Everyone gets the same 10 words on their own board; most points wins</span>{/if}
-  </div>
-
   <div class="startbar glass">
     <span class="sum">{OPPONENTS.find((o) => o.id === opponents).name} · {wordsLabel}{replay ? " · no coins" : ""}</span>
     <button class="btn primary big" onclick={start} disabled={busy}>
@@ -121,8 +134,6 @@
   .fixed { margin: 0 0.2rem; }
   .join { margin-top: 0.8rem; padding: 1rem 1.1rem; }
   .code { width: 8rem; font-family: var(--display); font-size: 1.2rem; font-weight: 650; letter-spacing: 0.25em; text-transform: uppercase; }
-  .scoring { display: grid; gap: 0.3rem; margin: 1.8rem 0 0.4rem 0.2rem; }
-  .scoring b { color: var(--text); }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
     border-radius: 999px;

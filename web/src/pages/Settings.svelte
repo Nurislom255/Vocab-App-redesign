@@ -1,8 +1,9 @@
-<!-- Settings.svelte - preferences: major and appearance.
+<!-- Settings.svelte - preferences: major, how long you stay signed in, and appearance.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
-  import { prefs, setTheme, session, MAJORS, chooseMajor } from "../lib/app.svelte.js";
+  import { prefs, setTheme, session, MAJORS, chooseMajor, chooseSessionDays } from "../lib/app.svelte.js";
+  const SESSION_DAYS = [90, 135, 180];
   const THEMES = [["system", "Automatic", "monitor"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
 </script>
 
@@ -18,6 +19,19 @@
     {/each}
   </div>
   <p class="muted small hint">Your major decides which Physics lessons you see and their week numbers. Your progress is kept when you change it.</p>
+
+  <h3 class="section-title">Stay signed in</h3>
+  {#if session.user?.guest}
+    <p class="muted small hint">Guests are removed after 3 days unused. <a href="#/profile">Create an account</a> to choose how long you stay signed in.</p>
+  {:else}
+    <div class="seg card" role="radiogroup" aria-label="Stay signed in">
+      {#each SESSION_DAYS as d}
+        <button role="radio" aria-checked={session.user?.sessionDays === d} class:on={session.user?.sessionDays === d}
+          onclick={() => session.user?.sessionDays !== d && chooseSessionDays(d)}>{d} days</button>
+      {/each}
+    </div>
+    <p class="muted small hint">If you don't open the app for this long on a device, it signs you out there. Your progress is always kept.</p>
+  {/if}
 
   <h3 class="section-title">Appearance</h3>
   <div class="themes">

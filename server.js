@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const W = require("./server/words");
 const P = require("./server/players");
+const V = require("./server/vocab");
 const G = require("./server/games");
 const live = require("./server/live");
 const L = require("./server/lessons");
@@ -61,6 +62,10 @@ const routes = [
   ["POST", "/api/register", true, (u, b) => ({ user: P.publicUser(P.register(u, b.username, b.password, b.name)) })],
   ["POST", "/api/logout", true, (u, b, url, req) => { P.logout(tokenOf(req, url)); return { ok: true }; }],
   ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
+  ["GET", "/api/username-check", true, (u, b, url) => P.checkUsername(url.searchParams.get("u"))],
+  ["GET", "/api/vocab", true, (u) => V.saved(u)],
+  ["POST", "/api/vocab/update", true, (u) => V.update(u)],
+  ["POST", "/api/name", true, (u, b) => ({ user: P.publicUser(P.setName(u, b.name)) })],
   ["GET", "/api/dashboard", true, (u) => P.dashboard(u)],
 
   ["GET", "/api/library", true, (u) => {
@@ -68,6 +73,7 @@ const routes = [
     lib.subjects.forEach((s) => { s.lessons = counts[s.id] || 0; s.lessonsPassed = passed[s.id] || 0; });
     return lib;
   }],
+  ["POST", "/api/session-days", true, (u, b) => ({ user: P.publicUser(P.setSessionDays(u, b.days)) })],
   ["POST", "/api/major", true, (u, b) => {
     return { user: P.publicUser(P.setMajor(u, b.major, L.MAJORS)) };
   }],
@@ -208,6 +214,16 @@ function serveStatic(req, res, url) {
     res.end(data);
   });
 }
+
+// Remove data nobody reads any more (old guests, unused sessions, old game rows and XP rows): now and every 6 hours.
+function runCleanup() {
+  try {
+    const n = P.cleanup();
+    if (Object.values(n).some(Boolean)) console.log("Cleanup:", JSON.stringify(n));
+  } catch (err) { console.error("Cleanup failed:", err); }
+}
+runCleanup();
+setInterval(runCleanup, 6 * 60 * 60 * 1000).unref();
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
