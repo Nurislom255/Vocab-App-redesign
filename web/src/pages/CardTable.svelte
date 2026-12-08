@@ -83,6 +83,11 @@
     if (!r) picked = null;
   }
 
+  // ---- Scoreboard pop-up (screens without the scoreboard column) ----
+  let showBoard = $state(false);
+  const myRank = $derived(standings.findIndex((p) => p.id === meId) + 1);
+  $effect(() => { if (!inGame) showBoard = false; });
+
   // ---- Leaving ----
   let confirmLeave = $state(false);
   let stayBtn = $state();
@@ -98,7 +103,7 @@
   function onBeforeUnload(e) { if (inGame) { e.preventDefault(); e.returnValue = ""; } }
   function onKey(e) {
     if (confirmLeave) { if (e.key === "Escape") confirmLeave = false; return; }
-    if (e.key === "Escape") { askLeave(); return; }
+    if (e.key === "Escape") { if (showBoard) showBoard = false; else askLeave(); return; }
     if (e.target.tagName === "INPUT") return;
     if (canAnswer && /^[1-4]$/.test(e.key)) { const o = q.options[Number(e.key) - 1]; if (o) choose(o.id); }
   }
@@ -127,11 +132,10 @@
   const tone = (lv) => (!lv ? "" : lv[0] === "A" ? "a" : lv[0] === "B" ? "b" : "c");
   const pts = (id) => (q && q.points ? q.points[id] || 0 : 0);
   const result = (id) => (q && q.results ? q.results.find((r) => r.id === id) : null);
-  // Hand fan: spread, tilt and arc for card i of n.
-  function fanStyle(i, n, isLifted) {
-    const mid = (n - 1) / 2, d = i - mid;
-    const lift = isLifted ? -28 : 0;
-    return `--x:${d}; --r:${isLifted ? 0 : d * 6}deg; --y:${Math.abs(d) * 7 + lift}px; z-index:${isLifted ? 9 : i + 1};`;
+  // Hand fan: spread, tilt and arc for card i of n (the sizes come from CSS).
+  function fanStyle(i, n) {
+    const d = i - (n - 1) / 2;
+    return `--x:${d}; --r:${d * 6}deg; --a:${Math.abs(d)}; z-index:${i + 1};`;
   }
 </script>
 
@@ -141,6 +145,18 @@
       <span class="back" style="--d:{i - (n - 1) / 2}" in:fly={{ y: -30, duration: 400, delay: i * 70, easing: backOut }}><i>V</i></span>
     {/each}
   </div>
+{/snippet}
+
+{#snippet scoreRows()}
+  <p class="b-title">Scoreboard</p>
+  {#each standings as p, i (p.id)}
+    <div class="b-row" class:me={p.id === meId} animate:flip={{ duration: 550, easing: cubicOut }}>
+      <span class="b-rank">{i + 1}</span><span class="grow">{p.id === meId ? "You" : p.name}{#if p.left}<small class="muted"> left</small>{/if}</span>
+      <b>{p.score}</b>
+      {#if room.phase === "reveal" && pts(p.id)}{#key q.id}<span class="pop" class:neg={pts(p.id) < 0}>{pts(p.id) > 0 ? "+" : ""}{pts(p.id)}</span>{/key}{/if}
+    </div>
+  {/each}
+  {#if room.log.length}<div class="log">{#each room.log.slice(-3) as line}<p>{line}</p>{/each}</div>{/if}
 {/snippet}
 
 {#snippet seatLabel(p)}
@@ -262,7 +278,16 @@
         {:else}{#each Array(4) as _, i}<i class:done={i < room.questionNo - 1 || (i === room.questionNo - 1 && room.phase === "reveal")} class:now={i === room.questionNo - 1 && room.phase === "question"}></i>{/each}{/if}
       </div>
       <span class="my-score"><b>{me ? me.score : 0}</b> pts</span>
+      <button class="score-btn" class:open={showBoard} onclick={() => (showBoard = !showBoard)} aria-expanded={showBoard} aria-label="Scoreboard, you are number {myRank}">
+        <Icon name="trophy" size={16} />#{myRank}
+      </button>
     </header>
+    {#if showBoard}
+      <div class="pop-scrim" onclick={() => (showBoard = false)} aria-hidden="true" in:fade={{ duration: 150 }} out:fade={{ duration: 120 }}></div>
+      <div class="board-pop glass" role="dialog" aria-label="Scoreboard" in:scale={{ start: 0.9, duration: 260, easing: backOut }} out:scale={{ start: 0.95, duration: 140 }}>
+        {@render scoreRows()}
+      </div>
+    {/if}
 
     <div class="arena">
       <div class="felt" class:blitz={!classic}>
@@ -352,7 +377,7 @@
           <div class="hand" class:down={answering} class:my-turn={myTurn}>
             {#each room.hand as c, i (c.id)}
               <button class="face" class:power={c.power} class:lifted={lifted === c.id || twinFirst === c.id} class:hoverable={canHover && myTurn}
-                style={fanStyle(i, room.hand.length, lifted === c.id || twinFirst === c.id)} disabled={!myTurn || busy}
+                style={fanStyle(i, room.hand.length)} disabled={!myTurn || busy}
                 onclick={() => tapCard(c)} title={c.power ? c.power.name + ": " + c.power.text : ""}
                 in:fly={{ y: 80, duration: 500, delay: i * 90, easing: backOut }} out:fly={{ y: -160, duration: 380, easing: cubicOut }}>
                 <span class="f-top">
@@ -370,15 +395,7 @@
       </div>
 
       <aside class="board" aria-label="Scoreboard">
-        <p class="b-title">Scoreboard</p>
-        {#each standings as p, i (p.id)}
-          <div class="b-row" class:me={p.id === meId} animate:flip={{ duration: 550, easing: cubicOut }}>
-            <span class="b-rank">{i + 1}</span><span class="grow">{p.id === meId ? "You" : p.name}</span>
-            <b>{p.score}</b>
-            {#if room.phase === "reveal" && pts(p.id)}{#key q.id}<span class="pop" class:neg={pts(p.id) < 0}>{pts(p.id) > 0 ? "+" : ""}{pts(p.id)}</span>{/key}{/if}
-          </div>
-        {/each}
-        {#if room.log.length}<div class="log">{#each room.log.slice(-3) as line}<p>{line}</p>{/each}</div>{/if}
+        {@render scoreRows()}
       </aside>
     </div>
   {/if}
@@ -403,7 +420,7 @@
   .cards-page {
     --felt: #0f6e56; --felt-2: #0b5a46; --felt-rim: #084537; --felt-ink: #e1f5ee; --felt-soft: rgba(225, 245, 238, 0.72);
     --paper: #fbf7ec; --paper-ink: #2c2c2a; --back: #26215c; --back-line: #afa9ec; --back-in: #534ab7;
-    min-height: 100dvh; padding: 0 1rem 1rem; max-width: 1240px; margin: 0 auto;
+    min-height: 100dvh; padding: 0 1rem 1rem; max-width: 1560px; margin: 0 auto;
   }
   :global([data-theme="dark"]) .cards-page { --felt: #0c5a47; --felt-2: #084537; --felt-rim: #05302a; }
   .grow { flex: 1; min-width: 0; }
@@ -414,15 +431,15 @@
   .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fill); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Card backs */
+  /* Card backs. On the table their size comes from --bw / --bh, set on .felt. */
   .back {
-    width: var(--bw, 34px); height: var(--bh, 50px); border-radius: 6px; background: var(--back); border: 1.5px solid var(--back-line);
+    width: var(--bw, 34px); height: var(--bh, 50px); border-radius: calc(var(--bw, 34px) * 0.16); background: var(--back); border: 1.5px solid var(--back-line);
     display: grid; place-items: center; position: relative; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   }
-  .back::before { content: ""; position: absolute; inset: 3px; border: 1px solid var(--back-in); border-radius: 4px; }
-  .back i { font-style: normal; font-family: var(--serif); color: var(--back-line); font-size: 0.8rem; position: relative; }
-  .fan { position: relative; width: calc(var(--bw, 34px) * 2.4); height: calc(var(--bh, 50px) + 10px); display: flex; justify-content: center; }
-  .fan .back { position: absolute; bottom: 0; transform-origin: 50% 160%; transform: translateX(calc(var(--d) * 7px)) rotate(calc(var(--d) * 13deg)); }
+  .back::before { content: ""; position: absolute; inset: 3px; border: 1px solid var(--back-in); border-radius: calc(var(--bw, 34px) * 0.1); }
+  .back i { font-style: normal; font-family: var(--serif); color: var(--back-line); font-size: calc(var(--bw, 34px) * 0.34); position: relative; }
+  .fan { position: relative; width: calc(var(--bw) * 2.4); height: calc(var(--bh) + 10px); display: flex; justify-content: center; }
+  .fan .back { position: absolute; bottom: 0; transform-origin: 50% 160%; transform: translateX(calc(var(--d) * var(--bw) * 0.2)) rotate(calc(var(--d) * 13deg)); }
   .fan.top { transform: rotate(180deg); }
   .fan.left { transform: rotate(90deg); }
   .fan.right { transform: rotate(-90deg); }
@@ -472,74 +489,90 @@
   .my-score { font-size: 0.85rem; color: var(--text-2); }
   .my-score b { color: var(--text); font-family: var(--display); font-size: 1.15rem; }
 
-  /* Table */
-  .arena { display: flex; gap: 1rem; align-items: flex-start; justify-content: center; margin-top: 0.9rem; }
+  /* Table. Everything on the felt is sized from the felt itself (container units), so the table, the cards and the
+     text grow on big screens and shrink to fit small ones.
+       --ch / --cw  your cards (height / width), --sp  spread between them
+       --bw / --bh  opponents' card backs, --av  avatars */
+  .arena { display: flex; gap: 1.2rem; align-items: flex-start; justify-content: center; margin-top: 0.9rem; }
   .felt {
-    position: relative; flex: 1; max-width: 900px; height: min(700px, calc(100dvh - 92px)); min-height: 520px; border-radius: 40px; overflow: hidden;
+    container-type: size;
+    --ch: min(25cqh, calc(19cqw / 0.72)); --cw: calc(var(--ch) * 0.72); --sp: calc(var(--cw) * 0.8);
+    --bw: min(7cqh, 6cqw); --bh: calc(var(--bw) * 1.45); --av: clamp(32px, 5.5cqh, 50px);
+    position: relative; flex: 1; max-width: 1240px; height: min(940px, calc(100dvh - 92px)); min-height: 540px; border-radius: 44px; overflow: hidden;
     background: radial-gradient(ellipse at 50% 45%, var(--felt) 0%, var(--felt-2) 100%); border: 6px solid var(--felt-rim); color: var(--felt-ink);
     box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.25), var(--shadow-2);
   }
   .seat { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
-  .seat.s1 { top: -6px; left: 50%; translate: -50% 0; }
-  .seat.s1 > .fan { margin-bottom: 22px; }
-  .seat.s0 { left: 14px; top: 34%; }
-  .seat.s2 { right: 14px; top: 34%; }
-  .seat.s0 > .fan, .seat.s2 > .fan { margin: 14px 0 26px; }
-  .felt.blitz .seat.s1 { top: 18px; }
-  .who { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; font-size: 0.8rem; position: relative; transition: opacity 0.3s; }
-  .who .avatar { background: rgba(0, 0, 0, 0.28); color: var(--felt-ink); border: 1.5px solid rgba(225, 245, 238, 0.45); transition: box-shadow 0.3s, border-color 0.3s; }
+  .seat.s1 { top: 1.2cqh; left: 50%; translate: -50% 0; }
+  .seat.s1 > .fan { margin-bottom: calc(var(--bh) * 0.35); }
+  .seat.s0 { left: 2.5cqw; top: 30%; }
+  .seat.s2 { right: 2.5cqw; top: 30%; }
+  /* The side fans are turned 90°, so they need room above and below. */
+  .seat.s0 > .fan, .seat.s2 > .fan { margin: calc(var(--bw) * 0.5) 0 calc(var(--bw) * 0.65); }
+  .felt.blitz .seat.s1 { top: 3cqh; }
+  .who { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; font-size: clamp(0.8rem, 1.9cqh, 1.05rem); position: relative; transition: opacity 0.3s; }
+  .who .avatar {
+    width: var(--av); height: var(--av); font-size: calc(var(--av) * 0.42);
+    background: rgba(0, 0, 0, 0.28); color: var(--felt-ink); border: 1.5px solid rgba(225, 245, 238, 0.45); transition: box-shadow 0.3s, border-color 0.3s;
+  }
   .who .avatar.me { background: var(--accent); border-color: #fff; }
   .who.turn .avatar { border-color: #fac775; box-shadow: 0 0 0 4px rgba(250, 199, 117, 0.35), 0 0 22px rgba(250, 199, 117, 0.6); }
   .who.gone { opacity: 0.45; }
-  .name { font-weight: 560; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .seat-score { display: none; font-family: var(--display); font-weight: 700; font-size: 0.8rem; background: #fac775; color: #412402; border-radius: 999px; padding: 0 0.45rem; }
-  .status { position: absolute; right: -5px; bottom: -4px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 1.5px solid var(--felt-2); }
+  .name { font-weight: 560; max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat-score { display: none; font-family: var(--display); font-weight: 700; font-size: 0.9em; background: #fac775; color: #412402; border-radius: 999px; padding: 0 0.5em; }
+  .status { position: absolute; right: -5px; bottom: -4px; width: calc(var(--av) * 0.5); height: calc(var(--av) * 0.5); border-radius: 50%; display: grid; place-items: center; color: #fff; border: 1.5px solid var(--felt-2); }
   .status.done { background: #8e8e93; }
   .status.good { background: var(--good); }
   .status.bad { background: var(--bad); }
-  .pop { position: absolute; top: -0.4rem; right: -1.8rem; font-family: var(--display); font-weight: 800; color: #fac775; pointer-events: none; animation: rise 1.6s var(--ease) forwards; }
+  .pop { position: absolute; top: -0.4rem; right: -1.8rem; font-family: var(--display); font-weight: 800; font-size: 1.15em; color: #fac775; pointer-events: none; animation: rise 1.6s var(--ease) forwards; }
   .pop.neg { color: #ff8a80; }
   @keyframes rise { 0% { opacity: 0; transform: translateY(6px) scale(0.7); } 15% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 0; transform: translateY(-26px) scale(1); } }
 
-  .center { position: absolute; left: 130px; right: 130px; top: 104px; bottom: 170px; display: grid; place-items: center; }
-  .felt.blitz .center { bottom: 90px; }
+  .center {
+    position: absolute; display: grid; place-items: center;
+    left: calc(2.5cqw + var(--bh) + 48px); right: calc(2.5cqw + var(--bh) + 48px);
+    top: calc(1.2cqh + var(--bh) * 1.35 + var(--av) + 3rem); bottom: calc(var(--ch) * 0.75 + 5cqh);
+  }
+  .felt.blitz .center { top: calc(3cqh + var(--av) + 3rem); bottom: calc(var(--av) + 8cqh); }
   .banner { display: grid; justify-items: center; gap: 0.3rem; text-align: center; }
-  .banner b { font-family: var(--display); font-size: 2rem; letter-spacing: -0.02em; }
-  .banner span { color: var(--felt-soft); }
-  .turn-box { display: grid; justify-items: center; gap: 0.8rem; text-align: center; width: min(360px, 100%); }
-  .hint { font-size: 1.02rem; }
+  .banner b { font-family: var(--display); font-size: clamp(2rem, 5cqh, 3.2rem); letter-spacing: -0.02em; }
+  .banner span { color: var(--felt-soft); font-size: clamp(0.95rem, 2cqh, 1.25rem); }
+  .turn-box { display: grid; justify-items: center; gap: 1rem; text-align: center; width: min(32rem, 100%); }
+  .hint { font-size: clamp(1rem, 2.5cqh, 1.45rem); }
   .hint b { color: #fac775; }
   .duel-pick { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
-  .link { border: 0; background: none; color: var(--felt-soft); text-decoration: underline; font-size: 0.85rem; }
-  .timer { width: min(320px, 100%); height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.3); overflow: hidden; }
+  .link { border: 0; background: none; color: var(--felt-soft); text-decoration: underline; font-size: 0.9rem; }
+  .timer { width: min(30rem, 100%); height: clamp(6px, 0.9cqh, 9px); border-radius: 999px; background: rgba(0, 0, 0, 0.3); overflow: hidden; }
   .timer i { display: block; height: 100%; background: #fac775; border-radius: inherit; }
 
-  .qzone { display: grid; justify-items: center; gap: 0.7rem; width: min(460px, 100%); }
+  .qzone { display: grid; justify-items: center; gap: clamp(0.6rem, 1.4cqh, 1rem); width: min(46rem, 100%); }
   .thrown {
-    width: 100%; background: var(--paper); color: var(--paper-ink); border-radius: 16px; padding: 0.8rem 1.1rem 1rem; rotate: -1deg;
-    border-top: 4px solid #e24b4a; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+    width: 100%; background: var(--paper); color: var(--paper-ink); border-radius: 18px; rotate: -1deg;
+    padding: clamp(0.8rem, 1.8cqh, 1.3rem) clamp(1.1rem, 2.4cqh, 1.7rem) clamp(1rem, 2.2cqh, 1.5rem);
+    border-top: 5px solid #e24b4a; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
   }
   .thrown.duel { border-top-color: #7f77dd; }
-  .t-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.74rem; color: #5f5e5a; }
+  .t-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: clamp(0.74rem, 1.6cqh, 0.95rem); color: #5f5e5a; }
   .t-meta .chips { display: flex; gap: 0.3rem; flex: none; }
-  .def { font-family: var(--serif); font-size: clamp(1.02rem, 2.2vw, 1.22rem); line-height: 1.42; margin-top: 0.35rem; }
-  .yours { font-size: 0.85rem; margin-top: 0.3rem; color: #5f5e5a; }
+  .def { font-family: var(--serif); font-size: clamp(1.05rem, min(2.8cqh, 3.8cqw), 1.7rem); line-height: 1.4; margin-top: 0.4rem; }
+  .yours { font-size: clamp(0.85rem, 1.8cqh, 1.05rem); margin-top: 0.3rem; color: #5f5e5a; }
   .yours b { color: var(--paper-ink); font-family: var(--display); }
-  .duel-note { font-size: 0.8rem; color: #3c3489; font-weight: 600; margin-top: 0.3rem; }
-  .lv { font-size: 0.7rem; font-weight: 700; border-radius: 5px; padding: 0.05rem 0.35rem; background: #e6f1fb; color: #0c447c; }
+  .duel-note { font-size: clamp(0.8rem, 1.7cqh, 1rem); color: #3c3489; font-weight: 600; margin-top: 0.3rem; }
+  .lv { font-size: clamp(0.7rem, 1.4cqh, 0.88rem); font-weight: 700; border-radius: 5px; padding: 0.05em 0.4em; background: #e6f1fb; color: #0c447c; }
   .lv.a { background: #e3f6e8; color: #1f7a37; }
   .lv.c { background: #fdf0dc; color: #8a4b00; }
-  .power-chip { font-size: 0.68rem; font-weight: 700; border-radius: 5px; padding: 0.05rem 0.4rem; background: #eeedfe; color: #3c3489; white-space: nowrap; }
+  .power-chip { font-size: clamp(0.68rem, 1.4cqh, 0.88rem); font-weight: 700; border-radius: 5px; padding: 0.05em 0.45em; background: #eeedfe; color: #3c3489; white-space: nowrap; }
   .power-chip.soft { background: #f1efe8; color: #5f5e5a; }
-  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 100%; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.5rem, 1.2cqh, 0.8rem); width: 100%; }
   .opt {
-    display: flex; align-items: center; gap: 0.5rem; border: 2px solid transparent; border-radius: 12px; background: var(--paper); color: var(--paper-ink);
-    padding: 0.65rem 0.75rem; font-family: var(--serif); font-size: 1rem; text-align: left; transition: transform 0.3s var(--spring), border-color 0.2s, background 0.25s, opacity 0.3s;
+    display: flex; align-items: center; gap: 0.6rem; border: 2px solid transparent; border-radius: 14px; background: var(--paper); color: var(--paper-ink);
+    padding: clamp(0.6rem, 1.6cqh, 1.05rem) clamp(0.7rem, 1.8cqh, 1.15rem); font-family: var(--serif); font-size: clamp(0.95rem, min(2.3cqh, 3.6cqw), 1.35rem);
+    text-align: left; transition: transform 0.3s var(--spring), border-color 0.2s, background 0.25s, opacity 0.3s;
   }
   .opt:hover:enabled { transform: translateY(-2px); }
   .opt:active:enabled { transform: scale(0.97); }
   .opt:disabled { cursor: default; }
-  .opt .key { width: 20px; height: 20px; border-radius: 6px; background: rgba(0, 0, 0, 0.07); display: grid; place-items: center; font: 650 0.7rem var(--sans); flex: none; }
+  .opt .key { width: 1.5em; height: 1.5em; border-radius: 6px; background: rgba(0, 0, 0, 0.07); display: grid; place-items: center; font: 650 0.7em var(--sans); flex: none; }
   .opt .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .opt.picked { border-color: #ef9f27; transform: scale(1.03); }
   .opt.mine { border-color: rgba(250, 199, 117, 0.9); }
@@ -547,43 +580,61 @@
   .opt.wrong { background: #f7c1c1; border-color: #e24b4a; animation: shake 0.45s; }
   @keyframes pop { 40% { transform: scale(1.05); } }
   @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
-  .status-line { font-size: 0.86rem; color: var(--felt-soft); text-align: center; min-height: 1.3em; }
+  .status-line { font-size: clamp(0.86rem, 1.9cqh, 1.1rem); color: var(--felt-soft); text-align: center; min-height: 1.3em; }
   .status-line b { color: var(--felt-ink); }
 
   /* Your hand */
-  .hand { position: absolute; left: 50%; bottom: 30px; width: 0; height: 140px; transition: transform 0.5s var(--spring); }
-  .hand.down { transform: translateY(72px); }
+  .hand { position: absolute; left: 50%; bottom: 3cqh; width: 0; height: var(--ch); transition: transform 0.5s var(--spring); }
+  .hand.down { transform: translateY(calc(var(--ch) * 0.5)); }
   .face {
-    --cw: 98px; --ch: 136px; --sp: 76px;
-    position: absolute; bottom: 0; left: calc(var(--cw) / -2); width: var(--cw); height: var(--ch); border-radius: 12px; border: 1.5px solid #d3d1c7;
-    background: var(--paper); color: var(--paper-ink); padding: 0.5rem; display: flex; flex-direction: column; text-align: left; gap: 0.2rem;
-    transform: translate(calc(var(--x) * var(--sp)), var(--y)) rotate(var(--r)); transform-origin: 50% 120%;
+    position: absolute; bottom: 0; left: calc(var(--cw) / -2); width: var(--cw); height: var(--ch); border-radius: calc(var(--ch) * 0.075); border: 1.5px solid #d3d1c7;
+    background: var(--paper); color: var(--paper-ink); padding: calc(var(--ch) * 0.055); display: flex; flex-direction: column; text-align: left; gap: calc(var(--ch) * 0.015);
+    transform: translate(calc(var(--x) * var(--sp)), calc(var(--a) * var(--ch) * 0.05)) rotate(var(--r)); transform-origin: 50% 120%;
     transition: transform 0.4s var(--spring), box-shadow 0.25s; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
   }
   .face:disabled { cursor: default; }
   .face.power { border-color: #7f77dd; box-shadow: 0 0 0 2px rgba(127, 119, 221, 0.45), 0 6px 16px rgba(0, 0, 0, 0.28); }
   .hand.my-turn .face { box-shadow: 0 0 0 2px rgba(250, 199, 117, 0.7), 0 8px 20px rgba(0, 0, 0, 0.3); }
   /* A lifted card leaves an invisible hover area where it was, so the pointer stays on it (no up-and-down flicker). */
-  .face.hoverable:hover::after { content: ""; position: absolute; left: -2px; right: -2px; top: 100%; height: 44px; }
-  .face.hoverable:hover, .face.lifted { transform: translate(calc(var(--x) * var(--sp)), calc(var(--y) - 30px)) rotate(0deg) scale(1.05); z-index: 10 !important; }
+  .face.hoverable:hover::after { content: ""; position: absolute; left: -2px; right: -2px; top: 100%; height: calc(var(--ch) * 0.28); }
+  .face.hoverable:hover, .face.lifted {
+    transform: translate(calc(var(--x) * var(--sp)), calc(var(--a) * var(--ch) * 0.05 - var(--ch) * 0.2)) rotate(0deg) scale(1.05); z-index: 10 !important;
+  }
   .f-top { display: flex; justify-content: space-between; align-items: center; gap: 0.2rem; }
-  .f-word { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; line-height: 1.15; margin-top: 0.4rem; hyphens: auto; overflow-wrap: break-word; }
-  .f-word.long { font-size: 0.86rem; }
-  .f-pos { font-size: 0.68rem; color: #888780; }
-  .f-power { margin-top: auto; font-size: 0.6rem; line-height: 1.25; color: #3c3489; }
-  .me-seat { position: absolute; left: 22px; bottom: 22px; transition: transform 0.5s var(--spring); }
-  .me-seat.down { transform: translateY(8px); }
+  .face .lv, .face .power-chip { font-size: calc(var(--ch) * 0.062); }
+  .f-word { font-family: var(--serif); font-size: calc(var(--ch) * 0.105); font-weight: 600; line-height: 1.15; margin-top: calc(var(--ch) * 0.05); hyphens: auto; overflow-wrap: break-word; }
+  .f-word.long { font-size: calc(var(--ch) * 0.086); }
+  .f-pos { font-size: calc(var(--ch) * 0.062); color: #888780; }
+  .f-power { margin-top: auto; font-size: calc(var(--ch) * 0.054); line-height: 1.25; color: #3c3489; }
+  .me-seat { position: absolute; left: 2.5cqw; bottom: 3cqh; transition: transform 0.5s var(--spring); }
+  .me-seat.down { transform: translateY(1cqh); }
 
   /* Scoreboard */
-  .board { width: 210px; flex: none; position: sticky; top: 84px; display: grid; gap: 0.35rem; }
+  .board { width: 240px; flex: none; position: sticky; top: 84px; display: grid; gap: 0.4rem; }
   .b-title { font-size: 0.78rem; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.2rem 0.5rem; }
-  .b-row { position: relative; display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.8rem; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-1); font-size: 0.9rem; }
+  .b-row { position: relative; display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.9rem; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-1); font-size: 1rem; }
   .b-row.me { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
   .b-row b { font-family: var(--display); font-variant-numeric: tabular-nums; }
   .b-rank { width: 14px; color: var(--text-3); font-size: 0.8rem; }
   .b-row .pop { right: -0.2rem; top: -0.9rem; color: var(--gold-ink); }
   .log { margin-top: 0.6rem; display: grid; gap: 0.2rem; padding: 0 0.5rem; }
   .log p { font-size: 0.78rem; color: var(--text-2); }
+
+  /* Scoreboard pop-up (screens without the scoreboard column) */
+  .score-btn {
+    display: none; align-items: center; gap: 0.35rem; border: 0; border-radius: 999px; padding: 0.4rem 0.75rem; flex: none;
+    background: var(--fill); color: var(--text); font-weight: 650; font-size: 0.85rem; transition: transform 0.3s var(--spring), background 0.2s;
+  }
+  .score-btn:hover { background: var(--fill-2); }
+  .score-btn:active { transform: scale(0.95); }
+  .score-btn.open { background: var(--accent); color: #fff; }
+  .pop-scrim { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.25); }
+  .board-pop {
+    position: fixed; z-index: 31; top: 74px; right: max(1rem, calc(50vw - 380px)); width: min(320px, calc(100vw - 2rem));
+    display: grid; gap: 0.4rem; padding: 0.9rem; border-radius: 22px; transform-origin: top right;
+  }
+  .board-pop .b-row { box-shadow: none; }
+  .board-pop .log { margin-top: 0.3rem; }
 
   /* Leave dialog */
   .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
@@ -594,39 +645,40 @@
   .dialog p b { color: var(--bad-ink); font-weight: 650; }
   .d-actions { display: grid; gap: 0.5rem; width: 100%; margin-top: 0.7rem; }
 
-  /* Medium screens: no scoreboard column; scores sit under each player instead. */
+  /* Medium screens: no scoreboard column. Scores sit under each player, and a button opens the full scoreboard. */
   @media (max-width: 1080px) {
     .board { display: none; }
     .seat-score { display: inline-block; }
+    .score-btn { display: inline-flex; }
   }
   /* Phones: opponents in a row at the top, your cards at the bottom (4.3a). */
   @media (max-width: 700px) {
     .cards-page { padding: 0 0.5rem 0.5rem; }
-    .top { gap: 0.6rem; }
-    .rounds i { width: 20px; }
+    .top { gap: 0.55rem; padding-right: 0.5rem; }
+    .rounds i { width: 18px; }
+    .my-score { display: none; }
     .arena { margin-top: 0.6rem; }
-    .felt { height: calc(100dvh - 78px); min-height: 560px; border-radius: 28px; border-width: 4px; }
-    .seat { --bw: 20px; --bh: 30px; }
-    .seat.s0, .seat.s1, .seat.s2 { top: 8px; translate: none; flex-direction: column; gap: 0.15rem; }
-    .seat.s0 { left: 4%; right: auto; }
+    .felt {
+      --ch: min(22cqh, calc(27.5cqw / 0.72)); --sp: calc(var(--cw) * 0.72); --bw: min(5cqh, 8.5cqw); --av: clamp(30px, 4.8cqh, 42px);
+      height: calc(100dvh - 78px); min-height: 560px; border-radius: 28px; border-width: 4px;
+    }
+    .seat.s0, .seat.s1, .seat.s2 { top: 1.2cqh; translate: none; flex-direction: column; gap: 0.15rem; }
+    .seat.s0 { left: 3cqw; right: auto; }
     .seat.s1 { left: 50%; translate: -50% 0; }
-    .seat.s2 { right: 4%; left: auto; }
-    .seat > .fan.left, .seat > .fan.right { transform: rotate(180deg); margin: 0 0 10px; }
-    .seat.s1 > .fan { margin-bottom: 10px; }
-    .felt.blitz .seat.s1 { top: 8px; }
-    .name { max-width: 76px; font-size: 0.75rem; }
-    .center { left: 10px; right: 10px; top: 118px; bottom: 150px; }
-    .felt.blitz .center { top: 96px; bottom: 80px; }
-    .hand { bottom: 22px; height: 110px; }
-    .hand.down { transform: translateY(60px); }
-    .face { --cw: 74px; --ch: 106px; --sp: 58px; padding: 0.4rem; }
-    .f-word { font-size: 0.86rem; margin-top: 0.25rem; }
-    .f-word.long { font-size: 0.74rem; }
+    .seat.s2 { right: 3cqw; left: auto; }
+    .seat > .fan.left, .seat > .fan.right { transform: rotate(180deg); margin: 0 0 calc(var(--bh) * 0.3); }
+    .seat.s1 > .fan { margin-bottom: calc(var(--bh) * 0.3); }
+    .felt.blitz .seat.s1 { top: 1.2cqh; }
+    .who { font-size: 0.8rem; }
+    .name { max-width: 6.5em; }
+    .center { left: 3cqw; right: 3cqw; top: calc(1.2cqh + var(--bh) * 1.35 + var(--av) + 3.2rem); bottom: calc(var(--ch) * 0.75 + 4cqh); }
+    .felt.blitz .center { top: calc(1.2cqh + var(--av) + 3.6rem); bottom: calc(var(--av) + 7cqh); }
     .f-power { display: none; }
-    .me-seat { left: 12px; bottom: 128px; }
-    .me-seat.down { transform: translateY(78px); }
+    .me-seat { left: 3cqw; bottom: calc(var(--ch) + 5cqh); }
+    .me-seat.down { transform: translateY(calc(var(--ch) * 0.5)); }
+    .felt.blitz .me-seat { bottom: 3cqh; }
     .opts { grid-template-columns: 1fr 1fr; }
-    .opt { font-size: 0.92rem; padding: 0.6rem 0.6rem; }
+    .board-pop { top: 70px; right: 0.75rem; }
     .code { font-size: 2.8rem; }
   }
 </style>
