@@ -75,7 +75,8 @@
   let pickedFor = null;
   $effect(() => { if (q && q.id !== pickedFor) { pickedFor = q.id; picked = q.myAnswer; } });
   const canAnswer = $derived(q && room.phase === "question" && q.iAnswer && !q.myAnswer && !picked);
-  const answering = $derived(q && q.iAnswer && (room.phase === "question" || room.phase === "reveal"));
+  // While a word is on the table your hand can't be played, so it slides down to make room (also when you threw it).
+  const answering = $derived(!!q && (room.phase === "question" || room.phase === "reveal"));
   async function choose(id) {
     if (!canAnswer) return;
     picked = id;
@@ -290,7 +291,7 @@
     {/if}
 
     <div class="arena">
-      <div class="felt" class:blitz={!classic}>
+      <div class="felt" class:blitz={!classic} class:asking={answering}>
         {#each others as p, i (p.id)}
           <div class="seat s{i}">
             {#if classic}{@render backs(p.cards, i === 0 ? "left" : i === 2 ? "right" : "top")}{/if}
@@ -671,11 +672,21 @@
     .felt.blitz .seat.s1 { top: 1.2cqh; }
     .who { font-size: 0.8rem; }
     .name { max-width: 6.5em; }
-    .center { left: 3cqw; right: 3cqw; top: calc(1.2cqh + var(--bh) * 1.35 + var(--av) + 3.2rem); bottom: calc(var(--ch) * 0.75 + 4cqh); }
-    .felt.blitz .center { top: calc(1.2cqh + var(--av) + 3.6rem); bottom: calc(var(--av) + 7cqh); }
+    /* Name and score on one line, so the top row stays short. */
+    .who { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 0.3rem; row-gap: 0.15rem; }
+    .who .avatar { grid-column: 1 / -1; justify-self: center; }
+    /* Never spill over the players: start at the top and scroll if a definition is very long. */
+    .center { place-items: safe center; overflow-y: auto; scrollbar-width: none; }
+    .center { left: 3cqw; right: 3cqw; top: calc(1.2cqh + var(--bh) * 1.35 + var(--av) + 2.8rem); bottom: calc(var(--ch) * 0.75 + 4cqh); }
+    .felt.asking .center { bottom: calc(var(--ch) * 0.5 + 3cqh + var(--av) + 0.6rem); }
+    .felt.blitz .center { top: calc(1.2cqh + var(--av) + 2.6rem); bottom: calc(var(--av) + 3cqh + 0.6rem); }
+    .def { font-size: clamp(0.98rem, min(2.6cqh, 4.4cqw), 1.25rem); line-height: 1.35; }
     .f-power { display: none; }
-    .me-seat { left: 3cqw; bottom: calc(var(--ch) + 5cqh); }
-    .me-seat.down { transform: translateY(calc(var(--ch) * 0.5)); }
+    /* You: one compact line (avatar, "You", score) just above your hand. */
+    .me-seat { left: 3cqw; bottom: calc(var(--ch) + 4cqh); }
+    .me-seat .who { grid-template-columns: auto auto auto; }
+    .me-seat .who .avatar { grid-column: auto; }
+    .me-seat.down { transform: translateY(calc(var(--ch) * 0.5 + 1cqh)); }
     .felt.blitz .me-seat { bottom: 3cqh; }
     .opts { grid-template-columns: 1fr 1fr; }
     .board-pop { top: 70px; right: 0.75rem; }
