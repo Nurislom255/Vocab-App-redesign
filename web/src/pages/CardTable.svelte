@@ -629,11 +629,13 @@
   .score-btn:hover { background: var(--fill-2); }
   .score-btn:active { transform: scale(0.95); }
   .score-btn.open { background: var(--accent); color: #fff; }
-  .pop-scrim { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.25); }
+  .pop-scrim { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.45); }
   .board-pop {
     position: fixed; z-index: 31; top: 74px; right: max(1rem, calc(50vw - 380px)); width: min(320px, calc(100vw - 2rem));
     display: grid; gap: 0.4rem; padding: 0.9rem; border-radius: 22px; transform-origin: top right;
   }
+  /* Solid, not see-through: over the green table the "You" row and the log were hard to read. */
+  :global(html) .board-pop.glass { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .board-pop .b-row { box-shadow: none; }
   .board-pop .log { margin-top: 0.3rem; }
 
