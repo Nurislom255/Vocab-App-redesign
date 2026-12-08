@@ -1,7 +1,7 @@
 // cards.js - Card challenge, the multiplayer game (REDESIGN 3.4).
 //   Classic: 3 rounds. Each round every player gets 4 cards (3 word cards + 1 power card) and throws 3 of them,
 //            one per turn, at everyone else; the 4th card is discarded. Answer time 12 s.
-//   Blitz:   nobody throws. The server shows the same words to everyone; 10 s each.
+//   Blitz:   nobody throws. The server shows the same 4 words to everyone; 10 s each.
 // Always 4 seats; bots fill empty ones and play at the humans' level.
 // Opponents: random players (skill-based matchmaking), friends (a room code) or bots.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
@@ -19,33 +19,33 @@ const SPEED = Math.max(1, Number(process.env.GAME_SPEED) || 1);
 const wait = (ms) => Math.round(ms / SPEED);
 
 const SEATS = 4;
-const ROUNDS = 3;
+const ROUNDS = 3;                              // Classic; Blitz is one round
 const HAND_WORDS = 3, HAND_POWERS = 1;        // dealt per player per round
 const THROWS = 3;                              // throws per player per round; the card left over is discarded
 const ANSWER_MS = 12000, LIGHTNING_MS = 6000;  // Classic
-const BLITZ_MS = 10000, BLITZ_WORDS = 4;       // Blitz: words per round
+const BLITZ_MS = 10000, BLITZ_WORDS = 4;       // Blitz: 4 words in the whole game
 const THROW_MS = 15000;                        // time to pick a card before one is thrown for you
 const REVEAL_MS = 2800;
 const ROUND_PAUSE_MS = 2600;
 const ORDER_POINTS = [30, 20, 10];             // first, second and third right answer
-const RISK_BONUS = { A: 0, B: 5, C: 10 };      // a harder card gives the people who know it more...
+const RISK_BONUS = { A: 5, B: 10, C: 15 };     // a harder card gives the people who know it more...
 const STUMP_POINTS = { A: 10, B: 20, C: 30 };  // ...and the thrower more when nobody knows it
-const DUEL_POINTS = 30, STEAL_POINTS = 20, SAFE_POINTS = 10;
-const PLACE_XP = [40, 20, 10, 0];              // XP = score + this; coins = XP / 10
+const DUEL_POINTS = 10, STEAL_POINTS = 10, SAFE_POINTS = 5;   // powers stay small, so knowing words decides games
+const PLACE_XP = [40, 30, 20, 10];             // XP = score + this; coins = XP / 10
 const QUEUE_WAIT_MS = 10000;                   // then empty seats get bots
 const RANGE_START = 100, RANGE_PER_SECOND = 40; // matchmaking skill window, widening while you wait
 const BOT_NAMES = ["Byte", "Pixel", "Turing", "Ada", "Kernel", "Lambda", "Nibble", "Vector", "Hopper", "Euler"];
 
 const POWERS = {
   twin: { name: "Twin", text: "Throw this card and one more at once." },
-  duel: { name: "Duel", text: "Pick one opponent. Only they answer: a miss gives you +30, a right answer gives them +30." },
+  duel: { name: "Duel", text: "Pick one opponent. Only they answer: a miss gives you +10, a right answer gives them +10." },
   lightning: { name: "Lightning", text: "Half the answer time (6 s)." },
-  steal: { name: "Steal", text: "If nobody knows it, you also take 20 from the leader." },
-  safe: { name: "Safe throw", text: "You get +10 even if someone knows it." },
+  steal: { name: "Steal", text: "If nobody knows it, you also take 10 from the leader." },
+  safe: { name: "Safe throw", text: "You get +5 even if someone knows it." },
 };
 const MODES = {
   classic: { name: "Classic", text: "Throw word cards at each other. Power cards change the rules for one throw." },
-  blitz: { name: "Blitz", text: "Nobody throws. Everyone gets the same words, 10 seconds each. Fastest right answer wins most." },
+  blitz: { name: "Blitz", text: "Nobody throws. Everyone gets the same 4 words, 10 seconds each. Fastest right answer wins most." },
 };
 
 const rooms = new Map();         // code -> room
@@ -53,6 +53,7 @@ const roomOf = new Map();        // userId -> room code
 const queues = { classic: [], blitz: [] };
 
 const now = () => Date.now();
+const roundsOf = (room) => (room.mode === "blitz" ? 1 : ROUNDS);
 const rand = (n) => W.randomInt(n);
 const between = (a, b) => a + rand(Math.max(1, b - a + 1));
 const pickOne = (list) => list[rand(list.length)];
@@ -186,7 +187,7 @@ function view(room, viewerId) {
   const me = byId(room, viewerId);
   const v = {
     code: room.code, kind: room.kind, mode: room.mode, modeName: MODES[room.mode].name, phase: room.phase,
-    seq: room.seq, hostId: room.hostId, me: viewerId, round: room.round, rounds: ROUNDS,
+    seq: room.seq, hostId: room.hostId, me: viewerId, round: room.round, rounds: roundsOf(room),
     questionNo: room.questionNo, timeLeftMs: Math.max(0, room.deadline - now()),
     turnId: thrower ? thrower.id : q ? q.throwerId : null,
     players: room.players.map((p) => ({
@@ -250,7 +251,7 @@ function startRound(room) {
   room.q = null;
   if (room.mode === "blitz") {
     room.queue = draw(room, [...new Set(room.players.flatMap((p) => p.pool))], BLITZ_WORDS).map((u) => ({ uuid: u }));
-    log(room, "Round " + room.round + " of " + ROUNDS + ".");
+    log(room, "4 words, 10 seconds each.");
     room.phase = "deal";
     broadcast(room);
     return after(room, wait(1600), () => nextBlitz(room));
@@ -350,7 +351,7 @@ function askNext(room, thrower) {
 
 function nextBlitz(room) {
   if (!room.queue.length) {
-    if (room.round >= ROUNDS) return endGame(room);
+    if (room.round >= roundsOf(room)) return endGame(room);
     room.phase = "roundEnd";
     room.q = null;
     broadcast(room);

@@ -178,24 +178,21 @@ topic step, because cards come from words you studied recently (3.4b). Built as 
   - throwing: hover-and-click with a mouse, two taps on touch.
 - Leaving mid-game asks first.
 
-Defaults used (easy to change):
-- Risk cards (3.4a): right answers get +0 / +5 / +10 on A / B / C cards; when nobody knows the card, the thrower
+Changed on 2026-12-08 after review (now Decided, see 3.4a, 3.4d, 3.4g, 3.4o):
+- Right answers get 30/20/10 by order plus 5 / 10 / 15 on A / B / C cards. When nobody knows a card, the thrower
   gets 10 / 20 / 30. Words without a level count as B.
-- Powers scaled to the bigger numbers (3.17):
-  - Duel ±30;
-  - Steal takes 20 from the leader;
-  - Safe throw +10.
-  - Twin throws 2 cards in one turn, so with Twin all 4 cards of a round get played.
-- The thrower sees the word; everyone else sees the meaning and picks the word.
-- Blitz: 3 rounds of 4 words (12 questions), 10 s each. 3.4g's "the same 4 words" is read as 4 per round, because
-  4 in total would be a 40-second game.
-- Skill for matchmaking = rating + a nudge for answer accuracy. The window starts at ±100 and grows 40 per second.
-- Rewards: XP = score + 40 / 20 / 10 / 0 for places 1–4, coins = XP ÷ 10. Rating changes only when two or more
-  people played. Bot games give full XP. Leaving gives nothing, and the server plays your cards.
-- Time to pick a card is 15 s, then one is thrown for you.
+- Powers stay small, so knowledge decides the game: Duel ±10, Steal takes 10 from the leader, Safe throw +5.
+- Blitz is 4 words in total.
+- XP = score + 40 / 30 / 20 / 10 for places 1–4.
+- 3.4i was removed; Classic follows 3.4f2.
 
-Note: 3.4i (Classic, 4 cards, throw all 4, 16 questions) conflicts with 3.4f/3.4f2 (3 rounds, throw 3 of 4).
-Build 2 follows 3.4f2, since 3.4f4's 9–11 minutes matches it.
+Defaults still in use (easy to change):
+- Twin throws 2 cards in one turn, so with Twin all 4 cards of a round get played.
+- The thrower sees the word; everyone else sees the meaning and picks the word.
+- Skill for matchmaking = rating + a nudge for answer accuracy. The window starts at ±100 and grows 40 per second.
+- Coins = XP ÷ 10. Rating changes only when two or more people played. Bot games give full XP. Leaving gives
+  nothing, and the server plays your cards.
+- Time to pick a card is 15 s, then one is thrown for you.
 
 ## 1. Look and feel
 
@@ -225,22 +222,22 @@ Build 2 follows 3.4f2, since 3.4f4's 9–11 minutes matches it.
 | 3.2 | Not every game is multiplayer | Decided |
 | 3.3 | Quiz (was "Quiz race"): single player only | Decided |
 | 3.4 | Card challenge: the multiplayer game (friends, random, bots) | Decided |
-| 3.4a | Risk cards: every card shows its difficulty; a hard card earns the thrower more if nobody knows it, and gives the others more if they do | Decided |
+| 3.4a | Risk cards: every card shows its difficulty; a hard card earns the thrower more if nobody knows it, and gives the others more if they do. Right answers get +5 / +10 / +15 on A / B / C cards on top of 30/20/10; nobody knows it → thrower gets 10 / 20 / 30 | Decided |
 | 3.4b | Hand from your words: the hand is dealt from words the player studied recently | Decided |
 | 3.4c | Power cards: the power is printed on some word cards themselves (no separate power to pick, no second card choice). Not Double, Shield or Peek | Decided |
-| 3.4d | Powers: Twin (throw 2 cards at once), Duel (pick one opponent; only they answer; miss → thrower +3, right → they +3), Lightning (half answer time), Steal (nobody knows it → thrower also takes 2 points from the leader), Safe throw (thrower gets 1 point even if someone knows it) | Decided |
+| 3.4d | Powers, kept small so knowledge decides the game: Twin (throw 2 cards at once), Duel (pick one opponent; only they answer; miss → thrower +10, right → they +10), Lightning (half answer time, 6 s), Steal (nobody knows it → thrower also takes 10 from the leader), Safe throw (thrower gets +5 even if someone knows it) | Decided |
 | 3.4e | Power cards are rare, so the game stays fair and balanced | Decided |
 | 3.4f | Classic has 3 rounds; every player gets 1 power card per round (4 players × 3 rounds = 12 power cards) | Decided |
 | 3.4f2 | Each round, every player is dealt a new hand of 4 cards (3 regular + 1 power) and throws 3 of them; the 4th is discarded. 3 rounds → 9 throws per player (36 questions with 4 players) | Decided |
 | 3.4f3 | Every card shows its word level when the data has one, power cards included | Decided |
-| 3.4f4 | Game length of about 9–11 minutes with 4 players is OK | Decided |
+| 3.4f4 | Game length of about 9–11 minutes with 4 players is OK. 12 s per question | Decided |
 | 3.4k | Skill-based matchmaking for random players, so beginners don't meet pros. Skill is built from game data: rating, win/loss history, recent games, accuracy by word level, streak. Bots that fill seats play at the player's level | Decided |
 | 3.4l | Matchmaking starts with a narrow skill range and widens it the longer you wait; after 10 s, empty seats are filled with bots | Decided |
 | 3.4m | "Skip" button during matchmaking: if some players were already found, start with them; if none, start right away against 3 bots | Decided |
 | 3.4n | Multiplayer games always have 4 seats. Empty seats are filled with bots tuned to the humans' performance: one human → bots at their level; two humans of different levels → bots set to match both (between their levels); equal-level humans that fill the table play alone | Decided |
-| 3.4g | Blitz: nobody throws. The server picks the same 4 words for all players and everyone answers them on equal terms | Decided |
-| 3.4h | Blitz: 10 s per question (fast-paced); first right answer 3, second 2, third 1 | Decided |
-| 3.4i | Classic: each player gets 4 cards and throws all 4 (16 questions with 4 players), 12 s per question | Decided |
+| 3.4g | Blitz: nobody throws. The server picks the same 4 words for all players (4 words in the whole game) and everyone answers them on equal terms | Decided |
+| 3.4h | Blitz: 10 s per question (fast-paced); first right answer 30, second 20, third 10 | Decided |
+| 3.4o | Card challenge XP = game score + a place bonus of 40 / 30 / 20 / 10 for 1st–4th; coins = XP ÷ 10 | Decided |
 | 3.5 | Matching: single player and multiplayer (up to 4). Multiplayer is one shared board: a matched pair disappears/locks for everyone. A player who tries a wrong match is locked out of that word; the others can still match it | Decided |
 | 3.5a | Matching always uses 13 pairs; not changeable | Decided |
 | 3.6 | Mnemonics (memorize in time): choose 7, 12 or 17 words and 30, 45 or 60 s. Move freely between words to see definitions, and examples on request, until time is up | Decided |

@@ -17,7 +17,7 @@
 
   const MODES = [
     { id: "classic", name: "Classic", icon: "cards", text: "Take turns throwing word cards at the others. 3 rounds of 4 cards, one of them a power card.", meta: "About 10 min · 12 s per card" },
-    { id: "blitz", name: "Blitz", icon: "bolt", text: "Nobody throws. Everyone gets the same words at once; the fastest right answer wins most.", meta: "About 3 min · 10 s per word" },
+    { id: "blitz", name: "Blitz", icon: "bolt", text: "Nobody throws. Everyone gets the same 4 words at once; the fastest right answer wins most.", meta: "Under a minute · 4 words, 10 s each" },
   ];
   const OPPONENTS = [
     { id: "random", name: "Random players", icon: "globe", text: "Players at your level. Bots fill empty seats after 10 seconds." },
@@ -88,7 +88,7 @@
 
   <div class="scoring muted small">
     {#if mode === "classic"}
-      <span><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer, +5 on B cards and +10 on C cards</span>
+      <span><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer, plus 5, 10 or 15 on A, B or C cards</span>
       <span><b>10 · 20 · 30</b> to the thrower of an A, B or C card nobody knows</span>
     {:else}
       <span><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer</span>

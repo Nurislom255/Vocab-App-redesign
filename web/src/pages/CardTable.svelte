@@ -255,9 +255,12 @@
       <button class="close" onclick={askLeave} aria-label="Leave the game"><Icon name="x" size={20} stroke={2.2} /></button>
       <div class="title">
         <b>{room.modeName}</b>
-        <span class="muted small">Round {room.round} of {room.rounds}</span>
+        <span class="muted small">{classic ? "Round " + room.round + " of " + room.rounds : "Word " + Math.max(1, room.questionNo) + " of 4"}</span>
       </div>
-      <div class="rounds" aria-hidden="true">{#each Array(room.rounds) as _, i}<i class:done={i < room.round - 1} class:now={i === room.round - 1}></i>{/each}</div>
+      <div class="rounds" aria-hidden="true">
+        {#if classic}{#each Array(room.rounds) as _, i}<i class:done={i < room.round - 1} class:now={i === room.round - 1}></i>{/each}
+        {:else}{#each Array(4) as _, i}<i class:done={i < room.questionNo - 1 || (i === room.questionNo - 1 && room.phase === "reveal")} class:now={i === room.questionNo - 1 && room.phase === "question"}></i>{/each}{/if}
+      </div>
       <span class="my-score"><b>{me ? me.score : 0}</b> pts</span>
     </header>
 
@@ -275,7 +278,7 @@
             {#key room.phase + room.round}
               <div class="banner" in:scale={{ start: 0.8, duration: 450, easing: backOut }}>
                 {#if room.phase === "deal"}
-                  <b>Round {room.round}</b><span>{classic ? "New cards dealt: 3 words and 1 power card each." : "4 words, 10 seconds each."}</span>
+                  <b>{classic ? "Round " + room.round : "Blitz"}</b><span>{classic ? "New cards dealt: 3 words and 1 power card each." : "4 words, 10 seconds each."}</span>
                 {:else}
                   <b>Round {room.round} done</b><span>{standings[0].id === meId ? "You're in the lead." : (standings[0].name + " leads with " + standings[0].score + ".")}</span>
                 {/if}
@@ -308,7 +311,7 @@
               <div class="qzone" in:fly={{ y: -40, duration: 450, easing: backOut }}>
                 <div class="thrown" class:duel={q.power && q.power.id === "duel"}>
                   <div class="t-meta">
-                    <span>{q.throwerId ? (q.iThrew ? "You threw" : byId(q.throwerId).name + " threw") : "Word " + (((room.questionNo - 1) % 4) + 1) + " of 4"} · {q.topic}</span>
+                    <span>{q.throwerId ? (q.iThrew ? "You threw" : byId(q.throwerId).name + " threw") : "Word " + room.questionNo + " of 4"} · {q.topic}</span>
                     <span class="chips">
                       {#if q.power}<span class="power-chip" title={q.power.text}>{q.power.name}</span>{/if}
                       {#if q.twin}<span class="power-chip soft">{q.twin} of 2</span>{/if}
@@ -386,7 +389,7 @@
       in:scale={{ start: 0.9, duration: 300, easing: backOut }} out:scale={{ start: 0.95, duration: 150 }}>
       <span class="d-icon"><Icon name="door" size={24} /></span>
       <h2 id="leave-title">Leave this game?</h2>
-      <p class="muted">You're in round {room.round} of {room.rounds} with {me ? me.score : 0} points. If you leave, the server plays your
+      <p class="muted">You're {classic ? "in round " + room.round + " of " + room.rounds : "on word " + room.questionNo + " of 4"} with {me ? me.score : 0} points. If you leave, the server plays your
         cards and <b>you get no XP or coins</b>.</p>
       <div class="d-actions">
         <button class="btn primary big" bind:this={stayBtn} onclick={() => (confirmLeave = false)}>Keep playing</button>
