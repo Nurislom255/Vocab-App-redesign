@@ -156,7 +156,7 @@
         {#if result.passed && result.next}
           <a class="btn primary big" href={"#/learn/" + result.next.id}>Next lesson<Icon name="arrow" size={17} /></a>
         {:else if !result.passed}
-          <button class="btn primary big" onclick={begin}><Icon name="bolt" size={17} />Try again</button>
+          <button class="btn primary big" onclick={begin}><Icon name="quiz" size={17} />Try again</button>
         {/if}
         <a class="btn big" href={lessonHash}>Back to the lesson</a>
         <a class="btn big" href={"#/learn/" + course}>Course</a>

@@ -169,7 +169,7 @@
         <div><b class="coin"><Icon name="coin" size={20} />{result.summary.coins}</b><span>coins</span></div>
       </div>
       <div class="actions">
-        <button class="btn primary big" onclick={start}><Icon name="bolt" size={18} />Play again</button>
+        <button class="btn primary big" onclick={start}><Icon name="quiz" size={18} />Play again</button>
         <a class="btn big" href="#/play/quiz"><Icon name="target" size={18} />Choose different words</a>
         {#if quizOrigin.hash === "#/play"}<a class="btn big" href="#/"><Icon name="home" size={18} />Home</a>
         {:else}<a class="btn big" href={quizOrigin.hash}><Icon name="back" size={18} />Back to {quizOrigin.label}</a>{/if}

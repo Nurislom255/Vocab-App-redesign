@@ -19,7 +19,7 @@
   let { args = [] } = $props();
   if (!args[0]) quizFrom();     // a Quiz opened from here (or from Home) returns to Play
   const games = [
-    { id: "quiz", name: "Quiz", icon: "bolt", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
+    { id: "quiz", name: "Quiz", icon: "quiz", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
     { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Classic or Blitz.", ready: true },
     { id: "matching", name: "Matching", icon: "link", tint: "green", who: "Solo or 4 players", text: "Match 13 words to their meanings, fast.", ready: false },
     { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", who: "Solo or 4 players", text: "Memorize words against the clock, then test yourself.", ready: false },

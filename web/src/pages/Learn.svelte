@@ -75,7 +75,7 @@
               <div class="row c-prog"><div class="bar" style="flex: 1"><i style="width: {(100 * s.lessonsPassed) / s.lessons}%"></i></div><span class="muted small">{s.lessonsPassed}/{s.lessons} lessons</span></div>
             {:else}<span class="muted small">Lessons coming soon · {s.words} words to practise</span>{/if}
           </div>
-          <button class="btn small" onclick={() => quiz(s.id)}><Icon name="bolt" size={15} />Quiz</button>
+          <button class="btn small" onclick={() => quiz(s.id)}><Icon name="quiz" size={15} />Quiz</button>
         </div>
       {/each}
     {/if}

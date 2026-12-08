@@ -25,7 +25,7 @@
 
   <a class="hero pressable" href="#/play/quiz/go/now">
     <div class="hero-text">
-      <span class="hero-kicker"><Icon name="bolt" size={16} stroke={2.2} />Quiz</span>
+      <span class="hero-kicker"><Icon name="quiz" size={16} stroke={2.2} />Quiz</span>
       <h2>Play now</h2>
       <p>10 general words, no setup. Start right away.</p>
     </div>

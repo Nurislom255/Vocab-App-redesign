@@ -58,7 +58,7 @@
       <div class="card empty">
         <span class="e-icon"><Icon name="book" size={22} /></span>
         <p><b>No lessons here yet.</b><br /><span class="muted">Lessons for this course are being written. Meanwhile, practice its words with a Quiz.</span></p>
-        <button class="btn primary" onclick={quiz}><Icon name="bolt" size={15} />Quiz this course</button>
+        <button class="btn primary" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
       </div>
     {:else}
       <p class="muted small how">A lesson is finished when you pass its final test ({all[0].testSize} questions).</p>
@@ -82,7 +82,7 @@
           {/each}
         </div>
       {/each}
-      <button class="btn quiz" onclick={quiz}><Icon name="bolt" size={15} />Quiz this course</button>
+      <button class="btn quiz" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
     {/if}
   {/if}
 </div>
