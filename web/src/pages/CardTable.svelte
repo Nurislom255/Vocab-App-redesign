@@ -303,7 +303,7 @@
               {:else}
                 <p class="hint">{t ? t.name : "Someone"} is choosing a card…</p>
               {/if}
-              <div class="timer"><i style="width:{Math.min(100, (timeLeft / 15000) * 100)}%"></i></div>
+              <div class="timer"><i style="width:{Math.min(100, (timeLeft / (room.timerMs || 15000)) * 100)}%"></i></div>
             </div>
 
           {:else if q}
@@ -563,6 +563,8 @@
   .face:disabled { cursor: default; }
   .face.power { border-color: #7f77dd; box-shadow: 0 0 0 2px rgba(127, 119, 221, 0.45), 0 6px 16px rgba(0, 0, 0, 0.28); }
   .hand.my-turn .face { box-shadow: 0 0 0 2px rgba(250, 199, 117, 0.7), 0 8px 20px rgba(0, 0, 0, 0.3); }
+  /* A lifted card leaves an invisible hover area where it was, so the pointer stays on it (no up-and-down flicker). */
+  .face.hoverable:hover::after { content: ""; position: absolute; left: -2px; right: -2px; top: 100%; height: 44px; }
   .face.hoverable:hover, .face.lifted { transform: translate(calc(var(--x) * var(--sp)), calc(var(--y) - 30px)) rotate(0deg) scale(1.05); z-index: 10 !important; }
   .f-top { display: flex; justify-content: space-between; align-items: center; gap: 0.2rem; }
   .f-word { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; line-height: 1.15; margin-top: 0.4rem; hyphens: auto; overflow-wrap: break-word; }

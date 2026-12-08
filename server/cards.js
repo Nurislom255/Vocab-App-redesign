@@ -170,6 +170,7 @@ function clearTimers(room) {
 function after(room, ms, fn) {
   clearTimeout(room.timer);
   room.deadline = now() + ms;
+  room.timerMs = ms;
   room.timer = setTimeout(() => { if (rooms.has(room.code)) fn(); }, ms);
 }
 
@@ -188,7 +189,7 @@ function view(room, viewerId) {
   const v = {
     code: room.code, kind: room.kind, mode: room.mode, modeName: MODES[room.mode].name, phase: room.phase,
     seq: room.seq, hostId: room.hostId, me: viewerId, round: room.round, rounds: roundsOf(room),
-    questionNo: room.questionNo, timeLeftMs: Math.max(0, room.deadline - now()),
+    questionNo: room.questionNo, timeLeftMs: Math.max(0, room.deadline - now()), timerMs: room.timerMs || 0,
     turnId: thrower ? thrower.id : q ? q.throwerId : null,
     players: room.players.map((p) => ({
       id: p.id, name: p.name, bot: p.bot, score: p.score, left: p.left, cards: p.hand.length, throws: p.throws,
@@ -295,11 +296,9 @@ function beginThrow(room) {
   const p = room.players[room.turnIdx];
   room.phase = "throw";
   room.q = null;
-  if (auto(p)) {
-    after(room, wait(between(1300, 2600)), () => autoThrow(room, p));
-  } else {
-    after(room, wait(THROW_MS), () => autoThrow(room, p));
-  }
+  // Everyone gets the same window to pick a card. A bot (or a player who left) throws after a human-like pause.
+  after(room, wait(THROW_MS), () => autoThrow(room, p));
+  if (auto(p)) botAfter(room, wait(between(2000, 6000)), () => autoThrow(room, p));
   broadcast(room);
 }
 
