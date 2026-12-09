@@ -67,4 +67,4 @@ setInterval(() => {
   }
 }, 4000).unref();
 
-module.exports = { open, send, isOnline, pong, rtt, setOnDisconnect: (fn) => { onDisconnect.push(fn); } };
+module.exports = { open, send, isOnline, onlineCount: () => players.size, pong, rtt, setOnDisconnect: (fn) => { onDisconnect.push(fn); } };

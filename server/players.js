@@ -126,9 +126,23 @@ function clearData(u, b) {
 }
 
 // Removes the player and everything of theirs (the tables cascade), including sessions on other devices.
+// The caller first takes them out of any live game (server.js removeFromGames).
 function deleteAccount(u, b) {
   confirmAction(u, b, "DELETE");
-  run("DELETE FROM users WHERE id = ?", u.id);
+  deleteUser(u.id);
+}
+function deleteUser(id) {
+  run("DELETE FROM users WHERE id = ?", id);
+}
+
+// For the admin page: sign a player out everywhere, and give an account a new password (which also signs it out).
+function signOutAll(id) {
+  return run("DELETE FROM sessions WHERE user_id = ?", id).changes;
+}
+function setPassword(id, password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  run("UPDATE users SET pass_hash = ?, salt = ? WHERE id = ? AND is_guest = 0", hashPassword(String(password), salt), salt, id);
+  signOutAll(id);
 }
 
 // sessions.created_at is moved forward at most once a day while the session is used, so it also tells when the
@@ -592,7 +606,7 @@ function accuracy(userId) {
 }
 
 module.exports = {
-  UserError, createGuest, register, checkUsername, setName, login, logout, clearData, deleteAccount, userFromToken, getUser, publicUser, setMajor,
+  UserError, createGuest, register, checkUsername, setName, login, logout, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
   recordGame, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,

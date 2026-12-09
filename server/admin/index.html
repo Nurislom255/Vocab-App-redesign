@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>VocabApp admin</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>VocabApp admin</h1>
+    <p class="muted">Reachable only through your SSH tunnel. Every change is logged.</p>
+  </header>
+
+  <section aria-labelledby="ov-title">
+    <h2 id="ov-title" class="sr">Overview</h2>
+    <dl id="overview" class="overview"></dl>
+  </section>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-view="users" class="on">Users</button>
+    <button data-view="log">Admin log</button>
+  </nav>
+
+  <main id="users-view">
+    <div class="tools">
+      <div class="seg" role="radiogroup" aria-label="Show">
+        <button data-kind="accounts" class="on" role="radio" aria-checked="true">Accounts</button>
+        <button data-kind="guests" role="radio" aria-checked="false">Guests</button>
+        <button data-kind="all" role="radio" aria-checked="false">All</button>
+      </div>
+      <input id="q" type="search" placeholder="Search name or @username" autocomplete="off" aria-label="Search users">
+      <span id="count" class="muted"></span>
+    </div>
+    <div class="split">
+      <div class="table-wrap">
+        <table id="users">
+          <thead><tr><th>Name</th><th>Joined</th><th>Last active</th><th class="n">Devices</th><th class="n">XP</th><th class="n">Coins</th><th class="n">Games</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button id="more" class="btn" hidden>Show more</button>
+      </div>
+      <aside id="detail" class="detail" hidden></aside>
+    </div>
+  </main>
+
+  <main id="log-view" hidden>
+    <table id="log"><thead><tr><th>When</th><th>Action</th><th>User id</th><th>Details</th></tr></thead><tbody></tbody></table>
+  </main>
+
+  <dialog id="dlg">
+    <form id="dlg-form">
+      <h3 id="dlg-title"></h3>
+      <p id="dlg-text"></p>
+      <label id="dlg-label" for="dlg-input"></label>
+      <input id="dlg-input" autocomplete="off" spellcheck="false">
+      <p id="dlg-error" class="error" role="alert"></p>
+      <div class="row end">
+        <button type="button" id="dlg-cancel" class="btn">Cancel</button>
+        <button id="dlg-ok" type="submit" class="btn danger"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

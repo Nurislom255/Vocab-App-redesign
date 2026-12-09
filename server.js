@@ -53,6 +53,12 @@ function tokenOf(req, url) {
 // Each route: [method, path, needsUser, handler(user, body, url, req, res)]
 const mnemoMode = (b) => (b && b.mode === "advanced" ? "advanced" : "standard");
 
+// Takes a player out of every queue and live game (before their account is deleted), so the game's end doesn't
+// try to save results for someone who no longer exists.
+function removeFromGames(user) {
+  for (const m of [G, C, M, N]) { try { m.leave(user); } catch (err) { console.error("leave failed:", err); } }
+}
+
 const routes = [
   ["POST", "/api/guest", false, (u, b) => {
     const { token, user } = P.createGuest(b.name);
@@ -66,7 +72,7 @@ const routes = [
   ["POST", "/api/logout", true, (u, b, url, req) => { P.logout(tokenOf(req, url)); return { ok: true }; }],
   ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
   ["POST", "/api/account/clear", true, (u, b) => ({ user: P.publicUser(P.clearData(u, b)) })],
-  ["POST", "/api/account/delete", true, (u, b) => { P.deleteAccount(u, b); return { ok: true }; }],
+  ["POST", "/api/account/delete", true, (u, b) => { removeFromGames(u); P.deleteAccount(u, b); return { ok: true }; }],
   ["GET", "/api/username-check", true, (u, b, url) => P.checkUsername(url.searchParams.get("u"))],
   ["GET", "/api/vocab", true, (u) => V.saved(u)],
   ["POST", "/api/vocab/update", true, (u) => V.update(u)],
@@ -245,6 +251,9 @@ function runCleanup() {
 }
 runCleanup();
 setInterval(runCleanup, 6 * 60 * 60 * 1000).unref();
+
+// The admin page: only on 127.0.0.1 inside the server, reached over an SSH tunnel (see DEPLOY.md). Never public.
+require("./server/admin").start({ removeFromGames });
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");

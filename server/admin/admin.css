@@ -1,0 +1,89 @@
+/* admin.css - the admin page: a plain, dense tool. Follows the system light/dark setting. */
+:root {
+  --bg: #f5f5f7; --surface: #fff; --text: #1d1d1f; --text-2: #6e6e73; --line: #e2e2e7; --accent: #0066cc;
+  --accent-soft: #e5f0fb; --bad: #d70015; --good: #1f8a3b;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111113; --surface: #1c1c1e; --text: #f2f2f7; --text-2: #98989f; --line: #2f2f33; --accent: #4ea1ff;
+    --accent-soft: #10263f; --bad: #ff5b5b; --good: #3ccf6a; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1 { font-size: 1.35rem; margin: 0; }
+h2, h3 { margin: 0; }
+.muted { color: var(--text-2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.top { margin-bottom: 1.2rem; }
+.top p { margin: 0.2rem 0 0; }
+
+.overview { display: flex; flex-wrap: wrap; gap: 0.4rem 2.2rem; margin: 0 0 1.4rem; padding: 0.9rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.overview div { display: flex; flex-direction: column-reverse; }
+.overview dt { color: var(--text-2); font-size: 0.82rem; }
+.overview dd { margin: 0; font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.tabs { display: flex; gap: 1.2rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+.tabs button { border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 600; padding: 0.5rem 0; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); color: var(--text); font: inherit; padding: 0.35rem 0.8rem; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #fff; }
+input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; }
+#q { width: min(320px, 100%); }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.split.open { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }
+@media (max-width: 900px) { .split.open { grid-template-columns: minmax(0, 1fr); } }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 0.78rem; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
+th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+#users tbody tr { cursor: pointer; }
+#users tbody tr:hover { background: var(--accent-soft); }
+#users tbody tr.sel { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+td .handle { color: var(--text-2); margin-left: 0.4rem; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-left: 0.4rem; vertical-align: middle; }
+#log { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+#log td:last-child { white-space: normal; }
+#more { margin: 0.6rem 0.8rem; }
+
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; display: grid; gap: 0.9rem; }
+.detail .head { display: flex; justify-content: space-between; gap: 0.6rem; align-items: start; }
+.detail h2 { font-size: 1.1rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; }
+.facts dt { color: var(--text-2); }
+.facts dd { margin: 0; }
+.detail h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.detail ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+.detail table th, .detail table td { padding: 0.3rem 0.4rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.secret { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.05rem; background: var(--accent-soft); padding: 0.5rem 0.7rem;
+  border-radius: 8px; user-select: all; }
+
+.btn { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px;
+  padding: 0.4rem 0.8rem; cursor: pointer; }
+.btn:hover { border-color: var(--text-2); }
+.btn.danger { color: var(--bad); }
+.btn.danger.solid { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.icon { border: 0; background: none; color: var(--text-2); font: inherit; font-size: 1.2rem; cursor: pointer; line-height: 1; }
+.error { color: var(--bad); margin: 0; min-height: 1.2em; }
+.row { display: flex; gap: 0.5rem; }
+.end { justify-content: flex-end; }
+
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); width: min(420px, calc(100vw - 2rem)); padding: 1.2rem; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+dialog form { display: grid; gap: 0.6rem; }
+dialog p { margin: 0; }
+dialog input { width: 100%; }
+dialog label { font-size: 0.85rem; color: var(--text-2); }

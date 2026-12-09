@@ -111,6 +111,26 @@ unzip -o vocabapp-online.zip
 sudo systemctl restart vocabapp
 ```
 
+## Admin page (through SSH only)
+
+The app also runs an admin page on port 3001, but **only inside the server** (127.0.0.1). It has no login and no
+public address: Caddy forwards vocabapp.tech to port 3000 only, and the security group never opens 3001. You reach it
+by opening an SSH tunnel with your key, so the key is the login.
+
+**PC**, in the folder with the key (leave this window open while you use the page):
+
+```powershell
+ssh -i .\vocabapp-key.pem -N -L 3001:127.0.0.1:3001 ec2-user@YOUR_IP
+```
+
+Then open **http://localhost:3001** in your browser. Close the PowerShell window (or Ctrl+C) to close the tunnel.
+
+What it does: user counts and activity; search accounts and guests by name or @username; per user: details, devices,
+recent games; **Sign out everywhere**; **Reset password** (shows a temporary password once: give it to the player in
+person); **Delete** (type the @username to confirm). Every change is written to the admin log (the password never is).
+
+Never add port 3001 to the security group or the Caddyfile.
+
 ## Cost
 
 Estimates from AWS's published prices, not a bill: a t3.micro running all month is roughly $8, the Elastic IP
@@ -129,3 +149,4 @@ instance is always charged, so release it if you delete the server. Check Billin
 | "502 Bad Gateway" | `systemctl status vocabapp`; `journalctl -u vocabapp -n 40` |
 | Caddy log: "challenge failed" | DNS not ready or port 80 closed → fix, `sudo systemctl restart caddy` |
 | No live updates in games | `journalctl -u vocabapp -f` while playing; reload the page |
+| Admin page doesn't open | the ssh tunnel window must stay open; `journalctl -u vocabapp -n 40` should show "Admin page on http://127.0.0.1:3001" |

@@ -132,6 +132,14 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_stats_due ON word_stats(user_id, due_at);
   CREATE INDEX IF NOT EXISTS idx_weekly ON weekly_xp(week, xp DESC);
   CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+  -- What was done on the admin page (server/admin.js). user_id is not a foreign key: entries outlive deleted users.
+  CREATE TABLE IF NOT EXISTS admin_log (
+    id      INTEGER PRIMARY KEY,
+    at      INTEGER NOT NULL,
+    action  TEXT    NOT NULL,
+    user_id INTEGER,
+    detail  TEXT
+  );
 `);
 
 // Columns added after the first release: add them to an existing database.

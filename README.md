@@ -39,6 +39,7 @@ While developing: `corepack pnpm dev` starts the API server and Vite together. O
 changes to the app show up instantly.
 
 The database file `data/vocabapp.db` is created on first start. Delete it to start from zero.
+The admin page runs alongside at http://localhost:3001 (only on this computer).
 
 ## Put it online at https://vocabapp.tech
 
@@ -64,6 +65,9 @@ Add it to cron to run every night: `crontab -e` → `0 3 * * * /home/ec2-user/vo
 - Served over HTTPS by Caddy, so passwords are encrypted on the way. If someone opens it over plain http
   (for example by IP), the sign-up page warns them. Passwords are stored as scrypt hashes with a random salt.
 - Never commit the `.pem` key. `.gitignore` already skips `*.pem` and the database.
+- The admin page (`server/admin.js`) listens only on 127.0.0.1:3001 and is opened through an SSH tunnel (DEPLOY.md,
+  "Admin page"). It has no login of its own and nothing about it appears in the app. It answers only requests
+  addressed to localhost, refuses cross-site requests, and logs every change.
 
 ## How the games are scored
 
@@ -102,6 +106,7 @@ server/matching.js      Matching
 server/mnemonics.js     Mnemonics
 server/lessons.js       loads and checks the lessons in content/lessons/
 server/template.js      lesson test problems with new numbers on every attempt
+server/admin.js         the admin page's server (127.0.0.1:3001 only); server/admin/ holds its page
 web/src/App.svelte      app shell and routes
 web/src/app.css         shared styles (light and dark theme, icon tiles, grouped lists, glass pills)
 web/src/pages/          one file per page and game (Home, Play, setups, game boards, Learn, Course, Lesson, Ranks, ...)
