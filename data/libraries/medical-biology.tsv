@@ -1,0 +1,65 @@
+# Medical Biology and Lab (BE year 2, semester 1).
+# Words from the syllabus weeks: organisation and homeostasis, biomolecules, cells, membranes, metabolism, DNA, division, inheritance, tissues, microbiology, immunology, lab techniques, blood, disease.
+# word	part of speech	definition	example
+homeostasis	noun	The body's ability to keep its internal conditions, such as temperature and glucose, stable.	Sweating on a hot day is part of homeostasis.
+biosafety level	noun	A rating from 1 to 4 of the containment rules a lab needs for the microbes it handles.	Work with tuberculosis needs biosafety level 3.
+carbohydrate	noun	A sugar or chain of sugars, such as glucose or starch, used for energy and structure.	Bread is mostly carbohydrate.
+lipid	noun	A fat-like molecule that does not dissolve in water, used for energy storage and membranes.	Cholesterol is a lipid found in every cell membrane.
+protein	noun	A large molecule made of amino acids folded into a shape that does a specific job.	Haemoglobin is the protein that carries oxygen.
+amino acid	noun	One of the 20 small building blocks that are chained together to make proteins.	Insulin is built from 51 amino acids.
+nucleic acid	noun	DNA or RNA: a long chain of linked bases and sugars that stores or carries genetic information.	Every virus carries a nucleic acid inside its coat.
+prokaryote	noun	A single-celled organism with no nucleus, such as a bacterium.	E. coli is a prokaryote.
+eukaryote	noun	An organism whose cells have a nucleus and organelles, such as animals, plants and fungi.	Yeast is a single-celled eukaryote.
+organelle	noun	A small structure inside a cell with its own job, such as the nucleus or a mitochondrion.	The ribosome is the organelle that builds proteins.
+nucleus	noun	The membrane-bound compartment that holds a cell's DNA.	Red blood cells lose their nucleus as they mature.
+mitochondrion	noun	The organelle that makes most of the cell's ATP by respiration.	Heart muscle cells are packed with mitochondria; each mitochondrion supplies energy for beating.
+ribosome	noun	The small machine in a cell that reads mRNA and joins amino acids into a protein.	Some antibiotics block the bacterial ribosome.
+microscopy	noun	Using lenses or electron beams to see things too small for the naked eye.	Light microscopy shows red blood cells as pale discs.
+cell membrane	noun	The thin double layer of lipids around every living unit of the body, controlling what goes in and out.	Oxygen crosses the cell membrane easily; glucose needs a carrier.
+diffusion	noun	The spreading of particles from where they are crowded to where they are fewer.	Oxygen moves from the lungs into the blood by diffusion.
+osmosis	noun	Water moving through a semi-permeable barrier towards the side with more dissolved particles.	Red blood cells burst by osmosis when placed in pure water.
+active transport	noun	Moving substances across a membrane against their gradient, using energy from ATP.	The sodium-potassium pump is active transport.
+metabolism	noun	All the chemical reactions in a living thing that build up or break down molecules.	Thyroid hormones speed up metabolism.
+ATP	noun	Adenosine triphosphate: the molecule cells use as their energy currency.	Muscle contraction uses ATP.
+glycolysis	noun	The first stage of sugar breakdown, splitting glucose into two pyruvate in the cytoplasm.	Glycolysis yields 2 ATP per glucose and needs no oxygen.
+cellular respiration	noun	Breaking down glucose with oxygen to release energy as ATP, with CO₂ and water as waste.	Cellular respiration in mitochondria gives about 30 ATP per glucose.
+DNA	noun	Deoxyribonucleic acid: the double helix molecule that stores genetic instructions.	A cheek swab provides enough DNA for a test.
+double helix	noun	The twisted-ladder shape of two complementary strands wound around each other.	Watson and Crick described the double helix in 1953.
+gene	noun	A stretch of DNA that holds the instructions for one protein or RNA.	The CFTR gene is faulty in cystic fibrosis.
+replication	noun	Copying DNA before a cell divides, so each daughter cell gets a full set.	Errors in replication can cause mutations.
+chromosome	noun	A long tightly packed strand of DNA with its proteins; humans have 46.	Down syndrome comes from an extra copy of chromosome 21.
+mitosis	noun	Cell division that produces two genetically identical daughter cells, used for growth and repair.	Skin heals by mitosis of nearby cells.
+meiosis	noun	Cell division that halves the chromosome number to make eggs and sperm.	Meiosis gives each sperm 23 chromosomes.
+cell cycle	noun	The repeating sequence of growth, DNA copying and division between one division and the next.	Checkpoints in the cell cycle stop damaged cells from dividing.
+cancer	noun	A disease where cells divide uncontrollably and can invade other tissues.	Smoking greatly raises the risk of lung cancer.
+allele	noun	One of the different versions of a gene.	The allele for blood group O is recessive.
+dominant	adjective	Describes a gene version whose trait shows even when only one copy is present.	Huntington's disease is caused by a dominant allele.
+recessive	adjective	Describes a gene version whose trait shows only when two copies are present.	Cystic fibrosis is recessive, so carriers are healthy.
+pedigree	noun	A family-tree chart that tracks how a trait passes through generations.	The pedigree showed the disorder skipping a generation.
+genotype	noun	The combination of gene versions an individual has, such as Aa.	Her genotype for the gene is heterozygous.
+phenotype	noun	The observable traits of an organism, produced by its genes and environment.	Blue eyes are a phenotype.
+tissue	noun	A group of similar cells working together, such as muscle or nerve.	A biopsy removes a small piece of tissue for testing.
+epithelial	adjective	Describes the sheets of cells that cover body surfaces and line organs.	The lining of the gut is epithelial.
+connective tissue	noun	Body material that supports and binds, such as bone, cartilage, blood and fat.	Tendons are dense connective tissue.
+histology	noun	The study of body tissues under the microscope.	Histology of the biopsy confirmed the tumour.
+staining	noun	Adding dyes to a sample so its structures show up under the microscope.	Gram staining sorts bacteria into two groups.
+bacterium	noun	A single-celled prokaryotic microbe; some cause disease, many are harmless.	Streptococcus is a bacterium that causes sore throats.
+virus	noun	A tiny infectious particle of genetic material in a protein coat that can only multiply inside host cells.	Influenza is caused by a virus, so antibiotics do not help.
+fungus	noun	An organism like yeast or mould that feeds by absorbing nutrients.	Athlete's foot is caused by a fungus.
+sterilisation	noun	Killing or removing all microbes from an object or surface.	Surgical tools undergo sterilisation in an autoclave.
+aseptic technique	noun	Lab and clinical practices that prevent contamination by unwanted microbes.	Flaming the loop is part of aseptic technique.
+culture	noun	Microbes or cells grown in a nutrient medium in the lab.	The throat swab culture grew streptococci overnight.
+innate immunity	noun	The body's fast, general defences present from birth, such as skin and phagocytes.	Fever and inflammation are part of innate immunity.
+adaptive immunity	noun	The slower, specific defence by B and T lymphocytes that remembers past invaders.	Adaptive immunity is why you catch measles only once.
+antibody	noun	A Y-shaped protein made by B cells that binds a specific foreign molecule.	The test detects antibodies against the virus.
+antigen	noun	A molecule that the immune system recognises as foreign and responds to.	The spike protein is the main antigen of the coronavirus.
+vaccine	noun	A preparation that trains the immune system to recognise a germ without causing the disease.	The measles vaccine is given in two doses.
+PCR	noun	Polymerase chain reaction: copying a chosen piece of DNA millions of times in cycles of heating and cooling.	PCR detected the virus's RNA in the swab.
+gel electrophoresis	noun	Separating DNA or proteins by size by pulling them through a jelly-like slab with a voltage across it.	Gel electrophoresis showed a band at 500 base pairs.
+ELISA	noun	A plate test that uses antibodies and a colour change to detect and measure a protein.	An ELISA measured the hormone level in the blood sample.
+plasma	noun	The pale yellow liquid part of blood that carries cells, proteins and nutrients.	Plasma is about 90% water.
+haemoglobin	noun	The iron-containing protein in red blood cells that carries oxygen.	Low haemoglobin is a sign of anaemia.
+coagulation	noun	Blood clotting: turning liquid blood into a gel to stop bleeding.	Vitamin K is needed for coagulation.
+blood type	noun	The group (A, B, AB or O, and Rh + or −) set by antigens on red cells.	Her blood type is O negative, the universal donor.
+inflammation	noun	The body's response to injury or infection: redness, heat, swelling and pain.	The swollen ankle showed inflammation after the sprain.
+pathogen	noun	A microbe or virus that causes disease.	Hand washing removes many pathogens.

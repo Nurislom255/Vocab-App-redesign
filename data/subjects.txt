@@ -18,3 +18,4 @@ intro-industrial-programming	Introduction to Industrial Engineering and Programm
 engineering-drawings	Engineering Drawings	1	1	0
 chemistry	Chemistry for Engineers	1	2	0
 cad-graphics	Computer Aided Engineering Graphics	1	2	0
+medical-biology	Medical Biology and Lab	2	1	0
