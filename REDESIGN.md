@@ -298,12 +298,13 @@ lesson tests, so it can't be used to look up answers.
 | # | Requirement | Status |
 |---|---|---|
 | 1.1 | Clean, minimal, calm, flat, lots of white space, as beautiful as Apple's design | Decided |
-| 1.2 | Liquid-glass style blur on bars, sheets and dialogs | Decided |
+| 1.2 | ~~Liquid-glass style blur on bars, sheets and dialogs~~ Replaced 2026-12-09 by 1.8 | Changed |
 | 1.3 | Smooth, satisfying animations everywhere (page changes, cards, sheets, buttons) | Decided |
 | 1.4 | Works smoothly on phones, not just "fits" | Decided |
 | 1.5 | Tabs switch instantly; content shows placeholder shapes while loading, never a frozen screen | Decided |
 | 1.6 | Navigation as in the first preview, and intuitive: sidebar on desktop (Home, Play, Learn, Ranks), bottom tab bar on phones | Decided |
-| 1.7 | Liquid glass, like Apple's: a mostly clear body (light blur), a thick bright bevelled rim, a soft inner glow, and a lens that bends what is behind it near the edges (Chrome-based browsers only; others get the same glass without bending). Used on the floating layer (sidebar and phone tab bar, both floating; quiz top bar, Start bar, menus, dropdowns, dialogs, toasts) and on controls (buttons, chips, the selected segment; blue ones are tinted glass). Cards and page content stay solid. Faint color wash in the page background. With "reduce transparency" on, glass turns solid | Decided |
+| 1.7 | ~~Liquid glass, like Apple's: a mostly clear body (light blur), a thick bright bevelled rim, a soft inner glow, and a lens that bends what is behind it near the edges (Chrome-based browsers only; others get the same glass without bending). Used on the floating layer (sidebar and phone tab bar, both floating; quiz top bar, Start bar, menus, dropdowns, dialogs, toasts) and on controls (buttons, chips, the selected segment; blue ones are tinted glass). Cards and page content stay solid. Faint color wash in the page background. With "reduce transparency" on, glass turns solid~~ Replaced 2026-12-09 by 1.8 | Changed |
+| 1.8 | No liquid glass and no gradients. Bars, menus, dialogs and cards are plain solid panels. Glass stays only on the small round pills (coins, search, small buttons), which all share the coins pill's hover (a light that follows the pointer, a brighter rim, a small grow). Icons are Lucide; icon tiles are soft tints of fixed colors. Lists of one kind are one container with hairline rows; cards only for real objects | Done |
 
 ## 2. Home
 

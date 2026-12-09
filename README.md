@@ -4,14 +4,21 @@ A web app for 1st and 2nd year CS students to learn the vocabulary of their cour
 Team Atlas, CAU Computer Programming final project. This is the "future improvement" of the
 C++ console version: same 15 subject libraries (852 words), plus the 30,000-word dictionary.
 
-- **Home:** welcome, Spotlight search (Ctrl/⌘ K), dashboard (streak and daily goal, progress and next unlock,
-  weakest subjects and words, recent games and weekly rank), leaderboard preview, Play / Learn tiles, library strip.
-- **Play:** Quiz race, Card challenge, Matching, Mnemonics. Against bots, random players (bots fill empty seats after 10 s),
-  or friends with a 4-letter room code.
-- **Learn:** spaced-repetition flashcards (Leitner boxes) and a practice quiz that earns coins (hints cost coins).
-- **Library:** 2 free first-year libraries, the rest unlocked with coins (100, then +50 each time).
-- **Leaderboard:** weekly XP, multiplayer rating (Elo), words mastered, coins.
-- **Accounts:** start as a guest; create an account later and keep all progress.
+- **Home:** Play now (a 10-word Quiz with no setup), the daily goal with Review for words due again, streak,
+  words mastered and coins. Search any word with Ctrl/⌘ K (72,000+ words, typo-tolerant).
+- **Play:** four games, each with only the options it needs.
+  - **Quiz:** single player, 10 questions, word → meaning or meaning → word, filters by topic or course, difficulty
+    and part of speech.
+  - **Card challenge:** 4 seats, Classic (throw word cards at each other, with rare power cards) or Blitz.
+  - **Matching:** match 10 words to their meanings in 90 s.
+  - **Mnemonics:** study 10 or 13 words against the clock, then recall them from their meanings.
+  - The last three can be played against bots, random players at your level (bots fill empty seats after 10 s)
+    or friends with a room code; Matching and Mnemonics also alone.
+- **Learn:** your courses by syllabus week, with lessons (reading, math and code, then a final test with new
+  numbers on every attempt) and a course Quiz. Saved words in folders. Unlock more courses with coins
+  (2 free at the start, then 100, +50 each time).
+- **Ranks:** XP today, this week, all time, and the longest streaks.
+- **Accounts:** start as a guest (removed after 3 days unused); create an account later and keep all progress.
 
 Server: Node.js 22.13 or newer (it has `node:sqlite` built in), no runtime packages.
 Browser app: Svelte 5, built with Vite (`web/` → `web/dist`). Package manager: pnpm (via `corepack pnpm`).
@@ -57,15 +64,17 @@ Add it to cron to run every night: `crontab -e` → `0 3 * * * /home/ec2-user/vo
 
 ## How the games are scored
 
-| Mode | Rule |
+| Game | Rule |
 |---|---|
-| Quiz race | 10 questions, 15 s each. Correct = 100 + up to 100 for speed. Wrong = 0. |
-| Card challenge | Each player throws a card twice. First right answer 3, second 2, third 1. If nobody is right, the thrower gets 3. |
-| Matching | 10 words in 60 s. +10 per match, −3 per wrong try (score never below 0), plus 1 point per second left if all 10 are matched. So 10 right in 10 s always beats 5 right in 4 s. |
+| Quiz | 10 questions. 10 / 20 / 30 XP for A / B / C words, +5 for answering within 12 s. Wrong = 0. "Remove an option" costs 10 XP, at most 2 per question. A quiz never takes XP away. |
+| Card challenge, Classic | 3 rounds; each round every player gets 3 word cards and 1 power card and throws 3. Others answer in 12 s: first right 30, second 20, third 10, plus 5 / 10 / 15 on A / B / C cards. Nobody right → the thrower gets 10 / 20 / 30. Powers: Twin, Duel, Lightning, Steal, Safe throw. |
+| Card challenge, Blitz | Nobody throws: everyone answers the same 4 words, 10 s each; first right 30, second 20, third 10. |
+| Matching | 10 pairs in 90 s. 10 / 20 / 30 per pair by level; a wrong try costs nothing but locks that word. Time bonus: seconds left, only with at least 7 of 10 matched. |
 | Mnemonics | Standard (10 words, 45 s to study, 4 choices) or Advanced (13 words, 60 s, 5 choices). Then pick the word for each meaning, 12 s each: 10 / 20 / 30 by level, +10 under 4 s, +5 under 8 s. Most right answers wins; ties go to the lower total time. |
 
-Rewards: coins and XP depend on place and correct answers. Bot games give half and do not change rating.
-Rating (Elo, K = 32) only changes between real players.
+Rewards: with others, XP = score + 40 / 30 / 20 / 10 for 1st–4th place; alone, XP = score. Coins = XP ÷ 10.
+Replaying a pick whose words you have almost all mastered gives no coins or XP. Rating (Elo) only changes when
+two or more people played.
 
 **Fair timing.** The browser measures the time from showing the question to the click. The server also measures
 it, and every 4 s it measures the player's ping. If the device time fits inside the server time minus the ping
@@ -75,22 +84,30 @@ it, and every 4 s it measures the player's ping. If the device time fits inside 
 ## Code map
 
 ```
-server.js            HTTP routes, static files, live event stream
-server/words.js      loads words.json, oewn-extra.json + subjects.txt, search (exact + similar with typo distance), questions
-server/db.js         SQLite tables and helpers
-server/players.js    guests and accounts, coins, libraries, favourites, spaced repetition, dashboard, leaderboards
-server/live.js       Server-Sent Events per player and ping measurement
-server/games.js      matchmaking, lobbies, bots, the 3 multiplayer modes, solo practice quiz, fair timing
-public/index.html    app shell
-public/css/app.css   all styles (light and dark theme)
-public/js/core.js    API calls, live stream, small DOM helper, router, icons
-public/js/spotlight.js  the search dialog and word cards
-public/js/app.js     top bar, welcome screen, routes
-public/js/views/     home, play (setup + game table), learn, library, leaderboard, account
-data/words.json      30,852 words with levels (dictionary + subject words); the ones games use
-data/oewn-extra.json 42,605 more Open English WordNet 2025 words, dictionary only (scripts/import-oewn.js)
-data/subjects.txt    the 15 subjects
-deploy/              systemd services, Caddyfile, backup script
+server.js               HTTP routes, static files, live event stream
+server/words.js         loads the dictionary and the 15 course libraries, search (exact + similar with typo distance)
+server/db.js            SQLite tables and helpers
+server/players.js       guests and accounts, coins, libraries, saved-word folders, spaced repetition, dashboard, ranks
+server/vocab.js         how well a player knows each word level; words picked at their level
+server/live.js          Server-Sent Events per player and ping measurement
+server/games.js         the Quiz, fair timing
+server/rooms.js         what the multiplayer games share: rooms, matchmaking, bots, friends' room codes, rewards
+server/wordsource.js    where a multiplayer game's words come from (general topics or courses)
+server/cards.js         Card challenge (Classic and Blitz)
+server/matching.js      Matching
+server/mnemonics.js     Mnemonics
+server/lessons.js       loads and checks the lessons in content/lessons/
+server/template.js      lesson test problems with new numbers on every attempt
+web/src/App.svelte      app shell and routes
+web/src/app.css         shared styles (light and dark theme, icon tiles, grouped lists, glass pills)
+web/src/pages/          one file per page and game (Home, Play, setups, game boards, Learn, Course, Lesson, Ranks, ...)
+web/src/components/     navigation, search, rules, save button, word-source picker, ...
+web/src/lib/            API and live state per game, Lucide icon wrapper, Markdown renderer
+content/lessons/        the lessons, one Markdown file each, by course
+data/words.json         30,852 words with levels (dictionary + course words); the ones games use
+data/oewn-extra.json    42,605 more Open English WordNet 2025 words, search only (scripts/import-oewn.js)
+data/subjects.txt       the 15 courses
+deploy/                 systemd services, Caddyfile, backup script
 ```
 
 Parts of this code were drafted with help from Claude (AI) and reviewed and modified by the team, as noted in
