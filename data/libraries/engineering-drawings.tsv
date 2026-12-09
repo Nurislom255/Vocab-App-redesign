@@ -1,0 +1,63 @@
+# Engineering Drawings (BE and IE year 1, semester 1).
+# Words from the syllabus weeks: standards, constructions, orthographic, isometric and oblique views, dimensioning, sections, auxiliary views, tolerances, threads and fasteners, AutoCAD, assemblies.
+# word	part of speech	definition	example
+technical drawing	noun	An exact picture of a part made to agreed rules, so anyone can manufacture it from the sheet alone.	The workshop machined the bracket straight from the technical drawing.
+drawing standard	noun	An agreed set of rules (such as ISO) for lines, lettering, scales and symbols on engineering sheets.	Following the drawing standard, every hidden edge is a short-dashed line.
+title block	noun	The box in the lower right corner of a sheet giving the part name, scale, material, author and date.	Check the title block before reading anything else on the sheet.
+scale	noun	The ratio between the size on paper and the real size, such as 1:2 for half size.	The gear is drawn at a scale of 2:1 so its teeth are readable.
+lettering	noun	The standard style of hand or CAD writing used for notes and numbers on a sheet.	Neat lettering 3.5 mm high is required for all dimensions.
+paper size	noun	A standard sheet format such as A4 or A3, each half the area of the one before.	An A3 paper size is used for most assembly sheets.
+visible line	noun	A thick continuous stroke that shows an edge you can see from the viewing direction.	The outline of the plate is drawn as a visible line.
+hidden line	noun	A thin dashed stroke showing an edge that is behind the surface you are looking at.	The hole through the block appears in the side view as a hidden line.
+centre line	noun	A thin chain of long and short dashes marking the axis of a hole, shaft or symmetric part.	Every circle needs a centre line in both directions.
+bisector	noun	A straight path that cuts an angle or a segment into two equal parts.	The perpendicular bisector of AB passes through the centre of the circle.
+tangent	noun	A straight or curved path that touches a curve at one point without crossing it.	The fillet arc joins the two edges as a tangent to both.
+ellipse	noun	An oval curve; a circle seen at an angle looks like this.	A round hole on a sloping face is drawn as an ellipse.
+freehand sketch	noun	A quick drawing made without instruments to capture an idea or a shape.	She made a freehand sketch of the clamp before opening CAD.
+orthographic projection	noun	Showing an object by flat views taken straight on from the front, top and side.	Orthographic projection gives true sizes, unlike a photo.
+principal plane	noun	One of the three main viewing surfaces (frontal, horizontal, profile) onto which views are projected.	Each principal plane gives one of the main views.
+front view	noun	The main orthographic picture, looking at the face that shows the most characteristic shape of the part.	The front view of the bracket shows its L shape.
+top view	noun	The orthographic picture of a part as seen from directly above, also called the plan.	The top view shows where the two holes are.
+side view	noun	The orthographic picture of a part as seen from the left or the right.	The side view reveals the thickness of the flange.
+first-angle projection	noun	The European convention: the top view is drawn below the front view and the left view on the right.	ISO sheets in Europe use first-angle projection.
+third-angle projection	noun	The American convention: the top view is drawn above the front view and the right view on the right.	The US supplier's sheet was in third-angle projection, so the views looked swapped.
+projection symbol	noun	A small truncated-cone sign in the title block that tells which angle convention is used.	Look at the projection symbol before deciding which view is the left one.
+missing view	noun	A third orthographic picture that must be worked out from the two that are given.	Completing the missing view trains you to read shapes in 3D.
+visualisation	noun	Picturing the 3D shape of an object in your mind from its 2D views.	Good visualisation makes missing-view exercises much faster.
+isometric drawing	noun	A pictorial view where the three axes are 120° apart and all lengths along them are true size.	An isometric drawing of the block shows three faces at once.
+isometric axes	noun	Three lines at 120° to each other, one vertical and two at 30° to the horizontal.	Start every isometric sketch by drawing the isometric axes.
+oblique drawing	noun	A pictorial view showing the front face true shape with depth lines going back at an angle, often 45°.	An oblique drawing is ideal for a part with circles on its front face.
+perspective	noun	A pictorial method where parallel edges meet at vanishing points, as the eye sees them.	Architects use perspective so the building looks realistic.
+vanishing point	noun	The spot on the horizon where parallel edges appear to meet in a realistic picture.	A road drawn with one vanishing point narrows to the horizon.
+pictorial	adjective	Showing an object in 3D in a single picture rather than in separate flat views.	A pictorial sketch helps the client understand the part.
+dimension	noun	A number with extension and arrow lines that states a size or location on a sheet.	Each dimension is given once, in the view that shows it best.
+extension line	noun	A thin stroke that carries a feature's edge out of the view so a size can be written beside it.	Leave a small gap between the part and the extension line.
+leader	noun	A thin line with an arrowhead from a note or size to the feature it describes.	A leader points from "Ø8 THRU" to the hole.
+chain dimensioning	noun	Giving sizes one after another from feature to feature, so errors can add up.	Chain dimensioning of five holes let the last one drift by 0.5 mm.
+baseline dimensioning	noun	Giving every size from one common reference edge, so errors do not build up.	Baseline dimensioning measures every hole from the left edge of the plate.
+datum	noun	A reference surface, edge or point from which other features are measured.	The machined bottom face is datum A.
+sectional view	noun	A picture of a part as if it were sliced open, with the cut surface shown by hatching.	A sectional view shows the inner grooves of the valve body.
+cutting plane	noun	An imaginary flat surface marking where a part is sliced, shown by a chain line with arrows pointing the way to look.	Cutting plane A–A passes through both holes.
+hatching	noun	Thin parallel lines, usually at 45°, filling the cut surface in a sectional view.	Different parts in an assembly section get hatching in different directions.
+half section	noun	A cut-away of a symmetric part that removes only one quarter, showing inside and outside together.	A half section of the pulley shows both its hub bore and its outer rim.
+auxiliary view	noun	An extra orthographic picture taken square to a sloping face, to show that face's true size and shape.	The slanted face looks squashed in the main views, so we draw an auxiliary view.
+true size	noun	The real shape and length of a surface, seen only when you look at it straight on.	An inclined face appears in true size only in an auxiliary view.
+inclined surface	noun	A flat face that is square to one principal plane but sloped to the other two.	An inclined surface is foreshortened in the front and side views.
+tolerance	noun	The allowed amount a size may vary from its stated value, such as ±0.05 mm.	A tighter tolerance makes the part more expensive to machine.
+limits	noun	The largest and smallest sizes a feature may have.	With limits of 24.98 and 25.02 mm, a 25.03 mm shaft is rejected.
+fit	noun	How tightly two mating parts go together: clearance, transition or interference.	A press fit holds the bearing in the housing without glue.
+clearance	noun	A gap between mating parts, so one can move freely in the other.	The hinge pin has 0.1 mm of clearance in its hole.
+interference	noun	When a shaft is slightly bigger than its hole, so the two must be pressed together.	The gear is held on the shaft by interference.
+surface finish	noun	How smooth a machined face must be, given by a symbol and a roughness value.	The sealing face needs a surface finish of Ra 0.8 µm.
+GD&T	noun	Geometric dimensioning and tolerancing: symbols that control form, orientation and position of features.	GD&T lets the designer say how flat and how square a face must be.
+thread	noun	A helical ridge on a bolt or in a hole that lets parts be screwed together.	An M10 thread has a pitch of 1.5 mm.
+pitch	noun	The distance from one thread crest to the next.	Fine threads have a smaller pitch than coarse ones.
+fastener	noun	A part such as a bolt, nut, screw, rivet or key that joins other parts.	The cover is held by six fasteners.
+rivet	noun	A permanent pin that is deformed at its end to join sheets together.	Aircraft skins are joined by thousands of rivets.
+weld symbol	noun	A standard sign on a sheet that tells the type, size and place of a fused metal joint.	The weld symbol calls for a 5 mm fillet all round.
+AutoCAD	noun	A widely used computer program for 2D drafting and 3D modelling.	We redraw the bracket in AutoCAD in week 13.
+layer	noun	A named group in CAD that holds similar objects with the same colour and line type.	Put all dimensions on their own layer so they can be hidden.
+assembly drawing	noun	A sheet showing how several parts fit together, with item numbers.	The assembly drawing shows the vice with all nine parts in place.
+exploded view	noun	A pictorial where parts are pulled apart along their axes to show how they go together.	The exploded view makes the order of the washers clear.
+bill of materials	noun	A table listing every part in an assembly with its number, name, quantity and what it is made of.	The bill of materials lists 4 × M6 bolts, steel.
+detail drawing	noun	A sheet that fully describes one single part so it can be made.	Each part in the assembly needs its own detail drawing.

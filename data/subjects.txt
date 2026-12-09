@@ -15,3 +15,4 @@ sql-data-modelling	SQL and Data Modelling	2	2	1
 theory-of-automata	Theory of Automata	2	2	1
 intro-biomedical-programming	Introduction to Biomedical Engineering and Programming	1	1	0
 intro-industrial-programming	Introduction to Industrial Engineering and Programming	1	1	0
+engineering-drawings	Engineering Drawings	1	1	0
