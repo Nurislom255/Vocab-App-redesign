@@ -524,11 +524,13 @@ async function manageLibraries(u) {
     } catch (e) { $("#fd-error").textContent = e.message; }
   }
   draw();
-  openForm({ u, title: "Libraries · " + handleOf(u), body: [h("p", { class: "muted", text: "Give a library for free or take one away. The price of their next library doesn't change." }), box],
+  openForm({ u, title: "Libraries · " + handleOf(u), body: [h("p", { class: "muted", text: "Give a library for free or take one away. The price of their next library doesn't change. A player left with none picks 2 free ones again." }), box],
     okLabel: "Done",
     told: () => "one message for each library, like “The administrators gave you the " + (libs.find((l) => !l.owned) || libs[0]).name + " library.”",
     send: async () => ({ done: changedAny ? "Libraries updated." : "No change." }) });
   $("#fd-ok").className = "btn";
+  // Closed with Cancel or Escape after a change: the details behind still need the new list.
+  $("#fd").addEventListener("close", () => { if (changedAny) { openUser(u.id); refreshAll(); } }, { once: true });
 }
 
 function rename(u) {
@@ -620,7 +622,7 @@ document.querySelectorAll("#dash-view .seg button").forEach((b) => b.addEventLis
 let resizeTimer = 0;
 addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawCharts, 120); });
 document.querySelectorAll("#users-view .seg button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".seg button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+  document.querySelectorAll("#users-view .seg button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
   state.kind = b.dataset.kind;
   loadUsers();
 }));

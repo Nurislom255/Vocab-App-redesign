@@ -35,6 +35,12 @@ function adjust(userId, coinsIn, xpIn, reasonIn) {
   });
 }
 
+// When the admin page last changed each player (memory only). The app's notice poll gets it, so an open app reloads
+// the player's numbers even after a change they weren't told about.
+const touchedAt = new Map();
+const touch = (userId) => touchedAt.set(Number(userId), Date.now());
+const touched = (userId) => touchedAt.get(Number(userId)) || 0;
+
 // Tells the player about a change other than coins and XP. text: one sentence ("The administrators ...").
 function tell(userId, text, reasonIn) {
   const reason = String(reasonIn || "").trim().slice(0, 200) || null;
@@ -81,4 +87,4 @@ function resolve(id, refund) {
   return { notice: n, gift };
 }
 
-module.exports = { adjust, tell, unseen, markSeen, report, reports, openReports, resolve };
+module.exports = { adjust, tell, touch, touched, unseen, markSeen, report, reports, openReports, resolve };

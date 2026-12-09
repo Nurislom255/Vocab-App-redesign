@@ -152,6 +152,7 @@ function start({ removeFromGames }) {
     "/api/adjust": (b) => {
       const u = userOr404(b.id);
       const n = Notices.adjust(u.id, b.coins, b.xp, b.reason);
+      Notices.touch(u.id);
       const name = u.username ? "@" + u.username : "guest " + u.name;
       logAction(n.coins > 0 || n.xp > 0 ? "gift" : "deduction", u.id,
         (n.coins > 0 || n.xp > 0 ? "+" : "−") + amounts(n.coins, n.xp) + " · " + name + (n.reason ? " · " + n.reason : ""));
@@ -190,6 +191,7 @@ function start({ removeFromGames }) {
   function change(b, action, fn) {
     const u = userOr404(b.id);
     const r = fn(u);
+    Notices.touch(u.id);
     const told = !!b.tell && !!r.text;
     if (told) Notices.tell(u.id, r.text, b.message);
     logAction(action, u.id, (u.username ? "@" + u.username : "guest " + u.name) + " · " + r.log + (told ? " · told" : " · not told"));

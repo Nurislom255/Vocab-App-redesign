@@ -107,6 +107,8 @@ function setLibrary(id, subjectId, owned) {
   const has = P.unlockedIds(u.id).includes(s.id);
   if (owned && has) throw new UserError("They already have " + s.name + ".");
   if (!owned && !has) throw new UserError("They don't have " + s.name + ".");
+  // A player with no libraries is still to pick their 2 free ones: one given now would take that choice away.
+  if (owned && !P.unlockedIds(u.id).length) throw new UserError("They haven't picked their 2 free libraries yet. Give one after they have.");
   if (owned) run("INSERT INTO unlocks (user_id, subject_id) VALUES (?, ?)", u.id, s.id);
   else run("DELETE FROM unlocks WHERE user_id = ? AND subject_id = ?", u.id, s.id);
   return {

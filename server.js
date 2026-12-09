@@ -74,7 +74,7 @@ const routes = [
   ["POST", "/api/logout", true, (u, b, url, req) => { P.logout(tokenOf(req, url)); return { ok: true }; }],
   ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
   // Gifts and deductions from the admin page. The app asks every 45 s while open, so this also tells "online".
-  ["GET", "/api/notices", true, (u) => ({ notices: Notices.unseen(u.id) })],
+  ["GET", "/api/notices", true, (u) => ({ notices: Notices.unseen(u.id), changedAt: Notices.touched(u.id) })],
   ["POST", "/api/notices/seen", true, (u, b) => { Notices.markSeen(u.id, b.id); return { ok: true }; }],
   ["POST", "/api/notices/report", true, (u, b) => { Notices.report(u.id, b.id, b.text); return { ok: true }; }],
   ["GET", "/api/devices", true, (u, b, url, req) => ({ devices: P.devices(u.id, tokenOf(req, url)) })],
