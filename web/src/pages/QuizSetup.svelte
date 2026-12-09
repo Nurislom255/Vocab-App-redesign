@@ -114,8 +114,10 @@
   .note { margin: 0.5rem 0.2rem 0; }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
-    border-radius: 999px;
+    border-radius: var(--r-lg);
   }
+  /* Same corners as the lists above; the button's corners follow the bar's inner edge. */
+  .startbar :global(.btn) { border-radius: calc(var(--r-lg) - 0.7rem); }
   .sum { flex: 1; font-weight: 560; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 760px) { .startbar { bottom: calc(var(--tabbar) + 0.8rem + env(safe-area-inset-bottom)); } }
 </style>

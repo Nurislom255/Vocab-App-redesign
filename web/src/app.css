@@ -1,4 +1,4 @@
-/* app.css - VocabApp design system: calm and Apple-like. A liquid-glass floating layer over solid cards, smooth motion.
+/* app.css - VocabApp design system: calm and Apple-like. Solid cards and panels, smooth motion; glass only on a few small pills.
    Drafted with help from Claude (AI); reviewed and modified by the team. */
 
 :root {
@@ -91,80 +91,48 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; border-radius: 10px; }
 ::selection { background: var(--accent-soft); }
 
-/* ---------- Background: a faint wash of color, so the glass above it has something to pick up ---------- */
-body::before {
-  content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(38% 32% at 10% 6%, var(--wash-1), transparent 70%),
-    radial-gradient(34% 30% at 92% 10%, var(--wash-2), transparent 70%),
-    radial-gradient(44% 38% at 72% 98%, var(--wash-3), transparent 70%);
-}
-:root { --wash-1: rgba(0, 122, 255, 0.18); --wash-2: rgba(175, 82, 222, 0.15); --wash-3: rgba(48, 176, 199, 0.16); }
-:root[data-theme="dark"] { --wash-1: rgba(10, 132, 255, 0.16); --wash-2: rgba(191, 90, 242, 0.12); --wash-3: rgba(64, 200, 224, 0.10); }
-
-/* ---------- Liquid glass ----------
-   Like Apple's Liquid Glass: a mostly clear body, a thick bright rim (light catches every edge, strongest at
-   the top), a soft inner glow, and a lens that bends what is behind it near the edges. The bending uses an
-   SVG filter (see index.html) and only runs in Chrome-based browsers (html.lg-refract); elsewhere the glass
-   is the same without the bending. */
-:root {
-  /* Light theme: white glass on a light page disappears, so the glass gets volume instead of whiteness:
-     a clearer body that is brighter at the top, a crisp dark hairline outside, a white rim inside,
-     a soft shade along the bottom edge, and a stronger shadow. */
-  --glass-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.22));
-  --glass-rim: linear-gradient(155deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.5) 25%, rgba(0, 0, 0, 0.10) 55%, rgba(255, 255, 255, 0.4) 80%, rgba(255, 255, 255, 1));
-  --glass-bevel:
-    inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1.5px 1px rgba(255, 255, 255, 0.8),
-    inset 1.5px 0 1px rgba(255, 255, 255, 0.6), inset -1.5px 0 1px rgba(255, 255, 255, 0.6),
-    inset 0 12px 20px -12px rgba(255, 255, 255, 0.95),
-    inset 0 -10px 18px -10px rgba(0, 0, 0, 0.10);
-  --glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 12px 34px rgba(0, 0, 0, 0.14), 0 3px 8px rgba(0, 0, 0, 0.07);
-  --glass-blur: blur(8px) saturate(220%) brightness(1.04) contrast(1.05);
-}
-:root[data-theme="dark"] {
-  --glass-tint: rgba(36, 36, 40, 0.32);
-  --glass-rim: linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 28%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.1) 78%, rgba(255, 255, 255, 0.35));
-  --glass-bevel:
-    inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(255, 255, 255, 0.12),
-    inset 1px 0 1px rgba(255, 255, 255, 0.08), inset -1px 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 0 16px 2px rgba(255, 255, 255, 0.05);
-  --glass-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 14px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
-  --glass-blur: blur(10px) saturate(180%) brightness(1.1);
-}
+/* ---------- Panels ----------
+   Floating layers (sidebar, tab bar, game top bars, start bars, menus, dialogs, toasts) are plain solid panels:
+   the surface color, a hairline and a soft shadow. */
 .glass {
-  isolation: isolate;
-  background: var(--glass-tint);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 0;
-  box-shadow: var(--glass-bevel), var(--glass-shadow);
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  box-shadow: var(--shadow-2);
 }
-/* Blur first, then bend: with the lens first, Chrome drops the blur. */
-html.lg-refract .glass { backdrop-filter: var(--glass-blur) url(#lg-refract); }
-/* The rim: a thin gradient ring that catches light at the top-left and bottom-right. */
-.glass::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
-  background: var(--glass-rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+/* The selected item in the sidebar, the tab bar's current tab. */
+.lens { background: var(--fill); }
+
+/* ---------- Icon tiles ----------
+   One way to label things with an icon: a rounded square in a soft tint, the icon in that color. No gradients.
+   Sizes: sm 34, (default) 44, lg 54, xl 72. Colors carry meaning and stay the same everywhere:
+   Quiz blue, Card challenge orange, Matching green, Mnemonics purple, streak orange, coins/rank gold,
+   courses and saved things blue; gray for neutral choices; red for leaving or wrong. */
+:root { --c-blue: #007aff; --c-orange: #e8700a; --c-green: #1f9d47; --c-purple: #8e44c9; --c-gold: #c58a00; --c-red: #e0263a; --c-pink: #e0245e; }
+:root[data-theme="dark"] { --c-blue: #0a84ff; --c-orange: #ff9f0a; --c-green: #30d158; --c-purple: #bf5af2; --c-gold: #ffd60a; --c-red: #ff453a; --c-pink: #ff375f; }
+.tile {
+  --tile: var(--text-2);
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--tile) 18%, transparent); color: var(--tile);
 }
-/* A smaller, clearer piece of glass sitting on glass: the selected item in the sidebar, the tab bar's current tab. */
-.lens {
-  background: rgba(255, 255, 255, 0.4);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(255, 255, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.5), 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-:root[data-theme="dark"] .lens {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -1px 1px rgba(255, 255, 255, 0.1), inset 0 0 10px rgba(255, 255, 255, 0.05), 0 2px 10px rgba(0, 0, 0, 0.3);
-}
-/* Without blur support, or when the device asks for less transparency, glass turns solid. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--surface); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass, html.lg-refract .glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  body::before { display: none; }
-}
+.tile.sm { width: 34px; height: 34px; border-radius: 10px; }
+.tile.lg { width: 54px; height: 54px; border-radius: 15px; }
+.tile.xl { width: 72px; height: 72px; border-radius: 20px; }
+.tile.round { border-radius: 50%; }
+.tile.gray { background: var(--fill); color: var(--text-2); }
+.t-blue { --tile: var(--c-blue); } .t-orange { --tile: var(--c-orange); } .t-green { --tile: var(--c-green); }
+.t-purple { --tile: var(--c-purple); } .t-gold { --tile: var(--c-gold); } .t-red { --tile: var(--c-red); } .t-pink { --tile: var(--c-pink); }
+
+/* ---------- Grouped lists ----------
+   Several items of one kind sit in one container as rows split by hairlines, instead of a card each.
+   .group is the container; .g-row a row (a link or button gets a soft hover). .g-row.on marks the picked row. */
+.group { background: var(--surface); border-radius: var(--r-lg); border: 0.5px solid var(--line); box-shadow: var(--shadow-1); overflow: hidden; }
+.g-row { position: relative; display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 0.9rem 1.1rem; border: 0; background: none; color: var(--text); text-align: left; font: inherit; }
+.g-row + .g-row { border-top: 0.5px solid var(--line); }
+a.g-row, button.g-row { transition: background-color 0.15s; }
+a.g-row:hover, button.g-row:hover { background: color-mix(in srgb, var(--fill) 60%, transparent); }
+/* The picked row stays blue on hover (only a touch stronger), never gray. */
+.g-row.on { background: var(--accent-soft); }
+.g-row.on:hover { background: color-mix(in srgb, var(--accent-soft), var(--accent) 8%); }
 
 /* ---------- Building blocks ---------- */
 .muted { color: var(--text-2); }
@@ -175,16 +143,9 @@ html.lg-refract .glass { backdrop-filter: var(--glass-blur) url(#lg-refract); }
   background: var(--surface); border-radius: var(--r-lg); padding: 1.25rem 1.35rem;
   box-shadow: var(--shadow-1); border: 0.5px solid var(--line);
 }
-/* Hover glass: the card lifts, its rim catches light and a soft sheen follows the pointer (--mx/--my, set in main.js). */
-@property --sheen { syntax: "<number>"; inherits: false; initial-value: 0; }
-:root { --sheen-rgb: 10 132 255; --sheen-alpha: 0.09; --hover-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 0.5px rgba(10, 132, 255, 0.18); }
-:root[data-theme="dark"] { --sheen-rgb: 255 255 255; --sheen-alpha: 0.14; --hover-rim: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(255, 255, 255, 0.06), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
-.pressable {
-  --sheen: 0;
-  background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--sheen-rgb) / calc(var(--sheen) * var(--sheen-alpha))), transparent 70%);
-  transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), background-color 0.2s, --sheen 0.35s var(--ease);
-}
-.pressable:hover { --sheen: 1; transform: translateY(-2px); box-shadow: var(--hover-rim), var(--shadow-2); }
+/* Hover: the card lifts a little. No glass, no sheen. */
+.pressable { transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), background-color 0.2s; }
+.pressable:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
 .pressable:active { transform: scale(0.98); transition-duration: 0.1s; }
 
 .btn {
@@ -203,6 +164,53 @@ html.lg-refract .glass { backdrop-filter: var(--glass-blur) url(#lg-refract); }
 .btn.danger { background: var(--bad-soft); color: var(--bad); }
 .btn.danger:hover { background: color-mix(in srgb, var(--bad) 20%, transparent); }
 .btn.plain { background: transparent; color: var(--accent); padding-left: 0.4rem; padding-right: 0.4rem; }
+
+/* ---------- Glass pills ----------
+   The only glass in the app: small rounded pills. The coins and search pills at the top right, the small
+   buttons (.btn.small: Learn's Quiz and unlock, Take test, folder Create / Save / Cancel), Home's Review, and
+   pill buttons marked .glass-pill (New folder, Quiz this course). A translucent body with a bevelled rim over a
+   soft blur. Comes after the buttons so it wins over .btn and .btn.primary. */
+:root {
+  --ctl-tint: rgba(255, 255, 255, 0.6);
+  --ctl-tint-hover: rgba(255, 255, 255, 0.85);
+  --ctl-bevel: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(255, 255, 255, 0.6),
+    0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+:root[data-theme="dark"] {
+  --ctl-tint: rgba(255, 255, 255, 0.08);
+  --ctl-tint-hover: rgba(255, 255, 255, 0.14);
+  --ctl-bevel: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+/* The coins and search pills catch light on hover: a soft sheen follows the pointer (--mx/--my, set in main.js). */
+@property --sheen { syntax: "<number>"; inherits: false; initial-value: 0; }
+:root { --hover-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 0.5px rgba(10, 132, 255, 0.18); }
+:root[data-theme="dark"] { --hover-rim: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(255, 255, 255, 0.06), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+.glass-pill, .btn.glass-pill, .btn.small, .btn.review-btn {
+  background-color: var(--ctl-tint); box-shadow: var(--ctl-bevel); color: var(--text);
+  -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
+}
+/* Every glass pill reacts the same way as the coins pill: on hover a soft light follows the pointer (--mx/--my,
+   set in main.js), the rim brightens and the pill grows a little; pressing shrinks it. */
+.glass-pill, .btn.glass-pill, .btn.small, .btn.review-btn {
+  position: relative; --sheen: 0;
+  background-image: radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / calc(var(--sheen) * 0.28)), transparent 75%);
+  transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), background-color 0.2s, --sheen 0.3s var(--ease), opacity 0.2s;
+}
+@media (hover: hover) {
+  .glass-pill:hover, .btn.glass-pill:hover, .btn.small:hover:enabled, a.btn.small:hover, .btn.review-btn:hover {
+    --sheen: 1; background-color: var(--ctl-tint-hover); transform: translateY(-1px) scale(1.04);
+    box-shadow: var(--hover-rim), var(--ctl-bevel), var(--shadow-2);
+  }
+}
+.glass-pill:active, .btn.glass-pill:active, .btn.small:active:enabled, a.btn.small:active, .btn.review-btn:active { transform: scale(0.94); transition-duration: 0.08s; }
+/* A small main action (an unlock you can afford, Save) is the same pill with blue text; Delete has red text. */
+.btn.small.primary, .btn.small.primary:hover { color: var(--accent); }
+.btn.small.danger, .btn.small.danger:hover { color: var(--bad); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass-pill, .btn.glass-pill, .btn.small, .btn.review-btn { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 
 .field {
   width: 100%; padding: 0.8rem 1rem; border-radius: var(--r); border: 0; background: var(--fill);
@@ -225,38 +233,6 @@ html.lg-refract .glass { backdrop-filter: var(--glass-blur) url(#lg-refract); }
 }
 .chip:active { transform: scale(0.94); }
 .chip.on { background: var(--accent); color: var(--on-accent); }
-
-/* Glass controls: buttons, chips and the selected segment are small pieces of glass with a bevelled rim.
-   Blue (primary, selected) ones are tinted glass. */
-:root {
-  --ctl-tint: rgba(255, 255, 255, 0.6);
-  --ctl-tint-hover: rgba(255, 255, 255, 0.85);
-  --ctl-bevel: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(255, 255, 255, 0.6),
-    0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
-}
-:root[data-theme="dark"] {
-  --ctl-tint: rgba(255, 255, 255, 0.08);
-  --ctl-tint-hover: rgba(255, 255, 255, 0.14);
-  --ctl-bevel: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -1px 1px rgba(255, 255, 255, 0.06),
-    0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
-}
-.btn, .chip {
-  background: var(--ctl-tint); box-shadow: var(--ctl-bevel);
-  -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
-}
-.btn:hover, .chip:hover { background: var(--ctl-tint-hover); }
-.btn.primary, .chip.on, .btn.primary:hover {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 78%, #fff), var(--accent) 55%);
-  color: var(--on-accent);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.22), inset 0 0 12px rgba(255, 255, 255, 0.15),
-    0 0 0 0.5px color-mix(in srgb, var(--accent) 60%, #000), 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
-}
-.btn.primary:hover { filter: brightness(1.06); }
-.btn.danger { background: var(--bad-soft); color: var(--bad); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 0 0 0.5px color-mix(in srgb, var(--bad) 25%, transparent); }
-.btn.plain { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.segmented { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06); }
-.segmented button.on { background: var(--ctl-tint-hover); box-shadow: var(--ctl-bevel); }
-:root[data-theme="dark"] .segmented button.on { background: rgba(255, 255, 255, 0.16); }
 
 .pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.76rem; font-weight: 600; border-radius: 999px; padding: 0.18rem 0.6rem; background: var(--fill); color: var(--text-2); }
 .pill.accent { background: var(--accent-soft); color: var(--accent); }
@@ -281,6 +257,8 @@ html.lg-refract .glass { backdrop-filter: var(--glass-blur) url(#lg-refract); }
 .page.narrow { max-width: 720px; }
 .page-head { margin-bottom: 1.6rem; display: grid; gap: 0.35rem; }
 .page-head .muted { font-size: 1.05rem; }
+/* A title with its "How … works" button: the button sits centered on the title line. */
+.page-head h1 { display: flex; align-items: center; gap: 0.55rem; }
 .section-title { font-size: 0.8rem; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin: 1.8rem 0 0.7rem 0.2rem; }
 .back { display: inline-flex; align-items: center; gap: 0.15rem; color: var(--accent); font-weight: 500; margin: 0 0 0.8rem -0.3rem; }
 

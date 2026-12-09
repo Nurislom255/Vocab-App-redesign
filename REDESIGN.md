@@ -221,6 +221,37 @@ decided for 3.5:
 Defaults used in Matching (easy to change): a 3 s countdown before the board opens; ties go to whoever finished
 first; bots try every 3.5–8.5 s. Next: Mnemonics (3.6), then the BE/IE courses.
 
+**Build 3b (2026-12-09), Mnemonics, to review:** Play → Mnemonics is playable. Setup: the mode (Standard or Advanced),
+then who to play with (alone, random players, friends, bots), then "Words from". Built as decided for 3.6:
+- Standard: 10 words, 45 s to study, 4 choices; level mix A1 3%, A2 24%, B1 24%, B2 24%, C1 22%, C2 3%.
+  Advanced: 13 words, 60 s, 5 choices; A2 4%, B1 28%, B2 30%, C1 28%, C2 10%. Words nobody in the room has
+  mastered come first. Course words have no level mix (they may have no level) and are topped up with general words.
+- Study: cards on wide screens, a list on phones, examples on request. "I'm ready" starts your recall early; when the
+  study time ends, everyone still studying starts. Others show as chips: still studying, 3 of 10, done.
+- Recall: a meaning and the studied words to pick from (same part of speech first), 12 s each, keys 1–5 work.
+  No answer = wrong. Right / wrong shows for 0.9 s; the next question's time starts when it appears.
+- Points: 10 / 20 / 30 for A / B / C plus +10 under 4 s, +5 under 8 s. Most right answers wins; on a tie, the lower
+  total answer time (unanswered questions count 12 s). XP and coins as in Matching. Results list every word with
+  what you picked.
+
+Defaults used in Mnemonics (easy to change): the speed-bonus steps above; a 3 s countdown before study; bots start
+recalling after 55–100% of the study time and answer in 1.8–9.5 s.
+
+**Look (2026-12-09): liquid glass removed.** The sidebar, tab bar, game top bars, start bars, menus, dialogs and
+toasts are plain solid panels; the color wash behind the page and the lens effect are gone. Cards (Play's games,
+Settings' appearance options, Home, Learn, lessons) only lift on hover, with no sheen. Glass stays only on small
+rounded pills: the coins and search pills, the small buttons (Learn's Quiz and unlock, Take test, folder Create /
+Save / Cancel), Home's Review, New folder and the bottom "Quiz this course". Other buttons are flat: solid blue for
+main actions, a gray fill otherwise. Mnemonics' "I'm ready" is a plain floating button.
+
+**Look (2026-12-09): less "generated" look.** Icons are Lucide (one stroke set, via lib/Icon.svelte). Every icon
+tile is a soft tint of one fixed color (`.tile t-blue/orange/green/purple/gold/red/pink`, or `.gray`); no gradients
+or glows anywhere (Home's Play now is solid blue, avatars solid, rank medals tinted). Lists of the same kind are
+one container with hairline rows (`.group` / `.g-row`) instead of a card each: Play's games, setup choices, a
+course's lessons (week labels inside the list), Home's Play / Learn links. Home's goal and its three numbers share
+one card. Dropped: Play's subtitle, "Quiz" kicker, Home's subtitle, setup step numbers, game "who" pills (now plain
+text), Card challenge's extra meta line.
+
 **Account form (2026-12-08):** Create account checks the username 300 ms after the last key and shows a green ✓
 ("Available") or a red ✕ with the reason (taken, or not 3–20 letters, numbers or _). The eye button shows or hides the
 password, and the password must be typed twice. Create account stays disabled until all three are fine. Display
@@ -314,9 +345,9 @@ lesson tests, so it can't be used to look up answers.
 | 3.5c | Matching scoring: each pair 10 / 20 / 30 by level (A / B / C; no level counts as B). A wrong try costs no points (changed 2026-12-08: the 7-of-10 rule for the time bonus already stops guessing) but locks that word for you (only the word: the meaning you picked stays on the board, so one mistake never removes two options). Time bonus: seconds left × 1 when you finish, only if you matched at least 7 of the 10 pairs. Most points wins | Decided |
 | 3.5d | Matching opponents and words, same as Card challenge: random players (general words, skill matchmaking, bots after 10 s), friends with a room code (the host picks the words) or bots; alone or with bots/friends, pick general topics or your courses with "mastered / total". The no-coins replay rule (3.4p) applies per player: only a player who has mastered nearly all of the pick (fewer than 10 unmastered words) gets no coins or XP | Decided |
 | 3.5e | Matching rewards: alone, XP = score; with others, XP = score + 40 / 30 / 20 / 10 place bonus. Coins = XP ÷ 10. Rating only for games with 2+ people | Decided |
-| 3.6 | Mnemonics (memorize in time): choose 7, 12 or 17 words and 30, 45 or 60 s. Move freely between words to see definitions, and examples on request, until time is up | Decided |
-| 3.6a | When time is up, each player takes their own quiz on those words (not shared, not in lockstep; anyone can finish early). 12 s per word. Most correct answers wins | Decided |
-| 3.6b | Mnemonics: alone or with up to 4 players; on a tie, the lower total answer time wins | Decided |
+| 3.6 | Mnemonics: two modes, and matchmaking keeps them apart. Standard: 10 words, 45 s to study, mostly A2–C1 (A1 and C2 rare), 4 choices. Advanced: 13 words, 60 s, mostly B1–C1 (C2 uncommon, A2 rare), 5 choices. Study shows the words as cards (word, level, part of speech, meaning; examples on request) on wide screens and as a list on phones; move freely between them until time is up | Decided |
+| 3.6a | When time is up, each player takes their own recall on those words (not shared, not in lockstep; anyone can finish early). A meaning is shown, pick its word from the studied words. 12 s per word. 10 / 20 / 30 by level plus a speed bonus. Most correct answers wins | Decided |
+| 3.6b | Mnemonics: alone or with up to 4 players; on a tie, the lower total answer time wins. Others show as a "still studying" row while you study | Decided |
 | 3.7 | Topic is optional: "General words" (the dictionary) must be playable, not only course words | Decided |
 | 3.8 | Topics not hard-coded; player picks from all their courses | Decided |
 | 3.9 | General words difficulty: Easy = A1–B1, Medium = B1–C1, Hard = B2–C2 | Decided |

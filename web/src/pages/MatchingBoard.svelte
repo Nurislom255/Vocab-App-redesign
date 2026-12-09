@@ -336,8 +336,7 @@
   .actions .btn small { font-weight: 500; opacity: 0.8; margin-left: 0.4rem; }
   .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fill); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .big-icon { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, #34c759, #00a86b); animation: bob 2s var(--ease) infinite; }
-  @keyframes bob { 50% { transform: translateY(-6px); } }
+  .big-icon { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: color-mix(in srgb, var(--c-green) 15%, transparent); color: var(--c-green); }
   .found { display: flex; gap: 0.5rem; }
   .found span { width: 38px; height: 38px; border-radius: 50%; border: 2px dashed var(--line-2); display: grid; place-items: center; transition: all 0.4s var(--spring); }
   .found span.on { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); transform: scale(1.06); }
@@ -356,8 +355,8 @@
 
   /* Results */
   .results { max-width: 560px; margin: 0 auto; padding: 2.5rem 0 1rem; display: grid; justify-items: center; text-align: center; gap: 0.8rem; }
-  .trophy { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, #c7c7cc, #8e8e93); }
-  .trophy.first { background: linear-gradient(140deg, #ffd60a, #ff9f0a); box-shadow: 0 14px 34px rgba(255, 159, 10, 0.35); }
+  .trophy { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: var(--fill); color: var(--text-2); }
+  .trophy.first { background: color-mix(in srgb, var(--c-gold) 16%, transparent); color: var(--c-gold); }
   .final { list-style: none; padding: 0; margin: 0.4rem 0; display: grid; gap: 0.4rem; width: min(400px, 92vw); }
   .final li { display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.9rem; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1); text-align: left; }
   .final li.me { outline: 2px solid var(--accent); }

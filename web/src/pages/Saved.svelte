@@ -62,12 +62,12 @@
         <h1>Saved words</h1>
         <p class="muted">The Save button puts words in <b class="ink">{saved.defaultName}</b>, the folder you picked last.</p>
       </div>
-      <button class="btn" onclick={startCreate}><Icon name="plus" size={17} stroke={2.2} />New folder</button>
+      <button class="btn glass-pill" onclick={startCreate}><Icon name="plus" size={17} stroke={2.2} />New folder</button>
     </header>
 
     {#if creating}
       <form class="card new" onsubmit={create} transition:slide={{ duration: 250, easing: cubicOut }}>
-        <span class="f-icon"><Icon name="folder" size={19} /></span>
+        <span class="tile sm t-blue"><Icon name="folder" size={19} /></span>
         <input class="field" bind:this={input} bind:value={newName} maxlength="40" placeholder="Folder name" aria-label="Folder name"
           onkeydown={(e) => e.key === "Escape" && (creating = false)} />
         <button class="btn primary small" type="submit" disabled={!newName.trim()}>Create</button>
@@ -80,7 +80,7 @@
         {#each Array(3) as _}<div class="item"><div class="sk" style="height: 40px; flex: 1"></div></div>{/each}
       {:else if !saved.folders.length}
         <div class="empty">
-          <span class="e-icon"><Icon name="bookmark" size={26} /></span>
+          <span class="tile lg gray e-icon"><Icon name="bookmark" size={26} /></span>
           <b>No saved words yet</b>
           <p class="muted small">When a word catches your eye in a game, press Save under the answer. It lands here.</p>
         </div>
@@ -89,7 +89,7 @@
           <div class="item" animate:flip={{ duration: 300 }} in:fly={{ y: 10, duration: 350, delay: i * 30, easing: cubicOut }} out:slide={{ duration: 220 }}>
             {#if editing === f.id}
               <form class="rename" onsubmit={rename}>
-                <span class="f-icon"><Icon name="folder" size={19} /></span>
+                <span class="tile sm t-blue"><Icon name="folder" size={19} /></span>
                 <input class="field" bind:this={input} bind:value={editName} maxlength="40" aria-label="Folder name"
                   onkeydown={(e) => e.key === "Escape" && (editing = null)} />
                 <button class="btn primary small" type="submit" disabled={!editName.trim()}>Save</button>
@@ -103,7 +103,7 @@
               </div>
             {:else}
               <a class="open" href="#/saved/{f.id}">
-                <span class="f-icon"><Icon name="folder" size={19} /></span>
+                <span class="tile sm t-blue"><Icon name="folder" size={19} /></span>
                 <span class="f-main"><span class="f-name">{f.name}</span><span class="muted small">{f.count} {f.count === 1 ? "word" : "words"}</span></span>
                 {#if f.id === saved.defaultId}<span class="def-tag">Default</span>{/if}
               </a>
@@ -137,7 +137,7 @@
       {#each Array(Math.min(4, countOf(folderId) || 3)) as _}<div class="sk" style="height: 96px; margin-bottom: 0.7rem; border-radius: 18px"></div>{/each}
     {:else if !words.length}
       <div class="card empty">
-        <span class="e-icon"><Icon name="bookmark" size={26} /></span>
+        <span class="tile lg gray e-icon"><Icon name="bookmark" size={26} /></span>
         <b>This folder is empty</b>
         <p class="muted small">Pick this folder from the arrow next to Save in a game, and the words you save will appear here.</p>
       </div>
@@ -168,7 +168,6 @@
   .item + .item { border-top: 0.5px solid var(--line); }
   .open { flex: 1; display: flex; align-items: center; gap: 0.9rem; padding: 0.45rem 0.6rem; border-radius: 12px; color: var(--text); min-width: 0; transition: background 0.15s; }
   .open:hover { background: var(--fill); }
-  .f-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
   .f-main { display: grid; min-width: 0; flex: 1; }
   .f-name { font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .def-tag { font-size: 0.7rem; font-weight: 650; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0.12rem 0.5rem; flex: none; }
@@ -191,7 +190,7 @@
   .confirm { display: flex; align-items: center; gap: 0.5rem; flex: 1; padding: 0.3rem 0.4rem 0.3rem 0.6rem; flex-wrap: wrap; }
   .confirm span { flex: 1; min-width: 180px; font-size: 0.92rem; }
   .empty { display: grid; justify-items: center; text-align: center; gap: 0.35rem; padding: 2.2rem 1.5rem; }
-  .e-icon { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--fill); color: var(--text-2); margin-bottom: 0.4rem; }
+  .e-icon { margin-bottom: 0.4rem; }
   .words { display: grid; gap: 0.7rem; }
   .word { padding: 1rem 1.2rem 1.1rem; display: grid; gap: 0.35rem; }
   .w-head { display: flex; align-items: center; gap: 0.6rem; }

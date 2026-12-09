@@ -6,7 +6,7 @@ C++ console version: same 15 subject libraries (852 words), plus the 30,000-word
 
 - **Home:** welcome, Spotlight search (Ctrl/⌘ K), dashboard (streak and daily goal, progress and next unlock,
   weakest subjects and words, recent games and weekly rank), leaderboard preview, Play / Learn tiles, library strip.
-- **Play:** Quiz race, Card challenge, Matching. Against bots, random players (bots fill empty seats after 10 s),
+- **Play:** Quiz race, Card challenge, Matching, Mnemonics. Against bots, random players (bots fill empty seats after 10 s),
   or friends with a 4-letter room code.
 - **Learn:** spaced-repetition flashcards (Leitner boxes) and a practice quiz that earns coins (hints cost coins).
 - **Library:** 2 free first-year libraries, the rest unlocked with coins (100, then +50 each time).
@@ -62,6 +62,7 @@ Add it to cron to run every night: `crontab -e` → `0 3 * * * /home/ec2-user/vo
 | Quiz race | 10 questions, 15 s each. Correct = 100 + up to 100 for speed. Wrong = 0. |
 | Card challenge | Each player throws a card twice. First right answer 3, second 2, third 1. If nobody is right, the thrower gets 3. |
 | Matching | 10 words in 60 s. +10 per match, −3 per wrong try (score never below 0), plus 1 point per second left if all 10 are matched. So 10 right in 10 s always beats 5 right in 4 s. |
+| Mnemonics | Standard (10 words, 45 s to study, 4 choices) or Advanced (13 words, 60 s, 5 choices). Then pick the word for each meaning, 12 s each: 10 / 20 / 30 by level, +10 under 4 s, +5 under 8 s. Most right answers wins; ties go to the lower total time. |
 
 Rewards: coins and XP depend on place and correct answers. Bot games give half and do not change rating.
 Rating (Elo, K = 32) only changes between real players.

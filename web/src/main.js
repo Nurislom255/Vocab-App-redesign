@@ -6,10 +6,10 @@ import App from "./App.svelte";
 
 mount(App, { target: document.getElementById("app") });
 
-// Hover glass: tell the hovered card (or the coins) where the pointer is, so its sheen follows it.
+// Hover glass: tell every glass pill where the pointer is, so its sheen follows it.
 if (matchMedia("(hover: hover)").matches) {
   document.addEventListener("pointermove", (e) => {
-    const el = e.target.closest?.(".pressable, .wallet, .find-fab");
+    const el = e.target.closest?.(".glass-pill, .btn.small, .btn.review-btn");
     if (!el) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", e.clientX - r.left + "px");

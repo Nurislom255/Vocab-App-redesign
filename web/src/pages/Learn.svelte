@@ -70,7 +70,7 @@
   </header>
 
   <a class="saved card pressable" href="#/saved">
-    <span class="s-icon"><Icon name="bookmark-fill" size={19} /></span>
+    <span class="tile sm t-blue"><Icon name="bookmark-fill" size={19} /></span>
     <div class="c-main"><span class="c-name">Saved words</span><span class="muted small">Words you saved while playing, in your folders</span></div>
     <span class="go"><Icon name="chevron" size={18} /></span>
   </a>
@@ -83,7 +83,7 @@
       {#each mine as s, i (s.id)}
         <div class="item" in:fly={{ y: 10, duration: 380, delay: i * 40, easing: cubicOut }}>
           <a class="open" href={"#/learn/" + s.id} aria-label={"Open " + s.name}></a>
-          <span class="c-icon"><Icon name="book" size={19} /></span>
+          <span class="tile sm t-blue"><Icon name="book" size={19} /></span>
           <div class="c-main">
             <span class="c-name">{s.name}</span>
             {#if s.lessons}
@@ -101,7 +101,7 @@
     <div class="list card">
       {#each locked as s, i (s.id)}
         <div class="item" in:fly={{ y: 10, duration: 380, delay: i * 30, easing: cubicOut }}>
-          <span class="c-icon lock"><Icon name="lock" size={18} /></span>
+          <span class="tile sm gray"><Icon name="lock" size={18} /></span>
           <div class="c-main"><span class="c-name">{s.name}</span><span class="muted small">Year {s.year} · {s.words} words{s.elective ? " · elective" : ""}</span></div>
           <button class="btn small" class:primary={lib.data.coins >= lib.data.price} onclick={() => unlock(s)}>
             <Icon name="coin" size={16} />{lib.data.price}
@@ -115,7 +115,6 @@
 
 <style>
   .saved { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1.2rem; margin-top: 0.8rem; color: var(--text); }
-  .s-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(140deg, #ff9f0a, #ff375f); }
   .go { color: var(--text-3); }
   /* Rows sit inside the card's padding with their own rounded corners, so a hovered row's highlight
      stays inside the card. Separators are inset lines that hide next to a highlighted row. */
@@ -127,8 +126,6 @@
   .item:has(.open):hover { background: var(--fill); }
   .item:has(.open):hover::before, .item:has(.open):hover + .item::before { opacity: 0; }
   .item .btn { position: relative; z-index: 1; }
-  .c-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
-  .c-icon.lock { background: var(--fill); color: var(--text-3); }
   .c-main { flex: 1; display: grid; gap: 0.25rem; min-width: 0; }
   .c-name { font-weight: 560; }
   .c-prog { gap: 0.6rem; flex-wrap: nowrap; }

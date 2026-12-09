@@ -185,8 +185,8 @@
   }
 
   .finish { display: flex; align-items: center; gap: 0.9rem; padding: 1.1rem 1.2rem; margin-top: 2rem; flex-wrap: wrap; }
-  .f-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--accent); color: #fff; }
-  .finish.passed .f-icon { background: var(--good); }
+  .f-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c-blue) 15%, transparent); color: var(--c-blue); }
+  .finish.passed .f-icon { background: color-mix(in srgb, var(--c-green) 15%, transparent); color: var(--c-green); }
   .f-main { flex: 1; display: grid; gap: 0.15rem; min-width: 180px; }
   .f-actions { display: flex; gap: 0.5rem; }
   .empty { display: grid; justify-items: center; gap: 0.9rem; padding: 2rem; text-align: center; }

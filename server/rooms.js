@@ -146,14 +146,14 @@ function createHub(game) {
     game.startGame(room);
   }
 
-  // Places, XP, coins and rating at the end. score(p) is the final score; tie(p) breaks ties (lower wins).
-  // XP = score (+ the place bonus with others); a replay gives nothing.
-  function finish(room, { tie = () => 0, extra = () => ({}) } = {}) {
+  // Places, XP, coins and rating at the end. rank(p) orders the players (higher wins; the score unless the game
+  // says otherwise); tie(p) breaks ties (lower wins). XP = score (+ the place bonus with others); a replay gives nothing.
+  function finish(room, { rank = (p) => p.score, tie = () => 0, extra = () => ({}) } = {}) {
     clearTimers(room);
-    const ranked = [...room.players].sort((a, b) => b.score - a.score || tie(a) - tie(b));
+    const ranked = [...room.players].sort((a, b) => rank(b) - rank(a) || tie(a) - tie(b));
     ranked.forEach((p, i) => {
       const prev = ranked[i - 1];
-      p.place = prev && prev.score === p.score && tie(prev) === tie(p) ? prev.place : i + 1;
+      p.place = prev && rank(prev) === rank(p) && tie(prev) === tie(p) ? prev.place : i + 1;
     });
     const people = humans(room).filter((p) => !p.left);
     const rated = room.kind !== "bots" && room.kind !== "solo" && people.length >= 2;

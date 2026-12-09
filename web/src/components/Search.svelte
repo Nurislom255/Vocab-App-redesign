@@ -120,7 +120,7 @@
     <div class="body" class:card-open={showCard} ontouchstart={swipeStart} ontouchend={swipeEnd}>
       {#if !query.trim()}
         <div class="empty">
-          <span class="e-icon"><Icon name="book" size={24} /></span>
+          <span class="tile t-blue e-icon"><Icon name="book" size={24} /></span>
           <p class="e-title">Look up any word</p>
           <p class="muted e-sub">Meanings, examples and levels for 70,000 English words and your course terms.</p>
           <div class="tries">
@@ -132,7 +132,7 @@
         </div>
       {:else if !loading && !rows.length && !results.similar.length}
         <div class="empty">
-          <span class="e-icon"><Icon name="search" size={24} /></span>
+          <span class="tile t-blue e-icon"><Icon name="search" size={24} /></span>
           <p class="e-title">No words match “{query.trim()}”</p>
           <p class="muted e-sub">Check the spelling, or try a shorter part of the word.</p>
         </div>
@@ -240,7 +240,7 @@
   .body { flex: 1; min-height: 230px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
   .empty { grid-column: 1 / -1; padding: 1.9rem 1.6rem 1.8rem; display: grid; justify-items: center; align-content: start; text-align: center; gap: 0.45rem; }
   .empty p { margin: 0; }
-  .e-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 0.35rem; background: var(--accent-soft); color: var(--accent); }
+  .e-icon { margin-bottom: 0.35rem; }
   .e-title { font-size: 1.1rem; font-weight: 650; }
   .e-sub { max-width: 34ch; line-height: 1.45; font-size: 0.92rem; }
   .tries { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.45rem; margin-top: 0.9rem; font-size: 0.88rem; }

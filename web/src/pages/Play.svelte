@@ -6,10 +6,10 @@
      #/play/cards/table -> Card challenge: waiting, friends room, table, results
      #/play/matching   -> Matching setup
      #/play/matching/board -> Matching: waiting, friends room, board, results
+     #/play/mnemonics  -> Mnemonics setup
+     #/play/mnemonics/go -> Mnemonics: waiting, friends room, study, recall, results
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
-  import { fly } from "svelte/transition";
-  import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
   import QuizSetup from "./QuizSetup.svelte";
   import Quiz from "./Quiz.svelte";
@@ -17,6 +17,8 @@
   import CardTable from "./CardTable.svelte";
   import MatchingSetup from "./MatchingSetup.svelte";
   import MatchingBoard from "./MatchingBoard.svelte";
+  import MnemonicsSetup from "./MnemonicsSetup.svelte";
+  import MnemonicsGame from "./MnemonicsGame.svelte";
 
   import { quizFrom } from "../lib/quizPrefs.svelte.js";
 
@@ -26,7 +28,7 @@
     { id: "quiz", name: "Quiz", icon: "quiz", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
     { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Classic or Blitz.", ready: true },
     { id: "matching", name: "Matching", icon: "match", tint: "green", who: "Solo or 4 players", text: "Match 10 words to their meanings in 90 seconds.", ready: true },
-    { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", who: "Solo or 4 players", text: "Memorize words against the clock, then test yourself.", ready: false },
+    { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", who: "Solo or 4 players", text: "Study 10 or 13 words against the clock, then recall them.", ready: true },
   ];
 </script>
 
@@ -42,22 +44,25 @@
   <MatchingBoard />
 {:else if args[0] === "matching"}
   <MatchingSetup />
+{:else if args[0] === "mnemonics" && args[1] === "go"}
+  <MnemonicsGame />
+{:else if args[0] === "mnemonics"}
+  <MnemonicsSetup />
 {:else}
   <div class="page">
     <header class="page-head">
       <h1>Play</h1>
-      <p class="muted">Pick a game. Each one only asks what it needs.</p>
     </header>
-    <div class="games">
-      {#each games as g, i (g.id)}
-        <svelte:element this={g.ready ? "a" : "div"} href={g.ready ? "#/play/" + g.id : undefined}
-          class="card game {g.ready ? 'pressable' : 'soon'}" in:fly={{ y: 14, duration: 420, delay: i * 60, easing: cubicOut }}>
-          <span class="g-icon {g.tint}"><Icon name={g.icon} size={26} /></span>
+    <div class="group">
+      {#each games as g (g.id)}
+        <svelte:element this={g.ready ? "a" : "div"} href={g.ready ? "#/play/" + g.id : undefined} class="g-row game" class:soon={!g.ready}>
+          <span class="tile lg t-{g.tint}"><Icon name={g.icon} size={26} /></span>
           <div class="g-text">
-            <div class="row"><h3>{g.name}</h3><span class="pill">{g.who}</span></div>
+            <h3>{g.name}</h3>
             <p class="muted small">{g.text}</p>
           </div>
-          {#if g.ready}<span class="g-go"><Icon name="chevron" size={20} /></span>{:else}<span class="pill gold">Next build</span>{/if}
+          <span class="g-who muted small">{g.ready ? g.who : "Next build"}</span>
+          {#if g.ready}<span class="g-go"><Icon name="chevron" size={20} /></span>{/if}
         </svelte:element>
       {/each}
     </div>
@@ -65,15 +70,11 @@
 {/if}
 
 <style>
-  .games { display: grid; gap: 0.8rem; }
-  .game { display: flex; align-items: center; gap: 1rem; color: var(--text); padding: 1.15rem 1.25rem; }
+  .game { gap: 1rem; padding: 1rem 1.2rem; }
   .game.soon { opacity: 0.62; }
-  .g-icon { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #fff; flex: none; }
-  .g-icon.blue { background: linear-gradient(140deg, #5ac8fa, #007aff); }
-  .g-icon.orange { background: linear-gradient(140deg, #ffcc00, #ff9500); }
-  .g-icon.green { background: linear-gradient(140deg, #34c759, #00a86b); }
-  .g-icon.purple { background: linear-gradient(140deg, #bf5af2, #5e5ce6); }
   .g-text { flex: 1; display: grid; gap: 0.2rem; min-width: 0; }
+  .g-who { white-space: nowrap; }
+  @media (max-width: 520px) { .g-who { display: none; } }
   .g-go { color: var(--text-3); transition: transform 0.4s var(--spring); }
   .game:hover .g-go { transform: translateX(3px); }
 </style>

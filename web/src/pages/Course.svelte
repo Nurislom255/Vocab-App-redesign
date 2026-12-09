@@ -56,33 +56,34 @@
       {#each Array(3) as _}<div class="sk" style="height: 68px; margin-bottom: 0.6rem; border-radius: 18px"></div>{/each}
     {:else if !all.length}
       <div class="card empty">
-        <span class="e-icon"><Icon name="book" size={22} /></span>
+        <span class="tile t-blue"><Icon name="book" size={22} /></span>
         <p><b>No lessons here yet.</b><br /><span class="muted">Lessons for this course are being written. Meanwhile, practice its words with a Quiz.</span></p>
         <button class="btn primary" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
       </div>
     {:else}
       <p class="muted small how">A lesson is finished when you pass its final test ({all[0].testSize} questions).</p>
-      {#each course.data.weeks as w, wi (w.week)}
-        <h3 class="section-title">Week {w.week}{w.topic ? " · " + w.topic : ""}</h3>
-        <div class="lessons">
+      <!-- All lessons in one list; each week starts with its label inside the list. -->
+      <div class="group">
+      {#each course.data.weeks as w (w.week)}
+        <div class="week">Week {w.week}{w.topic ? " · " + w.topic : ""}</div>
           {#each w.lessons as l, i (l.id)}
-            <div class="lesson card pressable" class:passed={l.passed} in:fly={{ y: 10, duration: 380, delay: (wi * 3 + i) * 40, easing: cubicOut }}>
+            <div class="g-row lesson" class:passed={l.passed}>
               <a class="open" href={href(l.id)} aria-label={"Open " + l.title}></a>
-              <span class="l-icon"><Icon name="book" size={17} /></span>
+              <span class="tile sm {l.passed ? 't-green' : 't-blue'}"><Icon name={l.passed ? "check" : "book"} size={17} /></span>
               <div class="l-main">
                 <span class="l-title">{l.title}</span>
                 <span class="muted small">{TIER[l.tier] ?? l.tier} · {l.minutes} min{l.best != null ? ` · best ${l.best}/${l.testSize}` : ""}</span>
               </div>
               {#if l.passed}
-                <span class="done" title="Test passed"><Icon name="check" size={16} stroke={2.6} /></span>
+                <span class="done small">Passed</span>
               {:else}
                 <a class="btn small" href={href(l.id) + "/test"}>{l.best != null ? "Retake test" : "Take test"}</a>
               {/if}
             </div>
           {/each}
-        </div>
       {/each}
-      <button class="btn quiz" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
+      </div>
+      <button class="btn glass-pill quiz" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
     {/if}
   {/if}
 </div>
@@ -90,19 +91,19 @@
 <style>
   .crumb { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--accent); font-weight: 500; margin: 0 0 0.9rem -0.25rem; }
   .top-bar { margin-top: 0.5rem; max-width: 320px; }
-  .how { margin: -0.6rem 0 0 0.2rem; }
-  .lessons { display: grid; gap: 0.6rem; }
-  /* Each lesson is its own card, so the whole card lifts on hover. The link covers it; the test button sits above. */
-  .lesson { position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1rem 0.85rem 1.1rem; }
+  .how { margin: -0.6rem 0 0.8rem 0.2rem; }
+  /* A week's lessons are rows in one list. The link covers the row; the test button sits above it. */
+  .week { padding: 0.75rem 1.1rem 0.35rem; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+  .week:not(:first-child) { border-top: 0.5px solid var(--line); margin-top: 0.2rem; padding-top: 0.9rem; }
+  .week + .g-row { border-top: 0; }
+  .lesson { transition: background-color 0.15s; }
+  .lesson:hover { background: color-mix(in srgb, var(--fill) 60%, transparent); }
   .open { position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
   .lesson .btn { position: relative; z-index: 1; }
-  .l-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--accent-soft); color: var(--accent); }
-  .lesson.passed .l-icon { background: var(--good-soft); color: var(--good-ink); }
   .l-main { flex: 1; display: grid; gap: 0.15rem; min-width: 0; }
   .l-title { font-weight: 590; }
-  .done { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--good); color: #fff; margin-right: 0.2rem; }
+  .done { flex: none; font-weight: 600; color: var(--good-ink); margin-right: 0.3rem; }
   .empty { display: grid; justify-items: center; text-align: center; gap: 0.9rem; padding: 2rem 1.4rem; }
-  .e-icon { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
   .quiz { margin-top: 1.4rem; }
   .major { display: grid; gap: 1rem; padding: 1.3rem 1.4rem; }
   .major p { margin: 0; }

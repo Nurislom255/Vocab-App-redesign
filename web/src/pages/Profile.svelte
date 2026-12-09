@@ -92,8 +92,8 @@
       <p class="muted">@{u.username}</p>
     </section>
     <div class="stats">
-      <div class="card"><b>{u.streak}</b><span>day streak</span></div>
-      <div class="card"><b>{u.unlocked.length}</b><span>libraries</span></div>
+      <div class="card"><span class="tile sm t-orange st-icon"><Icon name="flame" size={20} /></span><b>{u.streak}</b><span>day streak</span></div>
+      <div class="card"><span class="tile sm t-blue st-icon"><Icon name="book" size={20} /></span><b>{u.unlocked.length}</b><span>{u.unlocked.length === 1 ? "library" : "libraries"}</span></div>
     </div>
     <VocabCard />
     <div class="card list">
@@ -171,11 +171,12 @@
 
 <style>
   .me { display: grid; justify-items: center; text-align: center; gap: 0.3rem; padding: 1rem 0 1.5rem; }
-  .big-av { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 2.4rem; font-weight: 650; background: linear-gradient(140deg, #5ac8fa, #007aff); margin-bottom: 0.6rem; box-shadow: 0 12px 30px rgba(0, 122, 255, 0.3); }
+  .big-av { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 2.4rem; font-weight: 650; background: var(--accent); margin-bottom: 0.6rem; }
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-bottom: 1rem; }
   .stats .card { display: grid; justify-items: center; padding: 1rem; }
   .stats b { font-size: 1.5rem; font-family: var(--display); }
-  .stats span { color: var(--text-2); font-size: 0.82rem; }
+  .st-icon { margin-bottom: 0.45rem; }
+  .stats span:not(.tile) { color: var(--text-2); font-size: 0.82rem; }
   .list { padding: 0.3rem 0; margin-top: 1rem; }
   .li { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.85rem 1.2rem; border: 0; background: none; color: var(--text); font-size: 1rem; text-align: left; }
   .li + .li { border-top: 0.5px solid var(--line); }

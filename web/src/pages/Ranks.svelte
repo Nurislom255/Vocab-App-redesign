@@ -43,8 +43,8 @@
           <div class="r" class:me={r.me} in:fly={{ y: 8, duration: 320, delay: Math.min(i, 10) * 30, easing: cubicOut }}>
             <span class="rank" class:top={r.rank <= 3} data-rank={r.rank}>{r.rank}</span>
             <span class="av">{r.name[0].toUpperCase()}</span>
-            <span class="name">{r.name}{#if r.me}<small> (you)</small>{/if}</span>
-            <span class="val">{r.value}<small> {unit}</small></span>
+            <span class="name">{r.name}{#if r.me}<small>(you)</small>{/if}</span>
+            <span class="val">{r.value}<small>{unit}</small></span>
           </div>
         {/each}
       {/key}
@@ -64,14 +64,15 @@
   .r { display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 0.8rem; border-radius: 12px; }
   .r.me { background: var(--accent-soft); }
   .rank { width: 28px; text-align: center; font-weight: 650; color: var(--text-3); font-variant-numeric: tabular-nums; }
-  .rank.top { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 0.85rem; }
-  .rank[data-rank="1"] { background: linear-gradient(140deg, #ffd60a, #ff9f0a); }
-  .rank[data-rank="2"] { background: linear-gradient(140deg, #d1d1d6, #8e8e93); }
-  .rank[data-rank="3"] { background: linear-gradient(140deg, #e3a06b, #b0602b); }
+  /* The top three: flat medal tints (gold, silver, bronze). */
+  .rank.top { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; }
+  .rank[data-rank="1"] { background: color-mix(in srgb, var(--c-gold) 18%, transparent); color: var(--c-gold); }
+  .rank[data-rank="2"] { background: var(--fill-2); color: var(--text); }
+  .rank[data-rank="3"] { background: color-mix(in srgb, var(--c-orange) 16%, transparent); color: var(--c-orange); }
   .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); font-weight: 650; font-size: 0.85rem; }
   .name { flex: 1; font-weight: 560; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .name small { color: var(--text-2); font-weight: 400; }
+  .name small { margin-left: 0.3em; color: var(--text-2); font-weight: 400; }
   .val { font-weight: 650; font-variant-numeric: tabular-nums; }
-  .val small { color: var(--text-2); font-weight: 400; }
+  .val small { margin-left: 0.3em; color: var(--text-2); font-weight: 400; }
   .empty { padding: 2rem; text-align: center; }
 </style>

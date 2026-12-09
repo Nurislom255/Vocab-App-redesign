@@ -348,8 +348,8 @@
   .lifeline:hover:enabled .ll-icon { transform: rotate(-14deg) scale(1.08); }
   .lifeline:active:enabled { transform: scale(0.96); transition-duration: 0.08s; }
   .lifeline:disabled { opacity: 0.5; cursor: default; }
-  .ll-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none;
-    background: linear-gradient(140deg, #bf5af2, #5e5ce6); box-shadow: 0 6px 16px rgba(94, 92, 230, 0.35); transition: transform 0.4s var(--spring); }
+  .ll-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: color-mix(in srgb, var(--c-purple) 15%, transparent); color: var(--c-purple); transition: transform 0.4s var(--spring); }
   .ll-text { display: grid; line-height: 1.2; }
   .ll-text b { font-size: 0.92rem; font-weight: 620; }
   .ll-text small { font-size: 0.74rem; color: var(--text-2); }
@@ -376,7 +376,7 @@
   .ex { font-family: var(--serif); font-style: italic; color: var(--text-2); font-size: 0.95rem; }
   .fb-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 0.2rem; }
 
-  .trophy { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, #ffd60a, #ff9f0a); box-shadow: 0 14px 34px rgba(255, 159, 10, 0.35); }
+  .trophy { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: color-mix(in srgb, var(--c-gold) 16%, transparent); color: var(--c-gold); }
   .big-score { font-size: 4.5rem; line-height: 1; display: grid; font-variant-numeric: tabular-nums; }
   .debt { max-width: 340px; margin: -0.2rem 0 0; }
   .score-pill.neg b { color: var(--bad-ink); }

@@ -57,7 +57,7 @@
 
 <style>
   .info {
-    display: inline-grid; place-items: center; width: 30px; height: 30px; margin-left: 0.35rem; vertical-align: 0.2em;
+    display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
     border-radius: 50%; border: 0; background: var(--fill); color: var(--text-2); transition: background 0.2s, color 0.2s, transform 0.3s var(--spring);
   }
   .info:hover { color: var(--accent); background: var(--accent-soft); }

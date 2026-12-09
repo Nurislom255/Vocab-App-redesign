@@ -482,8 +482,8 @@
   .avatar.ghost { color: var(--text-3); }
 
   /* Results */
-  .trophy { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(140deg, #c7c7cc, #8e8e93); }
-  .trophy.first { background: linear-gradient(140deg, #ffd60a, #ff9f0a); box-shadow: 0 14px 34px rgba(255, 159, 10, 0.35); }
+  .trophy { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: var(--fill); color: var(--text-2); }
+  .trophy.first { background: color-mix(in srgb, var(--c-gold) 16%, transparent); color: var(--c-gold); }
   .final { list-style: none; padding: 0; margin: 0.4rem 0; display: grid; gap: 0.4rem; width: min(400px, 92vw); }
   .final li { display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.9rem; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1); text-align: left; }
   .final li.me { outline: 2px solid var(--accent); }
@@ -571,7 +571,7 @@
   }
   .duel-foe:hover, .duel-foe:focus-visible { animation: none; transform: translateY(-6px) scale(1.05); background: #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(127, 119, 221, 0.45); }
   .duel-foe:active { transform: scale(0.96); }
-  .foe-av { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.3rem; color: #fff; background: linear-gradient(140deg, #9f98f0, #5b52c9); }
+  .foe-av { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.3rem; background: var(--fill-2); color: var(--text); }
   .foe-name { font-weight: 650; font-size: 1rem; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .foe-score { font-family: var(--display); font-weight: 700; font-size: 0.82rem; background: #fac775; color: #412402; border-radius: 999px; padding: 0.05em 0.6em; }
   @keyframes foe-glow { 0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); } 50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 0 5px rgba(127, 119, 221, 0.35); } }
@@ -643,6 +643,7 @@
   .f-power { margin-top: auto; font-size: calc(var(--ch) * 0.054); line-height: 1.25; color: #3c3489; }
   .me-seat { position: absolute; left: 2.5cqw; bottom: 3cqh; transition: transform 0.5s var(--spring); }
   .me-seat.down { transform: translateY(1cqh); }
+  .felt.blitz .me-seat.down { transform: none; }
 
   /* Scoreboard */
   .board { width: 240px; flex: none; position: sticky; top: 84px; display: grid; gap: 0.4rem; }
@@ -724,6 +725,8 @@
     .me-seat .who .avatar { grid-column: auto; }
     .me-seat.down { transform: translateY(calc(var(--ch) * 0.5 + 1cqh)); }
     .felt.blitz .me-seat { bottom: 3cqh; }
+    /* Blitz has no hand to slide out of the way, so your seat stays put (it used to slide off the table). */
+    .felt.blitz .me-seat.down { transform: none; }
     .opts { grid-template-columns: 1fr 1fr; }
     .board-pop { top: 70px; right: 0.75rem; }
     .code { font-size: 2.8rem; }

@@ -98,24 +98,23 @@
     <p class="muted">Four players, a hand of word cards each. Know the word, win the points.</p>
   </header>
 
-  <h3 class="section-title">1 · Game</h3>
-  <div class="choices">
+  <h3 class="section-title">Game</h3>
+  <div class="choices group">
     {#each MODES as m, i (m.id)}
-      <button class="choice card" class:on={mode === m.id} onclick={() => (mode = m.id)} aria-pressed={mode === m.id}
-        in:fly={{ y: 12, duration: 380, delay: i * 50, easing: cubicOut }}>
-        <span class="c-icon {m.id}"><Icon name={m.icon} size={22} /></span>
-        <span class="c-text"><b>{m.name}</b><span class="muted small">{m.text}</span><span class="meta">{m.meta}</span></span>
+      <button class="g-row choice" class:on={mode === m.id} onclick={() => (mode = m.id)} aria-pressed={mode === m.id}>
+        <span class="tile {m.id === 'blitz' ? 't-pink' : 't-orange'}"><Icon name={m.icon} size={22} /></span>
+        <span class="c-text"><b>{m.name}</b><span class="muted small">{m.text}</span></span>
         <span class="radio" aria-hidden="true"></span>
       </button>
     {/each}
   </div>
 
-  <h3 class="section-title">2 · Play with</h3>
-  <div class="choices">
+  <h3 class="section-title">Play with</h3>
+  <div class="choices group">
     {#each OPPONENTS as o, i (o.id)}
-      <button class="choice card" class:on={opponents === o.id} onclick={() => (opponents = o.id)} aria-pressed={opponents === o.id}
+      <button class="g-row choice" class:on={opponents === o.id} onclick={() => (opponents = o.id)} aria-pressed={opponents === o.id}
         in:fly={{ y: 12, duration: 380, delay: 100 + i * 50, easing: cubicOut }}>
-        <span class="c-icon plain"><Icon name={o.icon} size={20} /></span>
+        <span class="tile gray"><Icon name={o.icon} size={20} /></span>
         <span class="c-text"><b>{o.name}</b><span class="muted small">{o.text}</span></span>
         <span class="radio" aria-hidden="true"></span>
       </button>
@@ -133,7 +132,7 @@
     </form>
   {/if}
 
-  <h3 class="section-title">3 · Words from</h3>
+  <h3 class="section-title">Words from</h3>
   {#if pickWords}
     <WordSourcePicker path="/api/cards/sources" {mode} bind:choice bind:label={pickedLabel} bind:replay={pickedReplay} onchange={remember}
       note={opponents === "friends" ? "Everyone in the room plays with these words." : ""} />
@@ -150,20 +149,10 @@
 </div>
 
 <style>
-  .choices { display: grid; gap: 0.6rem; }
-  .choice {
-    display: flex; align-items: center; gap: 0.9rem; text-align: left; padding: 0.95rem 1.1rem; border: 0; color: var(--text);
-    outline: 2px solid transparent; transition: outline-color 0.2s, transform 0.35s var(--spring), box-shadow 0.25s;
-  }
-  .choice:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
-  .choice.on { outline-color: var(--accent); }
-  .c-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #fff; flex: none; }
-  .c-icon.classic { background: linear-gradient(140deg, #ffcc00, #ff9500); }
-  .c-icon.blitz { background: linear-gradient(140deg, #ff6482, #ff2d55); }
-  .c-icon.plain { background: var(--fill); color: var(--text-2); }
+  /* The choices are rows of one list; the picked one is tinted and its radio filled. */
+  .choice { gap: 0.9rem; }
   .c-text { flex: 1; display: grid; gap: 0.15rem; min-width: 0; }
   .c-text b { font-weight: 620; }
-  .meta { font-size: 0.76rem; color: var(--text-3); font-weight: 560; }
   .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; transition: border 0.2s var(--spring); }
   .choice.on .radio { border: 7px solid var(--accent); }
   .fixed { margin: 0 0.2rem; }
@@ -171,8 +160,10 @@
   .code { width: 8rem; font-family: var(--display); font-size: 1.2rem; font-weight: 650; letter-spacing: 0.25em; text-transform: uppercase; }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
-    border-radius: 999px;
+    border-radius: var(--r-lg);
   }
+  /* Same corners as the lists above; the button's corners follow the bar's inner edge. */
+  .startbar :global(.btn) { border-radius: calc(var(--r-lg) - 0.7rem); }
   .sum { flex: 1; font-weight: 560; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 760px) { .startbar { bottom: calc(var(--tabbar) + 0.8rem + env(safe-area-inset-bottom)); } }
 </style>

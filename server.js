@@ -15,6 +15,7 @@ const live = require("./server/live");
 const L = require("./server/lessons");
 const C = require("./server/cards");
 const M = require("./server/matching");
+const N = require("./server/mnemonics");
 
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -50,6 +51,8 @@ function tokenOf(req, url) {
 }
 
 // Each route: [method, path, needsUser, handler(user, body, url, req, res)]
+const mnemoMode = (b) => (b && b.mode === "advanced" ? "advanced" : "standard");
+
 const routes = [
   ["POST", "/api/guest", false, (u, b) => {
     const { token, user } = P.createGuest(b.name);
@@ -161,6 +164,20 @@ const routes = [
   ["POST", "/api/matching/again", true, (u) => { M.again(u); return { ok: true }; }],
   ["POST", "/api/matching/leave", true, (u) => { M.leave(u); return { ok: true }; }],
   ["POST", "/api/matching/try", true, (u, b) => M.tryPair(u, b, G.fairTime)],
+  // Mnemonics: two modes (standard | advanced), matchmaking keeps them apart.
+  ["GET", "/api/mnemonics", true, (u) => ({ room: N.current(u), queue: N.queueStatus(u.id) })],
+  ["GET", "/api/mnemonics/sources", true, (u) => N.sources(u)],
+  ["POST", "/api/mnemonics/solo", true, (u, b) => ({ room: N.playSolo(u, mnemoMode(b), b.words) })],
+  ["POST", "/api/mnemonics/bots", true, (u, b) => ({ room: N.playBots(u, mnemoMode(b), b.words) })],
+  ["POST", "/api/mnemonics/queue", true, (u, b) => N.joinQueue(u, mnemoMode(b))],
+  ["POST", "/api/mnemonics/skip", true, (u) => N.skipQueue(u)],
+  ["POST", "/api/mnemonics/create", true, (u, b) => ({ room: N.createRoom(u, mnemoMode(b), b.words) })],
+  ["POST", "/api/mnemonics/join", true, (u, b) => ({ room: N.joinRoom(u, b.code) })],
+  ["POST", "/api/mnemonics/start", true, (u) => { N.startRoom(u); return { ok: true }; }],
+  ["POST", "/api/mnemonics/again", true, (u) => { N.again(u); return { ok: true }; }],
+  ["POST", "/api/mnemonics/leave", true, (u) => { N.leave(u); return { ok: true }; }],
+  ["POST", "/api/mnemonics/ready", true, (u) => N.ready(u)],
+  ["POST", "/api/mnemonics/answer", true, (u, b) => N.answerQuestion(u, b, G.fairTime)],
   ["POST", "/api/game/answer", true, (u, b) => G.answer(u, b.choice, b.ms)],
   ["POST", "/api/game/card", true, (u, b) => { G.chooseCard(u, b.id); return { ok: true }; }],
   ["POST", "/api/game/match", true, (u, b) => G.matchAttempt(u, b.word, b.def, b.ms)],
@@ -181,6 +198,8 @@ async function handleApi(req, res, url) {
     if (cards) live.send(user.id, "cards", cards);
     const matching = M.current(user);
     if (matching) live.send(user.id, "matching", matching);
+    const mnemonics = N.current(user);
+    if (mnemonics) live.send(user.id, "mnemonics", mnemonics);
     return;
   }
   const route = routes.find((r) => r[0] === req.method && r[1] === url.pathname);
