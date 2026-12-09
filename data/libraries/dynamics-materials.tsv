@@ -1,0 +1,63 @@
+# Dynamics and Mechanical Response of Materials (BE and IE year 2, semester 1).
+# Words from the syllabus weeks: statics review, particle and rigid-body kinematics and kinetics, energy and momentum, vibrations, stress and strain, material behaviour, axial loading, torsion, bending, combined loading, failure and time-dependent behaviour.
+# word	part of speech	definition	example
+free-body diagram	noun	A sketch of one object on its own with every force and moment acting on it drawn as arrows.	Start every statics problem with a free-body diagram of the beam.
+support reaction	noun	A force or moment that a fixed point or pin exerts on a structure to hold it in place.	The pin at A gives a support reaction of 3 kN upwards.
+static equilibrium	noun	The condition where all forces and all moments on a body add up to zero, so it does not accelerate.	For static equilibrium, ΣF = 0 and ΣM = 0.
+kinematics	noun	Describing motion (position, velocity, acceleration) without asking what causes it.	Kinematics tells us the ball lands 20 m away.
+kinetics	noun	Relating motion to the forces and moments that cause it.	Kinetics links the runner's push on the ground to her acceleration.
+rectilinear motion	noun	Movement along a straight path.	A lift moving up its shaft is rectilinear motion.
+curvilinear motion	noun	Movement along a path that bends, like a car going round a corner.	A car taking a bend is in curvilinear motion.
+tangential component	noun	The part of acceleration along the path, which changes speed.	Braking on a curve gives a negative tangential component.
+normal component	noun	The part of acceleration pointing towards the centre of a curve, equal to v²/ρ.	On a tight bend the normal component can exceed 1 g.
+equation of motion	noun	Newton's second law written for a body: the sum of forces is mass times acceleration.	The equation of motion for the block is F − μmg = ma.
+work-energy principle	noun	What the forces do on a body over a distance changes how fast it moves: Fd = ½mv₂² − ½mv₁².	By the work-energy principle, the braking distance doubles if the brake force halves.
+impulse	noun	Force multiplied by the time it acts, which equals the change in momentum.	A helmet lengthens the impact time, so the same impulse needs a smaller force.
+momentum	noun	Mass times velocity; it is conserved in a collision when no outside force acts.	The bullet's momentum is passed to the block.
+coefficient of restitution	noun	The ratio of separation speed to approach speed in a collision; 1 is perfectly elastic.	A tennis ball has a coefficient of restitution of about 0.75.
+rigid body	noun	An object whose shape and size do not change under load, an idealisation used in dynamics.	Treat the forearm as a rigid body rotating about the elbow.
+general plane motion	noun	Movement of a body that both slides and turns in one flat layer at the same time, like a rolling wheel.	A wheel rolling without slipping is in general plane motion.
+angular velocity	noun	How fast a body rotates, in radians per second.	The crankshaft's angular velocity is 300 rad/s.
+moment of inertia	noun	A body's resistance to angular acceleration, depending on its mass and how far it is spread from the axis.	A hollow ring has a larger moment of inertia than a disc of the same mass.
+radius of gyration	noun	The distance from the axis at which all the mass could be concentrated to give the same rotational resistance.	The leg's radius of gyration about the hip is about 30 cm.
+vibration	noun	A repeated back-and-forth motion about an equilibrium position.	Vibration from the motor loosened the screws.
+natural frequency	noun	The rate at which a system oscillates on its own after being disturbed, set by its stiffness and mass.	The bridge's natural frequency is 2 Hz, close to walking pace.
+damping	noun	The loss of energy in an oscillating system that makes its swings die away.	Car shock absorbers provide damping.
+resonance	noun	Large oscillations when a system is driven at its natural frequency.	Soldiers break step on bridges to avoid resonance.
+stress	noun	Internal force per unit area in a material, in pascals.	The rod carries a stress of 150 MPa.
+strain	noun	Change in length divided by original length; it has no unit.	A 0.1 mm stretch in a 100 mm bar is a strain of 0.001.
+normal stress	noun	Force per area acting perpendicular to a cut through a material, pulling or pushing.	A hanging cable carries tensile normal stress.
+shear stress	noun	Force per area acting parallel to a cut through a material, trying to slide one layer over another.	A bolt holding two plates carries shear stress.
+Hooke's law	noun	In the elastic range, stress is proportional to strain: σ = Eε.	Hooke's law holds for steel up to about 250 MPa.
+Young's modulus	noun	The stiffness of a material in tension: stress divided by strain in the elastic range.	Bone has a Young's modulus of about 18 GPa, steel about 200 GPa.
+Poisson's ratio	noun	How much a material narrows sideways compared with how much it stretches lengthways.	Rubber has a Poisson's ratio close to 0.5.
+stress–strain curve	noun	A graph from a tensile test showing how a material deforms as load increases until it breaks.	The stress–strain curve of aluminium has no clear yield point.
+elastic	adjective	Returning to the original shape when the load is removed.	A spring stays elastic as long as you do not overstretch it.
+plastic deformation	noun	Permanent change of shape that remains after the load is removed.	Bending a paperclip causes plastic deformation.
+yield strength	noun	The internal force per area at which a material starts to deform permanently.	The bracket is safe because its stress is below the yield strength.
+ultimate tensile strength	noun	The highest pull per area a material can carry before it starts to neck and break.	The steel's ultimate tensile strength is 400 MPa.
+ductile	adjective	Able to stretch a lot before breaking.	Copper is ductile enough to draw into wire.
+brittle	adjective	Breaking suddenly with little stretching beforehand.	Glass is brittle.
+tensile test	noun	Pulling a standard sample until it breaks while recording load and stretch.	The tensile test gave a Young's modulus of 70 GPa.
+axial loading	noun	Forces acting along the length of a member, stretching or compressing it.	A column carries axial loading from the floor above.
+thermal stress	noun	Internal force per area caused when a material is heated or cooled but prevented from expanding or contracting.	Rails buckle in summer from thermal stress.
+statically indeterminate	adjective	Having more supports than needed, so the forces cannot be found from equilibrium alone.	A beam fixed at both ends is statically indeterminate.
+torsion	noun	Twisting of a member by a moment about its long axis.	The drive shaft is under torsion.
+angle of twist	noun	How far one end of a shaft rotates relative to the other under torsion.	The angle of twist of the 1 m shaft is 2°.
+polar moment of inertia	noun	A property of a cross-section that measures its resistance to twisting.	A hollow tube has a high polar moment of inertia for its weight.
+bending moment	noun	The turning effect of loads about a section of a beam, which makes it curve.	The largest bending moment is at the middle of the span.
+shear force diagram	noun	A graph of the internal sliding load along a beam.	The shear force diagram drops by 10 kN at each point load.
+flexural stress	noun	Internal force per area in a curved beam: tension on one side, compression on the other, σ = My/I.	Flexural stress is greatest at the top and bottom surfaces.
+neutral axis	noun	The line through a curved beam's cross-section where there is no tension or compression.	Holes drilled near the neutral axis barely weaken the beam.
+deflection	noun	How far a beam or structure moves under load.	The shelf's deflection must stay under 3 mm.
+cantilever	noun	A beam fixed at one end and free at the other.	A diving board is a cantilever.
+principal stresses	noun	The largest and smallest normal values of internal force per area at a point, found where shear is zero.	Cracks in brittle materials grow perpendicular to the largest of the principal stresses.
+Mohr's circle	noun	A graphical method for finding the stresses on any plane through a point.	Mohr's circle shows the maximum shear is half the difference of the principal stresses.
+failure criterion	noun	A rule that predicts when a combined state of stress will cause yielding or fracture.	The von Mises failure criterion is used for ductile metals.
+fatigue	noun	Weakening and eventual cracking of a material under many repeated loads below its yield strength.	Hip implants are tested for fatigue over 10 million cycles.
+endurance limit	noun	The stress below which a material can survive an unlimited number of load cycles.	Steel has an endurance limit; aluminium does not.
+fracture	noun	The separation of a material into pieces by a growing crack.	The fracture surface showed beach marks from fatigue.
+stress concentration	noun	A local rise in internal force per area around a hole, notch or sharp corner.	A rounded fillet reduces stress concentration at the shoulder.
+creep	noun	Slow, permanent deformation of a material under a constant load over time.	Lead pipes sag by creep over decades.
+viscoelasticity	noun	Behaviour that is partly spring-like and partly fluid-like, so the response depends on time and rate of loading.	Tendons show viscoelasticity: they stiffen when loaded quickly.
+stress relaxation	noun	The gradual drop in internal force when a material is held at a fixed length.	Stress relaxation is why bone plates lose some of their clamping force.
