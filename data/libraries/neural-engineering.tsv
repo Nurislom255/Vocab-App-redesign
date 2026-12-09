@@ -1,0 +1,60 @@
+# Neural Engineering (BE year 2, semester 2, elective).
+# Words from the syllabus weeks: neuron biophysics, action potentials, simplified models and coding, synapses and networks, recording, EEG and imaging, decoding, brain-computer interfaces, stimulation, sensory and motor neuroprosthetics, neuroethics.
+# word	part of speech	definition	example
+neural engineering	noun	Applying technical design methods to understand, repair, replace or enhance the nervous system.	Neural engineering gave paralysed patients control of a robotic arm.
+membrane potential	noun	The voltage across a cell's outer boundary, about −70 mV inside a resting neuron.	Opening sodium channels raises the membrane potential.
+resting potential	noun	The steady voltage of a neuron when it is not firing, about −70 mV.	Potassium leak sets most of the resting potential.
+ion channel	noun	A protein pore that lets specific charged particles cross the membrane.	Local anaesthetics block the sodium ion channel.
+Nernst equation	noun	A formula giving the voltage at which one ion's flow across a membrane is balanced.	The Nernst equation gives about −90 mV for potassium.
+Goldman equation	noun	A formula for the resting voltage that combines several ions weighted by their permeability.	The Goldman equation predicts −70 mV from sodium, potassium and chloride.
+depolarisation	noun	A change that makes the inside of a cell less negative.	Depolarisation past threshold triggers a spike.
+threshold	noun	The voltage a neuron must reach before it fires a spike.	A stronger stimulus pushes the cell over threshold sooner.
+refractory period	noun	A short time after a spike during which a neuron cannot fire again, or fires only with a stronger input.	The refractory period limits firing to about 500 spikes per second.
+Hodgkin–Huxley model	noun	Equations describing how sodium and potassium currents produce the action potential.	We simulated the Hodgkin–Huxley model in Python.
+integrate-and-fire model	noun	A simple neuron description that sums its input until a threshold is reached, then emits a spike, then resets.	An integrate-and-fire model runs a thousand times faster than the full equations.
+firing rate	noun	How many spikes a neuron produces per second.	The firing rate rose when the monkey moved its arm left.
+neural coding	noun	How information is represented in the pattern and timing of spikes.	Neural coding in the retina compresses the image before it reaches the brain.
+neurotransmitter	noun	A chemical released at a synapse that carries a signal to the next cell.	Dopamine is a neurotransmitter linked to reward.
+excitatory	adjective	Making the receiving neuron more likely to fire.	Glutamate is the main excitatory transmitter.
+inhibitory	adjective	Making the receiving neuron less likely to fire.	GABA synapses are inhibitory.
+synaptic plasticity	noun	The strengthening or weakening of connections between neurons with use, the basis of learning.	Synaptic plasticity lets the network learn the pattern.
+microelectrode	noun	A very fine wire or probe that records from or stimulates single neurons.	A microelectrode picked up spikes from one cell.
+electrode array	noun	Many recording or stimulating contacts on one implant, such as the 96-contact Utah device.	The electrode array was implanted in the motor cortex.
+extracellular recording	noun	Measuring nerve-cell activity with a probe placed outside the cells.	Extracellular recording picks up spikes from several nearby neurons.
+local field potential	noun	The slow electrical signal from many neurons near an electrode, below about 300 Hz.	Beta waves in the local field potential rise in Parkinson's disease.
+spike sorting	noun	Separating recorded action potentials into groups that each come from a single neuron, using their shapes.	Spike sorting found four neurons on one channel.
+signal-to-noise ratio	noun	How strong the wanted part of a recording is compared with the background, often in decibels.	Better grounding improved the EEG's signal-to-noise ratio.
+EEG	noun	Electroencephalography: recording brain activity with electrodes on the scalp.	EEG detected seizures during sleep.
+alpha rhythm	noun	Brain waves of 8–12 Hz, strongest at the back of the head when awake with eyes closed.	The alpha rhythm vanished when she opened her eyes.
+event-related potential	noun	A small, time-locked brain response to a stimulus, found by averaging many trials.	The P300 event-related potential appears 300 ms after a rare target.
+MEG	noun	Magnetoencephalography: measuring the tiny magnetic fields produced by brain activity.	MEG locates the source of seizures precisely in time.
+fMRI	noun	Functional MRI: imaging brain activity through changes in blood oxygenation.	fMRI showed the language area lighting up.
+artefact	noun	An unwanted signal in a recording that does not come from the source being studied, such as eye blinks in EEG.	Independent component analysis removed blink artefacts.
+feature extraction	noun	Turning raw signals into a few informative numbers for a classifier.	Feature extraction computed band power in each channel.
+neural decoding	noun	Inferring intentions, movements or perceptions from recorded brain activity.	Neural decoding predicted hand velocity from 100 neurons.
+classifier	noun	An algorithm that assigns data to one of several categories.	A classifier distinguished left-hand from right-hand imagery.
+brain–computer interface	noun	A system that lets the mind control a device directly from neural activity, without muscles, called BCI.	A brain–computer interface let him type 90 characters a minute.
+invasive	adjective	Requiring surgery to place a device inside the body or skull.	Invasive implants give clearer signals but carry infection risk.
+non-invasive	adjective	Not needing surgery or entry into the body.	EEG caps are non-invasive.
+motor imagery	noun	Picturing a movement without performing it, which changes brain rhythms that a BCI can detect.	Motor imagery of the left hand suppresses the mu rhythm on the right.
+calibration	noun	Training a decoder on data from a user before it is used, to match their signals.	Each session starts with five minutes of calibration.
+neurostimulation	noun	Delivering electrical, magnetic or other energy to change nervous-system activity.	Neurostimulation of the vagus nerve reduces seizures.
+deep brain stimulation	noun	Electrical pulses from an implanted electrode in structures such as the subthalamic nucleus, used for Parkinson's disease.	Deep brain stimulation stopped his tremor within seconds.
+transcranial magnetic stimulation	noun	Inducing currents in the cortex with a coil held on the head that produces a rapidly changing field, called TMS.	Transcranial magnetic stimulation is approved for depression.
+charge density	noun	Coulombs delivered per unit area of electrode, which must stay below safe limits.	Keeping charge density low prevents tissue damage.
+biphasic pulse	noun	A brief stimulus with a negative and a positive half that balance out, protecting tissue.	The implant uses a charge-balanced biphasic pulse.
+neuroprosthesis	noun	A device that replaces or restores a lost nervous-system function.	A neuroprosthesis restored grasp after spinal cord injury.
+cochlear implant	noun	A device that stimulates the auditory nerve with electrodes to give a sense of sound to deaf people.	Children with a cochlear implant can learn to speak.
+retinal implant	noun	An electrode array on the eye that stimulates surviving cells to restore some vision.	The retinal implant gives a 60-pixel image.
+functional electrical stimulation	noun	Using current pulses to make paralysed muscles contract in a useful pattern.	Functional electrical stimulation lets her pedal a bicycle.
+myoelectric prosthesis	noun	An artificial limb controlled by electrical signals from the user's remaining muscles.	The myoelectric prosthesis opens its hand when the forearm muscle tightens.
+targeted muscle reinnervation	noun	Surgery that redirects nerves from an amputated limb to other sites in the body to give more control signals.	Targeted muscle reinnervation gave him six control sites.
+sensory feedback	noun	Information about touch or position returned to the user, for example by stimulating nerves.	Sensory feedback let him hold an egg without crushing it.
+spinal cord stimulation	noun	Electrical pulses delivered along the back of the vertebral canal to relieve pain or help movement.	Spinal cord stimulation helped paralysed patients take steps.
+closed-loop	adjective	Adjusting output automatically based on measured signals, rather than at fixed settings.	A closed-loop stimulator switches on only when tremor starts.
+neuroplasticity	noun	The brain's ability to reorganise its connections in response to learning or injury.	Neuroplasticity lets users improve at BCI control over weeks.
+biocompatible	adjective	Able to stay in the body without causing harm or a strong immune reaction.	The probe is coated with a biocompatible polymer.
+glial scarring	noun	The build-up of support cells around an implanted electrode, which degrades recordings over time.	Glial scarring reduced the signal after a year.
+neuroethics	noun	The study of ethical questions raised by neuroscience and neurotechnology.	Neuroethics asks who owns data recorded from your brain.
+neural data privacy	noun	Protecting information recorded from a person's nervous system from misuse.	Laws on neural data privacy are being drafted in several countries.
+cognitive enhancement	noun	Using drugs or devices to improve memory, attention or thinking in healthy people.	Cognitive enhancement with stimulation raises fairness concerns.
