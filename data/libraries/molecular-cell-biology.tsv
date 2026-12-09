@@ -1,0 +1,63 @@
+# Molecular and Cell Biology (BE year 2, semester 2).
+# Words from the syllabus weeks: the central dogma, replication and repair, transcription, translation, gene regulation, proteins, cytoskeleton, signalling, cell cycle and cancer, apoptosis, stem cells, recombinant DNA, genome editing, genomics and bioinformatics.
+# word	part of speech	definition	example
+central dogma	noun	The flow of genetic information from DNA to RNA to protein.	Reverse transcriptase in HIV is an exception to the central dogma.
+genome	noun	The complete set of DNA in an organism.	The human genome has about 3 billion base pairs.
+chromatin	noun	DNA wound around histone proteins, the form it takes inside the nucleus.	Tightly packed chromatin keeps genes switched off.
+histone	noun	A protein spool around which DNA is wrapped.	Adding acetyl groups to a histone loosens the DNA around it.
+DNA polymerase	noun	The enzyme that builds a new strand of genetic material by copying a template during replication.	DNA polymerase adds about 1000 bases per second in bacteria.
+mutation	noun	A change in the DNA sequence.	A single mutation in the HBB gene causes sickle cell disease.
+DNA repair	noun	The cell's systems that find and fix damage or copying errors in its genetic code.	Faulty DNA repair genes such as BRCA1 raise cancer risk.
+transcription	noun	Copying a gene's DNA into a matching RNA molecule.	Transcription of the insulin gene happens only in beta cells.
+RNA polymerase	noun	The enzyme that reads a gene and builds a matching messenger copy during transcription.	RNA polymerase binds at the promoter and moves along the gene.
+promoter	noun	A DNA region just before a gene where transcription starts.	A strong promoter makes the gene active in every cell.
+messenger RNA	noun	The copy of a gene that carries its instructions from the nucleus to the ribosomes, called mRNA.	The COVID-19 vaccines deliver messenger RNA for the spike protein.
+splicing	noun	Cutting introns out of a newly made RNA and joining the exons together.	Alternative splicing lets one gene make several proteins.
+intron	noun	A non-coding stretch inside a gene that is removed from the RNA before translation.	Most human genes contain more than one intron.
+exon	noun	A coding stretch of a gene that stays in the final mature RNA.	The dystrophin gene has 79 exons.
+translation	noun	Building a protein from the instructions in mRNA at the ribosome.	Antibiotics like tetracycline block bacterial translation.
+codon	noun	A group of three bases in mRNA that specifies one amino acid or a stop.	AUG is the start codon.
+transfer RNA	noun	A small adaptor molecule that brings the right amino acid to the ribosome by matching its anticodon, called tRNA.	Each transfer RNA carries one kind of amino acid.
+genetic code	noun	The table linking each three-base word in RNA to an amino acid; almost identical in all life.	Because the genetic code is shared, bacteria can make human insulin.
+protein folding	noun	The process by which a chain of amino acids takes its working 3D shape.	Errors in protein folding cause diseases like Alzheimer's.
+gene expression	noun	The process of turning stored hereditary information into a working product, usually a protein.	Liver and skin cells differ in gene expression, not in DNA.
+transcription factor	noun	A protein that binds DNA and switches genes on or off.	The transcription factor p53 activates repair genes after damage.
+operon	noun	A group of bacterial genes controlled together by one promoter.	The lac operon turns on when lactose is present.
+epigenetics	noun	Heritable changes in gene activity that do not change the DNA sequence, such as methylation.	Epigenetics explains why identical twins can differ.
+microRNA	noun	A short RNA that blocks or destroys specific mRNAs to tune gene activity.	One microRNA can silence hundreds of target genes.
+primary structure	noun	The sequence of amino acids in a protein.	Changing one letter of the primary structure can change the whole shape.
+active site	noun	The pocket of an enzyme where the substrate binds and the reaction happens.	The drug fits the active site and blocks the enzyme.
+Michaelis–Menten kinetics	noun	The model of enzyme speed rising with substrate concentration up to a maximum, Vmax.	Michaelis–Menten kinetics gives a Km of 2 mM for this enzyme.
+motor protein	noun	A molecular machine that converts ATP energy into movement along a filament, such as myosin or kinesin.	Kinesin is a motor protein that carries cargo along microtubules.
+cytoskeleton	noun	The network of protein filaments that gives a cell its shape and lets it move.	The cytoskeleton pulls chromosomes apart during division.
+actin	noun	A protein that forms thin filaments for cell movement and muscle contraction.	Myosin pulls on actin to contract muscle.
+microtubule	noun	A hollow protein tube that acts as a track for transport and forms the spindle.	Chemotherapy drugs like taxol freeze microtubules.
+cell adhesion	noun	How the body's living units attach to each other and to their surroundings.	Loss of cell adhesion lets tumour cells spread.
+extracellular matrix	noun	The network of proteins such as collagen outside cells that supports tissues.	Scaffolds for tissue engineering mimic the extracellular matrix.
+receptor	noun	A protein that binds a specific signal molecule and triggers a response.	Insulin binds its receptor on muscle cells.
+ligand	noun	A molecule that binds specifically to a receptor or protein.	Adrenaline is the ligand of the beta-adrenergic receptor.
+second messenger	noun	A small molecule inside a cell, such as cAMP or calcium, that relays a signal from a receptor.	cAMP is the second messenger for adrenaline.
+signalling pathway	noun	A chain of molecules that passes a message from a receptor to a response inside the cell.	The MAPK signalling pathway tells cells to divide.
+checkpoint	noun	A control point in the cell cycle that stops division if something is wrong.	The G1 checkpoint halts the cycle when DNA is damaged.
+oncogene	noun	A mutated gene that drives uncontrolled cell division.	RAS is a common oncogene in pancreatic cancer.
+tumour suppressor	noun	A gene that normally restrains division; losing it can lead to cancer.	p53 is the most often mutated tumour suppressor.
+apoptosis	noun	Programmed cell death: an orderly self-destruction that removes unwanted or damaged cells.	Apoptosis sculpts the fingers in the embryo.
+senescence	noun	A state where cells permanently stop dividing but stay alive, linked to ageing.	Short telomeres trigger senescence.
+telomere	noun	A repeated DNA cap at the end of a chromosome that shortens with each division.	Telomere length is a marker of cellular ageing.
+stem cell	noun	An unspecialised body unit that can renew itself and turn into specialised types.	Bone marrow transplants work because they contain stem cells.
+pluripotent	adjective	Able to become any cell type of the body.	Embryonic stem cells are pluripotent.
+induced pluripotent stem cell	noun	An adult skin or blood sample reprogrammed back to an embryo-like state that can become any tissue type, called iPSC.	Each induced pluripotent stem cell line here was made from a patient's skin.
+differentiation	noun	The process by which a cell becomes specialised for a job.	Differentiation turns stem cells into heart muscle.
+regenerative medicine	noun	Repairing or replacing damaged tissues and organs using cells, materials and growth factors.	Regenerative medicine grew a new bladder from the patient's cells.
+recombinant DNA	noun	Genetic material made by joining pieces from different sources in the lab.	Insulin for diabetics is made with recombinant DNA in bacteria.
+restriction enzyme	noun	A bacterial protein tool that cuts DNA at a specific short sequence.	EcoRI is a restriction enzyme that cuts at GAATTC.
+plasmid	noun	A small circular DNA molecule in bacteria, used as a vector to carry genes.	The gene was inserted into a plasmid and put into E. coli.
+vector	noun	A DNA carrier, such as a plasmid or virus, used to deliver a gene into cells.	An adenovirus vector delivers the gene therapy.
+cloning	noun	Making many identical copies of a DNA fragment, a cell or an organism.	Gene cloning produced enough DNA to sequence.
+CRISPR–Cas9	noun	A genome-editing tool in which a guide RNA leads a cutting enzyme to a chosen DNA site.	CRISPR–Cas9 corrected the mutation in the patient's blood cells.
+guide RNA	noun	A short strand of nucleic acid that matches the target DNA and directs an editing enzyme to it.	The guide RNA was designed to match exon 3.
+gene therapy	noun	Treating disease by adding, replacing or editing pieces of DNA in a patient's cells.	Gene therapy restored sight in some patients with inherited blindness.
+DNA sequencing	noun	Finding the order of bases (A, C, G, T) in a strand of genetic material.	DNA sequencing of the tumour found three mutations.
+bioinformatics	noun	Using computers and statistics to store and analyse biological data such as DNA sequences.	Bioinformatics found the gene in a database of millions.
+sequence alignment	noun	Lining up DNA or protein strings letter by letter to find regions that match.	Sequence alignment showed the virus is 96% identical to a bat virus.
+BLAST	noun	A widely used program that searches databases for sequences similar to a query.	A BLAST search identified the bacterium from its 16S gene.
