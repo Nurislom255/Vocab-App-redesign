@@ -1,0 +1,64 @@
+# Chemistry for Engineers (BE year 1, semester 2).
+# Words from the syllabus weeks: measurement, atoms, periodic trends, bonding, shape and forces, stoichiometry, solutions and gases, thermochemistry, kinetics, equilibrium, acids and buffers, electrochemistry, organic chemistry, polymers and biomolecules.
+# word	part of speech	definition	example
+significant figures	noun	The digits in a measured value that are known reliably, plus one estimated digit.	0.0250 g has three significant figures.
+atom	noun	The smallest unit of an element, made of a nucleus of protons and neutrons with electrons around it.	A carbon atom has six protons.
+proton	noun	A positively charged particle in the nucleus; their number defines the element.	Oxygen has eight protons in every nucleus.
+neutron	noun	An uncharged particle in the nucleus with about the same mass as a proton.	Carbon-14 has two more neutrons than carbon-12.
+electron	noun	A tiny negatively charged particle that moves around the nucleus and takes part in bonding.	Sodium easily loses its single outer electron.
+isotope	noun	An atom of an element with a different number of neutrons, so a different mass.	Iodine-131 is a radioactive isotope used to treat thyroid disease.
+electron configuration	noun	How an atom's negative particles are arranged in shells and orbitals, such as 1s² 2s² 2p⁶.	The electron configuration of sodium ends in 3s¹.
+orbital	noun	A region around a nucleus where an electron is likely to be found; each holds up to two electrons.	A p subshell has three orbitals.
+valence electrons	noun	The negative particles in the outermost shell of an atom, which take part in bonding.	Carbon has four valence electrons, so it forms four bonds.
+periodic table	noun	The chart of all elements in order of atomic number, arranged so similar elements are in the same column.	Fluorine sits at the top right of the periodic table.
+periodic trend	noun	A regular change in a property, such as atomic radius, across a row or down a column of the element chart.	Ionisation energy rising across a row is a periodic trend.
+ionisation energy	noun	The work needed to pull the outermost negative particle off an atom in the gas phase.	Noble gases have very high ionisation energy.
+electronegativity	noun	How strongly an atom pulls a shared bonding pair towards itself.	Fluorine has the highest electronegativity of all elements.
+ion	noun	An atom or group of atoms with an electric charge because it has gained or lost electrons.	Blood plasma contains sodium and chloride ions.
+ionic bond	noun	The attraction between oppositely charged particles formed when electrons are transferred.	Table salt is held together by ionic bonds between Na⁺ and Cl⁻.
+covalent bond	noun	A link between two atoms that share a pair of electrons.	The two hydrogen atoms in H₂ share a covalent bond.
+metallic bond	noun	The attraction in solids like copper and iron between positive ions and a sea of free-moving negative particles.	Metallic bonds let copper conduct electricity.
+Lewis structure	noun	A diagram of a molecule showing bonds as lines and unshared electron pairs as dots.	The Lewis structure of water shows two lone pairs on oxygen.
+lone pair	noun	Two outer electrons on an atom that are not shared in a bond.	The lone pair on nitrogen makes ammonia a base.
+VSEPR	noun	Valence shell electron pair repulsion: electron pairs around an atom spread out as far as possible, which sets the molecule's shape.	VSEPR predicts that methane is tetrahedral.
+polarity	noun	An uneven spread of charge in a molecule, giving it a slightly positive and a slightly negative end.	The polarity of water lets it dissolve salts.
+hydrogen bond	noun	A strong attraction between an H attached to N, O or F and a lone pair on another N, O or F.	Hydrogen bonds hold the two strands of DNA together.
+intermolecular forces	noun	The attractions between separate molecules, which decide boiling points and solubility.	Weak intermolecular forces make methane a gas at room temperature.
+mole	noun	The amount of substance containing 6.022 × 10²³ particles.	One mole of glucose weighs 180 g.
+molar mass	noun	The weight in grams of one mole of a substance.	The molar mass of water is 18 g/mol.
+stoichiometry	noun	Using a balanced equation to calculate the amounts of reactants and products.	Stoichiometry tells us 2 mol of H₂ react with 1 mol of O₂.
+balanced equation	noun	A reaction written so the same number of each kind of atom appears on both sides.	CH₄ + 2O₂ → CO₂ + 2H₂O is a balanced equation.
+limiting reagent	noun	The reactant that runs out first and so decides how much product forms.	With too little oxygen, oxygen is the limiting reagent.
+yield	noun	The amount of product actually obtained, often given as a percentage of the most that could form.	The synthesis gave a 78% yield of aspirin.
+concentration	noun	How much solute is dissolved in a given volume of solution, often in mol/L.	Normal blood glucose concentration is about 5 mmol/L.
+molarity	noun	Moles of solute per litre of solution, written M.	A 0.9% saline drip has a molarity of about 0.15 M.
+dilution	noun	Adding solvent to lower a solution's concentration, using C₁V₁ = C₂V₂.	The nurse prepared the dose by dilution of the stock solution.
+ideal gas law	noun	PV = nRT: links pressure, volume, amount and temperature for air-like substances.	The ideal gas law predicts the volume of oxygen in a cylinder.
+partial pressure	noun	The share of a mixture's total force per area that comes from one of its gases alone.	The partial pressure of oxygen in the lungs is about 100 mmHg.
+enthalpy	noun	The heat content of a system; its change ΔH is the heat taken in or given out at constant pressure.	Burning glucose has a large negative change in enthalpy.
+exothermic	adjective	Giving out heat to the surroundings (ΔH < 0).	Combustion is exothermic.
+endothermic	adjective	Taking in heat from the surroundings (ΔH > 0).	Cold packs use an endothermic dissolving process.
+Hess's law	noun	The total heat change of a reaction is the same whichever route of steps it takes.	Using Hess's law, we add the enthalpies of two steps to get the overall one.
+calorimetry	noun	Measuring heat changes in a reaction from a temperature change in an insulated container.	Calorimetry shows the energy content of food.
+reaction rate	noun	How fast starting substances turn into products, measured as concentration change per second.	Raising the temperature increases the reaction rate.
+rate law	noun	An equation linking how fast a reaction goes to the concentrations of its reactants, such as k[A]².	The rate law shows the reaction is second order in A.
+activation energy	noun	The height of the barrier, in kJ/mol, that colliding particles must get over for a reaction to happen.	A catalyst lowers the activation energy.
+catalyst	noun	A substance that speeds up a reaction without being used up.	Platinum is the catalyst in a car's exhaust converter.
+enzyme	noun	A protein that speeds up a specific reaction in living cells.	The enzyme amylase breaks starch into sugar.
+equilibrium	noun	The state in a reversible reaction where the forward and backward rates are equal, so amounts stay constant.	At equilibrium, CO₂ dissolves in blood as fast as it leaves.
+equilibrium constant	noun	K: the ratio of product to reactant concentrations at balance, each raised to its coefficient.	A large equilibrium constant means mostly products.
+Le Chatelier's principle	noun	When conditions change, a reacting mixture at balance shifts to oppose the change.	By Le Chatelier's principle, adding CO₂ to blood makes it more acidic.
+acid	noun	A substance that donates hydrogen ions (H⁺) in water.	Stomach juice contains hydrochloric acid.
+base	noun	A substance that accepts H⁺ ions or releases OH⁻ in water.	Ammonia is a weak base.
+pH	noun	A scale for acidity, minus the log of the H⁺ concentration; 7 is neutral.	Normal blood pH is 7.35 to 7.45.
+pKa	noun	Minus the log of an acid's dissociation constant; the lower it is, the stronger the acid.	Acetic acid has a pKa of 4.76.
+buffer	noun	A solution of a weak acid and its partner base that resists changes in pH.	The bicarbonate buffer keeps blood pH steady.
+titration	noun	Adding a solution of known concentration until a reaction is complete, to find an unknown concentration.	Titration with NaOH measured the acid in the sample.
+redox reaction	noun	A change where electrons move from one substance (oxidised) to another (reduced).	Rusting of iron is a redox reaction.
+galvanic cell	noun	A device that turns a spontaneous electron-transfer reaction into electric current.	A zinc-copper galvanic cell gives about 1.1 V.
+electrode	noun	A conductor where charge enters or leaves a solution in a battery or sensor.	The glucose sensor's electrode is coated with an enzyme.
+Nernst equation	noun	Gives a cell's voltage at any concentration from its standard voltage.	The Nernst equation explains the resting voltage across a nerve membrane.
+functional group	noun	A set of atoms in an organic molecule that gives it typical reactions, such as –OH or –COOH.	Alcohols share the –OH functional group.
+isomer	noun	A compound with the same formula as another but a different arrangement of atoms.	Glucose and fructose are isomers, both C₆H₁₂O₆.
+polymer	noun	A large molecule made of many repeating small units joined in a chain.	Polyethylene is a polymer of ethene units.
+monomer	noun	A small molecule that can join with others like it to form a long chain.	Amino acids are the monomers of proteins.
