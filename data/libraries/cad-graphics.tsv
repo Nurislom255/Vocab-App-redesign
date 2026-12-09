@@ -1,0 +1,61 @@
+# Computer Aided Engineering Graphics (BE and IE year 1, semester 2).
+# Words from the syllabus weeks: CAD basics, sketching, features, patterns, design intent, assemblies, drawings from models, GD&T in CAD, sheet metal and surfaces, simulation and rendering, prototyping.
+# word	part of speech	definition	example
+CAD	noun	Computer-aided design: software for making precise 2D drawings and 3D models of parts.	The whole bracket was designed in CAD before any metal was cut.
+parametric modelling	noun	Building a 3D part from features driven by sizes and rules, so changing one number updates the whole shape.	With parametric modelling, making the bottle 10 mm taller takes one edit.
+direct modelling	noun	Changing a 3D shape by pushing and pulling its faces, with no history of steps behind it.	Direct modelling is handy for quick edits to an imported STEP file.
+feature tree	noun	The ordered list of steps (sketches, extrusions, holes) that built a part, shown at the side of the screen.	Rolling back the feature tree shows the part before the fillets were added.
+sketch	noun	A 2D outline drawn on a plane that a solid is built from.	Every solid starts as a sketch of lines and arcs on a plane.
+sketch plane	noun	The flat surface or face on which a 2D outline is drawn before it becomes 3D.	Pick the top face of the block as the sketch plane for the boss.
+geometric relation	noun	A rule between sketch entities, such as parallel, perpendicular, tangent or equal, that holds when sizes change.	A geometric relation keeps the two slots the same length.
+fully defined	adjective	Describes an outline whose every line and point is fixed by sizes or rules, so it cannot change by accident.	The software turns the outline black once it is fully defined.
+under-defined	adjective	Describes an outline that can still move because some sizes or rules are missing.	Dragging a corner showed the profile was under-defined.
+design intent	noun	The way a model is built so it changes sensibly, keeping its creator's purpose when sizes are edited.	Good design intent keeps the hole centred however wide the plate becomes.
+extrude	verb	To turn a flat outline into a solid by pushing it straight out a set distance.	Extrude the rectangle 20 mm to make the base plate.
+cut	noun	A step that removes material from a solid, the opposite of adding a boss.	A circular cut through the plate makes the bolt hole.
+revolve	verb	To make a solid by spinning a profile around an axis.	Revolve the half profile 360° to model the pulley.
+reference plane	noun	An extra flat construction surface placed where you need to draw or mirror, not part of the solid.	A reference plane 30 mm above the base holds the second sketch.
+sweep	noun	A solid made by moving a profile along a path curve.	A circle moved along a helix with a sweep makes a spring.
+loft	noun	A solid that blends smoothly between two or more cross-section profiles.	The bottle neck is a loft from a circle to a smaller square.
+shell	noun	A step that hollows out a solid, leaving walls of a chosen thickness.	A 2 mm shell turns the solid box into an enclosure.
+rib	noun	A thin wall added to stiffen a part without adding much weight.	Three ribs keep the plastic bracket from bending.
+draft	noun	A small taper on faces so a moulded or cast part can be pulled out of its mould.	Add 2° of draft to every vertical face of the injection-moulded case.
+linear pattern	noun	Copies of a feature repeated in a straight row at equal spacing.	A linear pattern places eight vent slots 5 mm apart.
+circular pattern	noun	Copies of a feature repeated evenly around an axis.	A circular pattern puts six bolt holes around the flange.
+mirror	verb	To copy a feature or body across a plane so the two halves are symmetric.	Model one half of the handle and mirror it.
+fillet	noun	A rounded edge or inside corner of a given radius.	A 3 mm fillet removes the sharp edge that could cut a hand.
+chamfer	noun	A flat angled cut that bevels a sharp edge, often at 45°.	A 1 mm chamfer helps the shaft slide into the hole.
+global variable	noun	A named value used by many sizes in a model, so one change updates them all.	The global variable wall = 2 drives every wall thickness.
+configuration	noun	One version of a part inside the same file, such as a short and a long bolt.	The screw file has a configuration for each length from 10 to 50 mm.
+design table	noun	A spreadsheet inside a model that lists the sizes for each version of a part.	The design table makes 12 bracket sizes from one model.
+assembly	noun	A CAD file that puts several parts together in their working positions.	The assembly of the vice has a body, jaw, screw and handle.
+component	noun	One part or subassembly placed inside a larger model.	Insert the bearing as a component and fix it to the housing.
+bottom-up	adjective	Describes building each part on its own first and then bringing them together.	For the gearbox we used a bottom-up approach with standard bearings.
+mate	noun	A rule that positions two parts relative to each other, such as coincident, concentric or parallel faces.	A concentric mate lines the pin up with the hole.
+concentric	adjective	Sharing the same centre or axis.	The shaft and the bearing must be concentric.
+degrees of freedom	noun	The independent ways a part can still move: up to three slides and three rotations.	After two mates, the wheel has one of its degrees of freedom left: spinning.
+interference detection	noun	A check that finds places where parts in an assembly overlap.	Interference detection showed the lid hit the hinge pin.
+motion study	noun	An animation that moves an assembly through its range to check that it works.	The motion study proved the gripper closes fully.
+drawing sheet	noun	A 2D page generated from a 3D model, with views, sizes and a title block.	The drawing sheet updates automatically when the part changes.
+annotation	noun	A note, symbol or size added to a generated 2D sheet.	Add an annotation for the thread size on the side view.
+feature control frame	noun	A boxed GD&T symbol that states a geometric tolerance and its datums.	The feature control frame says the hole position is within 0.1 mm of datums A and B.
+sheet metal	noun	Thin flat steel or aluminium that is cut and bent to make parts like brackets and enclosures.	The computer case is made from 1 mm sheet metal.
+bend radius	noun	How sharply a thin plate is folded, measured as the inside curve's size.	A bend radius smaller than the sheet thickness may crack the steel.
+flat pattern	noun	The unfolded outline of a bent metal part, used to cut the blank.	The laser cutter works from the flat pattern.
+surface modelling	noun	Building shapes from zero-thickness skins, used for smooth free-form products.	The mouse shell was shaped with surface modelling.
+finite element analysis	noun	Splitting a part into many small pieces to calculate stresses and deformation under loads, called FEA.	Finite element analysis showed the highest stress at the inside corner.
+mesh	noun	The network of small elements a part is divided into for simulation.	A finer mesh near the hole gives more accurate stresses.
+von Mises stress	noun	One combined value of the internal forces per area, used to predict when a ductile material will yield.	The peak von Mises stress was 120 MPa, below steel's yield strength.
+factor of safety	noun	Material strength divided by the stress in use; above 1 means the part should hold.	A factor of safety of 2.5 is enough for the handle.
+rendering	noun	A photorealistic image of a model with materials, light and shadows.	The client approved the design from a rendering before any prototype existed.
+STL	noun	A file format that stores a 3D shape as a mesh of triangles, used for 3D printing.	Export the part as STL and send it to the printer.
+3D printing	noun	Making a part layer by layer from a digital model, also called additive manufacturing.	3D printing produced the splint overnight.
+slicer	noun	Software that cuts a 3D model into layers and writes the printer's instructions.	The slicer estimated four hours and 30 g of filament.
+infill	noun	The internal pattern that fills the inside of a 3D-printed part.	20% infill keeps the part light but stiff enough.
+support structure	noun	Temporary material printed under overhangs and removed afterwards.	The overhanging lip needed a support structure.
+rapid prototyping	noun	Quickly making physical models from CAD to test form, fit and function.	Rapid prototyping let us try five grip shapes in one week.
+design for manufacture	noun	Shaping parts so they are easy and cheap to produce with the chosen process.	Design for manufacture removed an undercut that the mould could not release.
+file format	noun	The way data is organised when saved, such as native, STEP or STL.	STEP is a neutral file format any CAD program can open.
+STEP	noun	A neutral CAD file type that keeps exact solid geometry between different programs.	The supplier sent the motor as a STEP model.
+origin	noun	The fixed 0,0,0 point and its three planes that every model is built around.	Centre the first outline on the origin to make mirroring easy.
+boss	noun	A raised feature, often cylindrical, added to a part to hold a screw or locate another part.	Each screw goes into a boss moulded inside the case.
