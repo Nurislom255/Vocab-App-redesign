@@ -1,0 +1,63 @@
+# Introduction to Biomedical Engineering and Programming (BE year 1, semester 1).
+# Words from the syllabus weeks: the field, design, Python with biomedical data, signals, imaging, biomaterials, regulation.
+# word	part of speech	definition	example
+bioengineering	noun	The use of engineering ideas and tools to solve problems in biology and medicine.	Bioengineering brought us artificial hearts and insulin pumps.
+medical device	noun	An instrument, machine or implant used to diagnose, prevent or treat a disease.	A blood glucose meter is a simple medical device.
+subfield	noun	A smaller, more specialised area within a larger field of study.	Biomechanics is a subfield of biomedical engineering.
+tissue engineering	noun	Growing living cells on a support structure to repair or replace parts of the body.	Tissue engineering may one day produce replacement skin for burn patients.
+biomechanics	noun	The study of forces and movement in living bodies, such as joints, muscles and bones.	Biomechanics explains why running shoes reduce the load on the knees.
+biomaterial	noun	A material designed to be placed in or on the body without harming it.	Titanium is a common biomaterial for hip implants.
+needs finding	noun	The first design step: observing patients and clinicians to discover a real problem worth solving.	Needs finding in the ward showed that nurses lost time untangling sensor cables.
+design process	noun	The repeated cycle of defining a problem, generating ideas, building prototypes, testing and improving.	The design process for the prosthetic hand went through six prototypes.
+prototype	noun	An early working model built to test an idea before the final product is made.	The team 3D-printed a prototype of the splint to check its fit.
+pacemaker	noun	A small implanted device that sends electrical pulses to keep the heart beating at a normal rate.	Her pacemaker fires only when her heart rate drops below 50 beats per minute.
+prosthesis	noun	An artificial body part, such as a leg or hand, that replaces a missing one.	The runner trained for months with a carbon-fibre prosthesis.
+variable	noun	A name in a program that stores a value which can be read or changed later.	The variable heart_rate holds the latest reading in beats per minute.
+data type	noun	The kind of value something holds, such as a whole number, a decimal number or text.	Python stores 72 as an int and 36.6 as a float, two different data types.
+integer	noun	A whole number with no fractional part, called int in Python.	A patient's age is usually stored as an integer.
+float	noun	A number with a decimal point, used in Python for measurements like 36.6.	Body temperature is read in as a float.
+string	noun	A piece of text in a program, written between quotation marks.	The patient's name, "Ana Kim", is a string.
+boolean	noun	A value that can only be True or False.	The boolean is_fasting decides which glucose range to use.
+operator	noun	A symbol such as +, *, == or and that combines or compares values.	The ** operator raises a number to a power, as in height ** 2.
+type conversion	noun	Changing a value from one kind to another, such as text "70" into the number 70.	input() returns text, so type conversion with float() is needed before any math.
+input	noun	Data a program receives, for example what the user types at the keyboard.	The BMI calculator asks for weight and height as input.
+body mass index	noun	A person's weight in kilograms divided by the square of their height in metres.	A body mass index of 22 falls in the normal range.
+dosage	noun	The amount of a medicine to give and how often, often worked out from body weight.	The program computes the dosage as 5 mg for every kilogram of body weight.
+conditional statement	noun	Code that runs only when a test is true, written with if, elif and else in Python.	A conditional statement labels a reading above 140/90 as high blood pressure.
+blood pressure	noun	The force of circulating fluid against artery walls, given as two numbers: during and between heartbeats.	A blood pressure of 120/80 mmHg is considered normal.
+loop	noun	Code that repeats a block of instructions, either for each item or while a test stays true.	A loop goes through every reading and counts the ones above 100.
+iterate	verb	To go through items one at a time, doing the same steps for each.	The program iterates over the week's heart rate readings to find the highest.
+function	noun	A named block of code that takes inputs, does a job and can give back a result.	A function called bmi(weight, height) returns the body mass index.
+parameter	noun	A name in a function's definition that receives a value when the function is called.	In def dose(weight), weight is a parameter.
+return value	noun	The result a function gives back to the code that called it.	The return value of max(readings) is the largest reading.
+modular	adjective	Built from small separate parts that each do one job and can be reused.	Modular code keeps the filtering, the peak finding and the plotting in separate functions.
+list	noun	An ordered collection of values in Python, written in square brackets.	The heart rates from the night shift are kept in a list.
+index	noun	The position number of an item in an ordered collection; in Python the first position is 0.	readings[0] uses index 0 to get the first value.
+slicing	noun	Taking a part of an ordered collection with start and end positions, as in readings[2:5].	Slicing readings[-10:] gives the last ten values.
+array	noun	A grid of numbers of one type that NumPy can process all at once.	The ECG recording is loaded into a NumPy array of 5000 samples.
+vectorised	adjective	Done on a whole set of numbers in one step instead of one number at a time in a loop.	A vectorised line like volts * 1000 converts every sample to millivolts.
+plot	verb	To draw data as a graph.	We plot the ECG against time to see each heartbeat.
+CSV file	noun	Plain text where each line is a row and commas separate the columns.	The clinic exports patient records as a CSV file.
+DataFrame	noun	A table of rows and named columns in the pandas library.	After loading, the DataFrame has columns for age, weight and diagnosis.
+data cleaning	noun	Fixing or removing wrong, missing or duplicated values before analysis.	Data cleaning removed heart rates of 0 recorded when a sensor fell off.
+missing value	noun	An empty entry in a dataset where a measurement was not recorded.	pandas shows a missing value as NaN.
+electrocardiogram	noun	A recording of the heart's electrical activity over time, called an ECG.	The electrocardiogram showed a regular rhythm at 75 beats per minute.
+signal	noun	A quantity measured over time, such as voltage from electrodes on the skin.	An EEG signal is much weaker than an ECG.
+sampling rate	noun	How many measurements are taken each second, in hertz.	At a sampling rate of 250 Hz, ten seconds of ECG gives 2500 samples.
+peak	noun	A point where a signal is higher than the points just before and after it.	Each tall peak in the ECG marks one heartbeat.
+heart rate	noun	How many times the pulse beats in one minute.	Sixty peaks in one minute means a heart rate of 60.
+medical imaging	noun	Making pictures of the inside of the body to diagnose and monitor disease.	Medical imaging lets doctors see a fracture without surgery.
+pixel	noun	One small square of a digital picture, stored as a number for its brightness or colour.	A 512 by 512 scan has 262,144 pixels.
+X-ray	noun	High-energy radiation that passes through soft tissue but is blocked by bone, used to make images.	The X-ray showed a clean break in the wrist.
+computed tomography	noun	A scan that combines many X-ray images from different angles into slices of the body, called CT.	Computed tomography gives a 3D view of the injured skull.
+magnetic resonance imaging	noun	A scan that uses a very strong field and radio waves to picture soft tissue, called MRI.	Magnetic resonance imaging is preferred for brain and knee ligaments.
+ultrasound	noun	Sound waves too high for humans to hear, used to make live images of organs and babies.	Ultrasound is safe in pregnancy because it uses no radiation.
+biocompatibility	noun	The ability of a material to work in the body without causing a harmful reaction.	Good biocompatibility is the first requirement for any implant.
+implant	noun	A device placed inside the body by surgery, such as an artificial joint.	The knee implant is made of cobalt-chrome and plastic.
+load	noun	A force acting on a structure or part of the body.	Climbing stairs puts a load of several times body weight on the knee.
+regulation	noun	Official rules a product must meet before it can be sold and used.	Regulation requires every new heart valve to pass clinical testing.
+device class	noun	A risk level (I, II or III) that decides how strictly a medical product is checked.	A tongue depressor is device class I; a pacemaker is class III.
+clinical trial	noun	A planned study on volunteers to test whether a treatment or device is safe and works.	The new stent entered a clinical trial with 300 patients.
+CE marking	noun	The sign showing a product meets European Union safety rules and can be sold there.	The glucose meter received CE marking before its launch in Europe.
+informed consent	noun	A patient's voluntary agreement after being told the risks and benefits of a procedure or study.	No volunteer joins the study without signing informed consent.
+patient privacy	noun	Keeping a person's health information safe from anyone who should not see it.	Patient privacy means removing names before sharing the dataset.

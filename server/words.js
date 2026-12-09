@@ -42,7 +42,9 @@ const EXTRA = fs.existsSync(EXTRA_FILE) ? JSON.parse(fs.readFileSync(EXTRA_FILE,
 const WORDS = new Map();          // uuid -> word
 const BY_TEXT = new Map();        // lower-case text -> [uuid, ...]
 
-for (const [uuid, w] of [...Object.entries(RAW), ...Object.entries(EXTRA).map(([u, w]) => [u, { ...w, extra: true }])]) {
+// The newer course libraries are written as files, one per course (server/libraries.js).
+const LIBRARIES = require("./libraries").loadAll(SUBJECT_BY_ID);
+for (const [uuid, w] of [...Object.entries(RAW), ...Object.entries(LIBRARIES), ...Object.entries(EXTRA).map(([u, w]) => [u, { ...w, extra: true }])]) {
   const subject = w.topic ? SUBJECT_BY_NAME.get(w.topic) : null;
   const word = {
     uuid,
