@@ -71,6 +71,7 @@ const routes = [
   ["POST", "/api/register", true, (u, b) => ({ user: P.publicUser(P.register(u, b.username, b.password, b.name)) })],
   ["POST", "/api/logout", true, (u, b, url, req) => { P.logout(tokenOf(req, url)); return { ok: true }; }],
   ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
+  ["POST", "/api/account/password", true, (u, b, url, req) => ({ ok: true, signedOut: P.changePassword(u, tokenOf(req, url), b.current, b.next) })],
   ["POST", "/api/account/clear", true, (u, b) => ({ user: P.publicUser(P.clearData(u, b)) })],
   ["POST", "/api/account/delete", true, (u, b) => { removeFromGames(u); P.deleteAccount(u, b); return { ok: true }; }],
   ["GET", "/api/username-check", true, (u, b, url) => P.checkUsername(url.searchParams.get("u"))],

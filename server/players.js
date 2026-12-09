@@ -111,6 +111,19 @@ function confirmAction(u, b, word) {
   if (!crypto.timingSafeEqual(given, Buffer.from(u.pass_hash, "hex"))) throw new UserError("That password isn't right.");
 }
 
+// Settings → Change password. Needs the current password; signs out every other device (this one stays signed in).
+function changePassword(u, token, current, next) {
+  if (u.is_guest) throw new UserError("Create an account first. Guests have no password.");
+  const given = Buffer.from(hashPassword(String(current || ""), u.salt), "hex");
+  if (!crypto.timingSafeEqual(given, Buffer.from(u.pass_hash, "hex"))) throw new UserError("Your current password isn't right.");
+  const pw = String(next || "");
+  if (pw.length < 6) throw new UserError("Use a new password with at least 6 characters.");
+  if (pw === String(current)) throw new UserError("Choose a password different from the current one.");
+  const salt = crypto.randomBytes(16).toString("hex");
+  run("UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?", hashPassword(pw, salt), salt, u.id);
+  return run("DELETE FROM sessions WHERE user_id = ? AND token != ?", u.id, String(token)).changes;
+}
+
 // Back to a new account: progress, XP, rating, coins, unlocked libraries and saved words go. The login, name,
 // major and settings stay. With no libraries the app asks for the two free ones again.
 function clearData(u, b) {
@@ -606,7 +619,7 @@ function accuracy(userId) {
 }
 
 module.exports = {
-  UserError, createGuest, register, checkUsername, setName, login, logout, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, getUser, publicUser, setMajor,
+  UserError, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
   recordGame, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
