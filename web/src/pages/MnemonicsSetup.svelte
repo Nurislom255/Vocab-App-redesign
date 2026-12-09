@@ -79,10 +79,13 @@
       <ul>
         <li>Everyone studies the <b>same words</b>, then recalls at their own pace. <b>Most right answers wins</b>; on a tie, the lower total answer time.</li>
         <li><b>Random players</b> always get general words and play the mode you picked. With <b>friends</b>, the host picks. Bots fill empty seats.</li>
+        <li>Your <b>rating</b> only changes in games with <b>random players</b>.</li>
+        <li><b>Different levels?</b> Most words come from the less advanced player's level, points depend on how hard a word is for you (×0.5 well below your level, up to ×1.5 above it), and <b>most points</b> wins instead of most right answers.</li>
       </ul>
       <h3>Rewards</h3>
       <ul>
         <li><b>XP</b> = your points (with others, plus 40 · 30 · 20 · 10 for places 1–4). <b>Coins</b> = XP ÷ 10.</li>
+        <li>Beat your own best score in this mode: <b>+20 XP</b>.</li>
         <li>If you've mastered almost all of the words you picked, the game gives <b>no coins or XP</b>. Leaving before the end gives nothing.</li>
       </ul>
     </RulesInfo></h1>

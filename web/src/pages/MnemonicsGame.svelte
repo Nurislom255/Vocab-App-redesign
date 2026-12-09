@@ -217,6 +217,8 @@
           {/if}
           {#if mine.ratingChange}<div><b class:up={mine.ratingChange > 0}>{mine.ratingChange > 0 ? "+" : ""}{mine.ratingChange}</b><span>rating</span></div>{/if}
         </div>
+        {#if mine.personalBest}<p class="best-note"><Icon name="star" size={16} />New personal best! +20 XP</p>{/if}
+        {#if room.levelAdjusted}<p class="muted small level-note">Players here have different levels, so points were adjusted to each player's level.</p>{/if}
         {#if mine.replay}<p class="replay-note small">No coins or XP: you had already mastered almost all of {room.words.label}. Pick other words for rewards.</p>{/if}
       {/if}
       {#if room.review}
@@ -512,4 +514,6 @@
     .opt { min-height: 52px; font-size: 1.08rem; }
     .code { font-size: 2.8rem; }
   }
+  .best-note { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0.6rem 0 0; font-weight: 600; color: var(--accent); }
+  .level-note { text-align: center; margin: 0.4rem 0 0; }
 </style>

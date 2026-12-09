@@ -13,6 +13,7 @@ const crypto = require("crypto");
 const W = require("./words");
 const P = require("./players");
 const R = require("./rooms");
+const V = require("./vocab");
 const { UserError } = P;
 const { wait, between, rand, group, now } = R;
 
@@ -79,7 +80,7 @@ function attempt(room, p, uuid, meaningId, ms) {
   if (right) {
     p.matched.add(uuid);
     p.correct++;
-    p.score += PAIR_POINTS[group(uuid)];
+    p.score += V.scaledPoints(room, p, uuid, PAIR_POINTS[group(uuid)]);
   } else {
     p.locked.add(uuid);
     p.wrong++;

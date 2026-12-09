@@ -68,7 +68,7 @@ function sources(user, need) {
 
 // A player's deck: unmastered words they haven't met in a game yet, then unmastered words they have met,
 // then mastered words to fill up.
-function wordPool(userId, src) {
+function wordPool(userId, src, mix = null) {
   const words = sourceWords(src);
   const mastered = P.masteredSet(userId);
   const text = (u) => W.WORDS.get(u).lower;
@@ -76,7 +76,8 @@ function wordPool(userId, src) {
   const tiers = [[], [], []];
   for (const u of words) tiers[mastered.has(u) ? 2 : met.has(text(u)) ? 1 : 0].push(u);
   // General words follow the player's level (see vocab.js); course words are all the player's to learn.
-  const weights = src.from === "general" ? V.levelWeights(userId) || V.EVEN : null;
+  // In a room of mixed levels the room's shared mix (vocab.js mixedWeights) replaces the player's own.
+  const weights = src.from === "general" ? mix || V.levelWeights(userId) || V.EVEN : null;
   const out = [];
   for (const t of tiers) {
     if (out.length >= POOL_SIZE) break;

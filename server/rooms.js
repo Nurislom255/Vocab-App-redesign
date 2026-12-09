@@ -17,6 +17,7 @@ const W = require("./words");
 const P = require("./players");
 const live = require("./live");
 const S = require("./wordsource");
+const V = require("./vocab");
 const { UserError } = P;
 
 const SPEED = Math.max(1, Number(process.env.GAME_SPEED) || 1);   // tests run the clocks faster
@@ -25,6 +26,7 @@ const SEATS = 4;
 const QUEUE_WAIT_MS = 10000;                     // then empty seats get bots
 const RANGE_START = 100, RANGE_PER_SECOND = 40;  // matchmaking skill window, widening while you wait
 const PLACE_XP = [40, 30, 20, 10];               // place bonus for games with others
+const BEST_XP = 20;                              // beating your own best score in this game and type
 const BOT_NAMES = ["Byte", "Pixel", "Turing", "Ada", "Kernel", "Lambda", "Nibble", "Vector", "Hopper", "Euler"];
 const now = () => Date.now();
 const rand = (n) => W.randomInt(n);
@@ -121,6 +123,7 @@ function createHub(game) {
   function view(room, viewerId) {
     const v = game.view(room, viewerId);
     v.words = { from: room.words.from, ids: room.words.ids, label: S.sourceLabel(room.words) };
+    v.levelAdjusted = !!room.scaled;
     if (v.replay === undefined) {
       const me = byId(room, viewerId);
       v.replay = room.kind === "random" ? false : room.phase === "lobby" ? S.isReplay(viewerId, room.words, game.need[room.mode]) : !!(me && me.replay);
@@ -133,10 +136,16 @@ function createHub(game) {
   function begin(room) {
     clearTimers(room);
     if (room.kind !== "solo") addBots(room);
+    // Players of different levels: words mostly from the weaker player's range, and points by how hard a word is
+    // for whoever answers it (vocab.js). Rooms of one level, and bot or solo games, stay as they were.
+    const people = humans(room);
+    for (const p of people) p.level = V.playerLevel(p.id);
+    room.scaled = people.length >= 2 && V.isMixed(people.map((p) => p.level));
+    room.mix = room.scaled ? V.mixedWeights(people.map((p) => p.level)) : null;
     for (const p of room.players) {
       p.score = 0; p.correct = 0;
       if (!p.bot) {
-        p.pool = S.wordPool(p.id, room.words);
+        p.pool = S.wordPool(p.id, room.words, room.mix);
         p.replay = room.kind !== "random" && S.isReplay(p.id, room.words, game.need[room.mode]);
       }
     }
@@ -147,7 +156,8 @@ function createHub(game) {
   }
 
   // Places, XP, coins and rating at the end. rank(p) orders the players (higher wins; the score unless the game
-  // says otherwise); tie(p) breaks ties (lower wins). XP = score (+ the place bonus with others); a replay gives nothing.
+  // says otherwise); tie(p) breaks ties (lower wins). XP = score (+ the place bonus with others, + BEST_XP for a new
+// personal best); a replay gives nothing.
   function finish(room, { rank = (p) => p.score, tie = () => 0, extra = () => ({}) } = {}) {
     clearTimers(room);
     const ranked = [...room.players].sort((a, b) => rank(b) - rank(a) || tie(a) - tie(b));
@@ -156,13 +166,16 @@ function createHub(game) {
       p.place = prev && rank(prev) === rank(p) && tie(prev) === tie(p) ? prev.place : i + 1;
     });
     const people = humans(room).filter((p) => !p.left);
-    const rated = room.kind !== "bots" && room.kind !== "solo" && people.length >= 2;
+    // Only games with random players change ratings; games with friends are for fun (XP and coins still count).
+    const rated = room.kind === "random" && people.length >= 2;
     const changes = rated ? P.ratingChanges(people.map((p) => ({ userId: p.id, rating: P.getUser(p.id).rating, place: p.place }))) : new Map();
     room.results = ranked.map((p) => {
       const r = { id: p.id, name: p.name, bot: p.bot, left: p.left, score: p.score, place: p.place, correct: p.correct, ...extra(p) };
       if (!p.bot && !p.left) {
         r.replay = !!p.replay;
         r.xp = p.replay ? 0 : Math.max(0, p.score) + (room.kind === "solo" ? 0 : PLACE_XP[p.place - 1]);
+        r.personalBest = !p.replay && P.personalBest(p.id, game.id + ":" + room.mode, Math.max(0, p.score));
+        if (r.personalBest) r.xp += BEST_XP;
         r.coins = Math.round(r.xp / 10);
         r.ratingChange = changes.get(p.id) || 0;
         P.recordGame(p.id, { mode: game.id, opponents: people.length >= 2 ? "people" : room.kind === "solo" ? "solo" : "bots",

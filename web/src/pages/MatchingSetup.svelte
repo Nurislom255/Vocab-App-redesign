@@ -68,10 +68,13 @@
       <ul>
         <li>Everyone gets the <b>same 10 pairs</b> on their own board and sees the others' progress live. Most points wins; on a tie, whoever finished first.</li>
         <li><b>Random players</b> always get general words, so anyone can be matched. With <b>friends</b>, the host picks the words. Bots fill empty seats.</li>
+        <li>Your <b>rating</b> only changes in games with <b>random players</b>.</li>
+        <li><b>Different levels?</b> Most words come from the less advanced player's level, and points depend on how hard a word is for you: ×0.5 well below your level, up to ×1.5 above it.</li>
       </ul>
     <h3>Rewards</h3>
     <ul>
       <li><b>XP</b> = your score (with others, plus 40 · 30 · 20 · 10 for places 1–4). <b>Coins</b> = XP ÷ 10.</li>
+      <li>Beat your own best score: <b>+20 XP</b>.</li>
       <li>If you've mastered almost all of the words you picked, you can still play, but the game gives <b>no coins or XP</b>. Setup tells you before you start.</li>
       <li>Leaving before the end gives nothing for that game.</li>
     </ul>

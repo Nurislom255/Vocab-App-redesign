@@ -11,6 +11,7 @@ const crypto = require("crypto");
 const W = require("./words");
 const P = require("./players");
 const R = require("./rooms");
+const V = require("./vocab");
 const { UserError } = P;
 
 // ---- Settings (starting values; tune after play-testing) ----
@@ -325,14 +326,14 @@ function finishQuestion(room) {
   const right = [...q.answers.entries()].filter(([, a]) => a.correct).sort((x, y) => x[1].ms - y[1].ms).map(([id]) => id);
   const thrower = q.throwerId ? byId(room, q.throwerId) : null;
   if (!thrower) {
-    right.slice(0, ORDER_POINTS.length).forEach((id, i) => add(id, ORDER_POINTS[i]));
+    right.slice(0, ORDER_POINTS.length).forEach((id, i) => add(id, V.scaledPoints(room, byId(room, id), q.uuid, ORDER_POINTS[i])));
     q.summary = right.length ? byId(room, right[0]).name + " was fastest." : "Nobody knew it.";
   } else if (q.power === "duel") {
     const t = byId(room, q.targetId);
     if (right.includes(t.id)) { add(t.id, DUEL_POINTS); q.summary = t.name + " won the duel."; }
     else { add(thrower.id, DUEL_POINTS); q.summary = thrower.name + " won the duel."; }
   } else if (right.length) {
-    right.slice(0, ORDER_POINTS.length).forEach((id, i) => add(id, ORDER_POINTS[i] + RISK_BONUS[g]));
+    right.slice(0, ORDER_POINTS.length).forEach((id, i) => add(id, V.scaledPoints(room, byId(room, id), q.uuid, ORDER_POINTS[i] + RISK_BONUS[g])));
     if (q.power === "safe") add(thrower.id, SAFE_POINTS);
     q.summary = byId(room, right[0]).name + " knew it first.";
   } else {

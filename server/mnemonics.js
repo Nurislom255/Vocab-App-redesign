@@ -68,8 +68,9 @@ function pickSet(room) {
   };
   if (room.words.from === "courses") add(room.humanPool);
   const general = S.sourceWords(room.words.from === "general" ? room.words : S.GENERAL_SOURCE);
-  add(V.pickByLevel(general.filter((u) => !known(u)), m.weights, m.words * 2));
-  add(V.pickByLevel(general, m.weights, m.words * 2));
+  const weights = room.mix || m.weights;          // players of different levels: the room's shared mix (rooms.js)
+  add(V.pickByLevel(general.filter((u) => !known(u)), weights, m.words * 2));
+  add(V.pickByLevel(general, weights, m.words * 2));
   return out;
 }
 
@@ -161,7 +162,7 @@ function answer(room, p, optionId, ms) {
   ms = Math.min(QUESTION_MS, Math.round(ms));
   let points = 0;
   if (right) {
-    points = LEVEL_POINTS[group(q.uuid)] + speedBonus(ms);
+    points = V.scaledPoints(room, p, q.uuid, LEVEL_POINTS[group(q.uuid)]) + speedBonus(ms);
     p.correct++;
     p.score += points;
   }
@@ -198,7 +199,8 @@ function endGame(room) {
     p.question = null;
   }
   hub.finish(room, {
-    rank: (p) => p.correct,
+    // Most right answers wins; with players of different levels, most points (which depend on each one's level).
+    rank: (p) => (room.scaled ? p.score : p.correct),
     tie: (p) => p.totalMs,
     extra: (p) => ({ total: room.set.length, timeMs: p.totalMs }),
   });

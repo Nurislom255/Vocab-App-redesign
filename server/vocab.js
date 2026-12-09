@@ -95,14 +95,52 @@ const EVEN = Object.fromEntries(LEVELS.map((l) => [l, 1]));
 // How often each level should come up in this player's general words, or null for the even A/B/C mix.
 // 60% at their level, 20% one easier, 20% one harder (shifted inward at A1 and C2).
 function levelWeights(userId) {
+  const i = playerLevel(userId);
+  return i === null ? null : band(i);
+}
+// The player's level as an index into LEVELS (the hardest level they know at least 70% of, kept one step inside
+// A1 and C2), or null with too few answers.
+function playerLevel(userId) {
   const { answered, by } = levelSkill(userId);
   if (answered < ADAPT_WORDS) return null;
   let i = 0;
   LEVELS.forEach((l, k) => { if (by[l].share >= COMFORT) i = k; });
-  i = Math.min(Math.max(i, 1), LEVELS.length - 2);   // always one level either side
+  return Math.min(Math.max(i, 1), LEVELS.length - 2);   // always one level either side
+}
+function band(i) {
   const w = Object.fromEntries(LEVELS.map((l) => [l, 0]));
   w[LEVELS[i - 1]] = 0.2; w[LEVELS[i]] = 0.6; w[LEVELS[i + 1]] = 0.2;
   return w;
+}
+
+// ---------------------------------------------------------------------------
+// Rooms with players of different levels (rooms.js). Fair for both: most words come from the weaker player's
+// range, and points depend on how hard a word is for the one who answers it.
+// ---------------------------------------------------------------------------
+// Levels of the humans in a room (null = not enough answers yet). Mixed = known levels at least one step apart.
+function isMixed(levels) {
+  const known = levels.filter((l) => l !== null);
+  return known.length >= 2 && Math.max(...known) - Math.min(...known) >= 1;
+}
+// Two thirds the weaker player's range, one third the stronger player's.
+function mixedWeights(levels) {
+  const known = levels.filter((l) => l !== null);
+  const weak = band(Math.min(...known)), strong = band(Math.max(...known));
+  return Object.fromEntries(LEVELS.map((l) => [l, (2 * weak[l] + strong[l]) / 3]));
+}
+// Points for a right answer, by the word's level against the answerer's: two or more levels below theirs ×0.5,
+// one below ×0.75, their level ×1, one above ×1.25, two or more above ×1.5. Words without a level, and players
+// without a level yet, get the base points.
+const FACTORS = { "-2": 0.5, "-1": 0.75, 0: 1, 1: 1.25, 2: 1.5 };
+function difficultyFactor(level, uuid) {
+  const wl = LEVELS.indexOf((W.WORDS.get(uuid) || {}).level);
+  if (level === null || level === undefined || wl < 0) return 1;
+  return FACTORS[Math.max(-2, Math.min(2, wl - level))];
+}
+// What a room's games call for each right answer. room.scaled is set when the room has humans of different levels.
+function scaledPoints(room, p, uuid, base) {
+  if (!room.scaled || p.bot) return base;
+  return Math.round(base * difficultyFactor(p.level, uuid));
 }
 
 // Up to n words from list, levels drawn by weight (a level with no words left gives its share to the others).
@@ -131,4 +169,5 @@ function pickByLevel(list, weights, n) {
   return out;
 }
 
-module.exports = { LEVELS, levelSkill, compute, saved, update, levelWeights, pickByLevel, EVEN };
+module.exports = { LEVELS, levelSkill, compute, saved, update, levelWeights, pickByLevel, EVEN, playerLevel, isMixed, mixedWeights,
+  difficultyFactor, scaledPoints };

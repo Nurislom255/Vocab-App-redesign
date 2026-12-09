@@ -171,6 +171,13 @@ db.exec(`
     n   INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (day, key)
   );
+  -- Each player's best score per game and type (cards:classic, matching:standard, ...), for "New personal best".
+  CREATE TABLE IF NOT EXISTS bests (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    game    TEXT    NOT NULL,
+    best    INTEGER NOT NULL,
+    PRIMARY KEY (user_id, game)
+  );
   -- Players with the app open, sampled every 5 minutes (kept 30 days).
   CREATE TABLE IF NOT EXISTS online_samples (
     at INTEGER PRIMARY KEY,

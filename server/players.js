@@ -132,7 +132,7 @@ function changePassword(u, token, current, next) {
 function clearData(u, b) {
   confirmAction(u, b, "CLEAR");
   transaction(() => {
-    for (const table of ["unlocks", "folders", "word_stats", "weekly_xp", "daily_xp", "lesson_answers", "lesson_tests", "games"]) {
+    for (const table of ["unlocks", "folders", "word_stats", "weekly_xp", "daily_xp", "lesson_answers", "lesson_tests", "games", "bests"]) {
       run("DELETE FROM " + table + " WHERE user_id = ?", u.id);     // saved_words go with their folders
     }
     run(`UPDATE users SET coins = 0, libraries_bought = 0, rating = 1000, games_played = 0, streak = 0, last_day = NULL,
@@ -499,6 +499,15 @@ function recordGame(userId, g) {
   if (g.ratingChange) run("UPDATE users SET rating = MAX(100, rating + ?) WHERE id = ?", g.ratingChange, userId);
 }
 
+// Personal best per game and type. Returns true when score beats an earlier best (the first game only sets it).
+function personalBest(userId, game, score) {
+  const row = one("SELECT best FROM bests WHERE user_id = ? AND game = ?", userId, game);
+  if (row && score <= row.best) return false;
+  run(`INSERT INTO bests (user_id, game, best) VALUES (?, ?, ?)
+       ON CONFLICT(user_id, game) DO UPDATE SET best = excluded.best`, userId, game, score);
+  return !!row && score > 0;
+}
+
 // Chess-style (Elo) rating between real players, ranked by place. Bots never count.
 function ratingChanges(results) {
   const K = 32;
@@ -667,5 +676,5 @@ module.exports = {
   UserError, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
-  recordGame, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
+  recordGame, personalBest, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
 };

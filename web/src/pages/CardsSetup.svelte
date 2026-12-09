@@ -86,11 +86,13 @@
       <h3>Players</h3>
       <ul>
         <li><b>Random players</b> always get general words and are matched by skill; bots fill empty seats after 10 seconds. With <b>friends</b>, the host picks the words.</li>
-        <li>Your <b>rating</b> only changes in games with two or more people.</li>
+        <li>Your <b>rating</b> only changes in games with <b>random players</b>. Games with friends don't change it.</li>
+        <li><b>Different levels?</b> Most words come from the less advanced player's level, and points depend on how hard a word is for you: ×0.5 well below your level, up to ×1.5 above it.</li>
       </ul>
     <h3>Rewards</h3>
     <ul>
       <li><b>XP</b> = your score plus 40 · 30 · 20 · 10 for places 1–4. <b>Coins</b> = XP ÷ 10.</li>
+      <li>Beat your own best score in this game type: <b>+20 XP</b>.</li>
       <li>If you've mastered almost all of the words you picked, you can still play, but the game gives <b>no coins or XP</b>. Setup tells you before you start.</li>
       <li>Leaving before the end gives nothing for that game.</li>
     </ul>
