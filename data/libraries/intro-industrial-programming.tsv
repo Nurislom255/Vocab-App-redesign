@@ -1,0 +1,60 @@
+# Introduction to Industrial Engineering and Programming (IE year 1, semester 1).
+# Words from the syllabus weeks: the field, systems, work study, Python with production data, KPIs, optimisation, queues, lean, quality, facilities.
+# word	part of speech	definition	example
+industrial engineering	noun	The field that designs and improves systems of people, machines, materials and information so work is done efficiently.	Industrial engineering cut the hospital's patient waiting time by a third.
+scientific management	noun	Frederick Taylor's approach of studying each task to find the one best way to do it.	Scientific management timed every shovel load at the Bethlehem steel works.
+assembly line	noun	A production setup where the product moves from station to station and each worker adds one part.	Ford's moving assembly line cut the time to build a Model T from 12 hours to 93 minutes.
+mass production	noun	Making very large numbers of identical goods with standard parts and fixed processes.	Mass production made cars affordable for ordinary families.
+system	noun	A set of connected parts that work together to turn inputs into outputs.	A factory is a system that turns steel, energy and labour into bicycles.
+systems thinking	noun	Looking at how all the parts of a whole affect each other, instead of fixing one part alone.	Systems thinking showed that the faster machine only made the queue at packing longer.
+productivity	noun	Output divided by input, such as units made per worker-hour.	Productivity rose from 40 to 50 units per worker-hour after the new layout.
+flow chart	noun	A diagram of the steps of a process using standard symbols connected by arrows.	The flow chart showed three inspections where one would do.
+work study	noun	The systematic examination of how a job is done, to improve the method and set a fair time for it.	A work study of the packing line found that workers walked 2 km a shift.
+method study	noun	Recording and analysing the steps of a job to find an easier, faster or safer way.	Method study moved the parts bin within arm's reach of the operator.
+time study	noun	Timing a trained worker with a stopwatch over many cycles to find how long a task takes.	The time study recorded 30 cycles of fitting the wheel.
+standard time	noun	How long a qualified worker needs for a task at a normal pace, including allowances for rest and delays.	The standard time for packing one box is 1.2 minutes.
+allowance	noun	Extra time added to a task's basic time for fatigue, personal needs and unavoidable delays.	A 15% allowance turns a basic time of 2 minutes into 2.3 minutes.
+motion economy	noun	Rules for arranging work so the body moves as little and as easily as possible.	Following motion economy, both hands now work at the same time.
+ergonomics	noun	Designing jobs, tools and workplaces to fit the human body and mind.	Ergonomics raised the workbench so welders no longer bend over.
+variable	noun	A name in a program that stores a value which can be read or changed later.	The variable units_made counts how many parts left the machine.
+conditional statement	noun	Code that runs only when a test is true, written with if, elif and else in Python.	A conditional statement rejects any shaft thicker than 20.05 mm.
+pass/fail check	noun	A quality test with only two outcomes: the part meets the limits or it does not.	Each bolt gets a pass/fail check on its length.
+loop	noun	Code that repeats a block of instructions for each item or while a test stays true.	A loop simulates the production line one day at a time for a whole month.
+function	noun	A named block of code that takes inputs, does a job and can give back a result.	The function oee(a, p, q) returns overall equipment effectiveness.
+dictionary	noun	A Python collection that stores pairs of keys and values, like a machine name and its output.	The dictionary maps each machine to the number of parts it made today.
+DataFrame	noun	A table of rows and named columns in the pandas library.	The shift records are loaded into a DataFrame with one row per order.
+spreadsheet	noun	A file of rows and columns of data, such as an Excel workbook.	Production data arrives every morning as a spreadsheet.
+key performance indicator	noun	A number chosen to show how well a process meets its goals, called a KPI.	On-time delivery is the plant's most watched key performance indicator.
+throughput	noun	The number of units a process completes per unit of time.	The line's throughput is 120 bottles per minute.
+cycle time	noun	How long passes between one finished unit and the next leaving a process.	With a cycle time of 45 seconds, the station makes 80 units an hour.
+utilisation	noun	The share of available time a machine or worker is actually busy.	The press ran 6 of 8 hours, a utilisation of 75%.
+overall equipment effectiveness	noun	Availability × performance × quality: the share of planned time that makes good parts at full speed, called OEE.	Overall equipment effectiveness of 85% is seen as world class.
+bottleneck	noun	The slowest step in a process, which limits the output of the whole process.	Painting is the bottleneck: it handles only 30 frames an hour.
+optimisation	noun	Finding the best decision, such as lowest cost or highest profit, within given limits.	Optimisation chose how many of each chair to make for the largest profit.
+linear programme	noun	A model whose goal and limits are sums of unknowns times numbers (no powers or products), solved for the best values of the unknowns.	The linear programme decides how many tables and chairs to make each week.
+objective function	noun	The quantity a model tries to make as large or as small as possible.	The objective function is profit = 30x + 20y.
+constraint	noun	A limit a solution must respect, such as available machine hours or materials.	One constraint is that sanding time cannot exceed 40 hours a week.
+decision variable	noun	An unknown in a model whose value we choose, such as how many units to make.	x, the number of tables, is a decision variable.
+feasible region	noun	All the combinations of decisions that satisfy every limit at once.	The best plan lies at a corner of the feasible region.
+queue	noun	A line of people, parts or jobs waiting for service.	At noon the queue at the canteen reaches 25 people.
+arrival rate	noun	How many customers or jobs come in per unit of time, written λ.	Trucks reach the dock at an arrival rate of 6 per hour.
+service rate	noun	How many customers or jobs one worker or machine can finish per unit of time, written μ.	One cashier has a service rate of 20 customers an hour.
+Little's law	noun	The average number in a system equals the arrival rate times the average time spent there: L = λW.	By Little's law, 10 orders a day waiting 3 days means 30 orders in progress.
+simulation	noun	Imitating a real process with a computer model to see how it behaves over time.	A simulation of the clinic tested adding a third nurse before hiring one.
+discrete-event simulation	noun	A computer model that jumps from one moment of change, such as an arrival or a finish, to the next.	The discrete-event simulation showed the queue grows whenever two trucks arrive together.
+lean manufacturing	noun	Making products with as little waste of time, material and effort as possible, based on the Toyota system.	Lean manufacturing cut the factory's stock of parts from weeks to days.
+waste	noun	Any activity that uses resources but adds no value for the customer, called muda in lean.	Moving parts across the hall twice is waste.
+5S	noun	A method for an orderly workplace: sort, set in order, shine, standardise, sustain.	After 5S every tool has a marked place on the shadow board.
+kanban	noun	A card or signal that tells the previous step to make or send more parts only when they are used.	An empty bin returned to the store acts as a kanban.
+just-in-time	adjective	Producing or delivering exactly what is needed, when it is needed, in the amount needed.	Just-in-time delivery means seats arrive at the line an hour before they are fitted.
+Six Sigma	noun	A quality method that cuts variation until defects are about 3.4 per million chances.	The Six Sigma project lowered wrong labels from 2% to almost none.
+defect	noun	A product or part that does not meet its specification.	The inspector found one defect in every 200 castings.
+control chart	noun	A graph of a measurement over time with upper and lower limits that show when a process has started to misbehave.	The control chart flagged the drill as soon as hole sizes started to drift.
+variation	noun	Natural differences between products that are meant to be the same.	Less variation in bottle fill means less wasted juice.
+specification	noun	The required value of a feature and how far from it the product may be, such as 20 ± 0.1 mm.	The shaft meets the specification if its diameter is between 19.9 and 20.1 mm.
+facility layout	noun	How machines, workstations and storage are arranged in a building.	A U-shaped facility layout lets one worker run three machines.
+inventory	noun	Materials, parts and finished goods held in stock.	Too much inventory ties up money and floor space.
+supply chain	noun	The network of vendors, factories, warehouses and transport that brings a product to the customer.	A flood at one supplier stopped the whole supply chain for weeks.
+lead time	noun	How long it takes from placing an order until it is delivered.	The lead time for imported bearings is six weeks.
+occupational safety	noun	Preventing injuries and illness at work through protective equipment, careful methods and training.	Occupational safety rules require guards on every press.
+value-added	adjective	Describes a step that changes the product in a way the customer is willing to pay for.	Welding the frame is value-added; storing it is not.

@@ -43,6 +43,12 @@ for (const f of files) {
       if (!/[.!?]$/.test(text)) problems.push(`${at}: the ${name} should end with a full stop`);
     if (e.definition.length > 160) problems.push(`${at}: the definition is long (${e.definition.length} characters; keep under 160)`);
   }
+  // The server's own test (words.js): the Quiz must be able to use this definition.
+  const W = require("../server/words");
+  for (const e of entries) {
+    const uuid = L.stableId(id, e.word);
+    if (W.WORDS.has(uuid) && !W.fairDefinition(uuid)) problems.push(`line ${e.line} "${e.word}": the Quiz treats the definition as giving the word away`);
+  }
   total += entries.length;
   if (problems.length) { failed++; console.log(`✗ ${id}`); problems.forEach((p) => console.log("    " + p)); }
   else console.log(`✓ ${id}: ${entries.length} words`);
