@@ -1,0 +1,62 @@
+# Biosensors and Signals (BE year 2, semester 1).
+# Words from the syllabus weeks: bioelectric signals, sampling, noise, time and frequency analysis, filtering, ECG, EMG and EEG, sensor fundamentals, electrochemical, optical, mechanical and thermal sensors, bioinstrumentation, wearables.
+# word	part of speech	definition	example
+biosignal	noun	A measurable quantity produced by the body over time, such as heart voltage or breathing.	The ECG is the most widely recorded biosignal.
+bioelectric potential	noun	A voltage produced by ions moving across the membranes of nerve and muscle cells.	Each heartbeat starts as a bioelectric potential in the sinoatrial node.
+measurement chain	noun	The steps from the body to the screen: transducer, amplifier, filter, converter and processing.	A weak link anywhere in the measurement chain spoils the recording.
+sampling theorem	noun	To capture a wave without loss, take readings at more than twice its highest frequency.	By the sampling theorem, EEG up to 100 Hz needs more than 200 samples per second.
+Nyquist frequency	noun	Half the sampling rate: the fastest oscillation that can be captured correctly.	At 500 Hz sampling, the Nyquist frequency is 250 Hz.
+aliasing	noun	A false low frequency that appears when a wave is sampled too slowly.	Sampling too slowly caused aliasing that looked like a slow heartbeat.
+quantisation	noun	Rounding each measured value to the nearest of a fixed set of digital levels.	Quantisation adds a small error to every sample.
+analogue-to-digital converter	noun	A chip that turns a continuous voltage into numbers a computer can store, called an ADC.	The board's analogue-to-digital converter takes 1000 readings a second.
+resolution	noun	The smallest change a converter can record, set by its number of bits.	A 12-bit resolution splits 3.3 V into 4096 steps.
+noise	noun	Unwanted random variation that hides the information in a recording.	Muscle tremor adds noise to the ECG.
+artefact	noun	A disturbance in a recording that does not come from the body process being measured.	A loose electrode created a large artefact every time she moved.
+signal-to-noise ratio	noun	How strong the wanted information is compared with the unwanted variation, often in decibels.	Averaging 100 responses improves the signal-to-noise ratio tenfold.
+power-line interference	noun	A 50 or 60 Hz hum picked up from mains electricity wiring.	A notch filter removes power-line interference from the ECG.
+time domain	noun	Looking at a recording as its value plotted second by second.	In the time domain, each heartbeat shows as a sharp spike.
+frequency domain	noun	Looking at a recording as how much of each rhythm, in cycles per second, it contains.	In the frequency domain, alpha waves show a peak near 10 Hz.
+Fourier transform	noun	A mathematical tool that breaks a waveform into the sine waves of different frequencies that make it up.	The Fourier transform showed the tremor at 5 Hz.
+FFT	noun	Fast Fourier transform: an efficient algorithm to compute the frequency content of sampled data.	numpy.fft computes an FFT of 4096 samples in a millisecond.
+power spectrum	noun	A plot of how much energy a waveform has at each frequency.	The power spectrum of the EEG peaks in the alpha band.
+spectrogram	noun	A picture of how frequency content changes over time, with colour for strength.	The spectrogram showed alpha waves fading when the eyes opened.
+heart-rate variability	noun	The natural changes in the gap between successive beats, used as a sign of stress and health.	Low heart-rate variability can signal fatigue.
+filter	noun	A process or circuit that keeps some frequencies and removes others.	A filter removed the slow drift from the recording.
+low-pass	adjective	Letting slow components through and blocking fast ones above a cut-off.	A 40 Hz low-pass filter smooths the ECG.
+high-pass	adjective	Letting fast components through and blocking slow ones below a cut-off.	A 0.5 Hz high-pass filter removes baseline wander.
+band-pass	adjective	Letting only a range of frequencies between two cut-offs through.	A 5–15 Hz band-pass filter isolates the QRS complex.
+notch filter	noun	A narrow stop that removes one frequency, such as 50 Hz mains hum.	Turn on the notch filter when recording near power cables.
+cut-off frequency	noun	The point in Hz where a filter starts to reduce amplitude, usually to 70.7%.	The low-pass has a cut-off frequency of 40 Hz.
+FIR	adjective	Finite impulse response: describes a digital filter that uses only past inputs, so it is always stable.	An FIR design can have perfectly linear phase.
+electrophysiology	noun	The study of the electrical activity of cells and organs.	Cardiac electrophysiology explains each wave of the ECG.
+P wave	noun	The small first bump of each heartbeat on an ECG, showing the atria contracting.	A missing P wave suggests atrial fibrillation.
+QRS complex	noun	The tall sharp spike on an ECG showing the ventricles contracting.	The software detects each QRS complex to count beats.
+T wave	noun	The rounded bump after the main spike on an ECG, showing the ventricles recovering.	An inverted T wave can mean the heart muscle lacks oxygen.
+electromyography	noun	Recording the electrical activity of muscles, called EMG.	Electromyography shows how hard the forearm muscles work during a grip.
+electroencephalography	noun	Recording the brain's voltage activity from contacts on the scalp, called EEG.	Electroencephalography is used to diagnose epilepsy.
+alpha waves	noun	Brain rhythms of about 8–13 Hz, strongest when awake with eyes closed and relaxed.	Alpha waves vanish when the subject opens their eyes.
+transduction	noun	Turning one form of energy, such as pressure or light, into an electrical value.	A microphone performs transduction of sound into voltage.
+transducer	noun	A device that converts a physical quantity into an electrical value.	The pressure transducer sits on the arterial line.
+sensitivity	noun	How much a device's output changes per unit change of the quantity measured.	The sensor's sensitivity is 10 mV per degree.
+linearity	noun	How closely a device's output stays proportional to its input, without curving.	Poor linearity at high pressure needs extra correction.
+calibration	noun	Comparing a device with known standards and adjusting it so its readings are correct.	Glucose meters need calibration with control solution.
+specificity	noun	How well a sensor responds only to its target and ignores similar substances.	The enzyme layer gives the sensor high specificity for glucose.
+biosensor	noun	A device that uses a biological element, such as an enzyme or antibody, to detect a substance.	A pregnancy test is a simple biosensor.
+amperometric	adjective	Measuring a current produced by a chemical reaction at an electrode.	Most glucose strips use an amperometric method.
+glucose oxidase	noun	An enzyme that reacts with blood sugar and produces a measurable current in sugar strips.	Glucose oxidase on the strip reacts with sugar in the drop of blood.
+photoplethysmography	noun	Measuring blood volume changes with light shone into the skin, called PPG.	Smartwatches use photoplethysmography to track pulse.
+pulse oximetry	noun	Estimating the oxygen saturation of blood from how it absorbs red and infrared light.	Pulse oximetry read 97% on her fingertip.
+fluorescence	noun	Light given off by a substance after it absorbs light of a shorter wavelength.	The probe's fluorescence brightens when it binds the target.
+strain gauge	noun	A thin resistor whose resistance changes as it is stretched, used to measure deformation.	A strain gauge on the implant measured bending during walking.
+accelerometer	noun	A sensor that measures acceleration, used to detect movement and falls.	The wristband's accelerometer counts steps.
+thermistor	noun	A resistor whose resistance changes strongly with temperature.	The digital thermometer uses a thermistor in its tip.
+piezoelectric	adjective	Producing a voltage when squeezed, and changing shape when a voltage is applied.	Ultrasound probes use piezoelectric crystals.
+operational amplifier	noun	A high-gain chip used with resistors to multiply, add or filter voltages, called an op-amp.	Two resistors set the gain of the operational amplifier.
+instrumentation amplifier	noun	A precise high-gain circuit that boosts the difference between two inputs and rejects what they share.	An instrumentation amplifier picks up the tiny ECG between two electrodes.
+common-mode rejection	noun	An amplifier's ability to ignore noise that appears equally on both inputs.	High common-mode rejection removes most mains hum.
+gain	noun	How many times an amplifier multiplies its input.	A gain of 1000 turns 1 mV into 1 V.
+leakage current	noun	Small unwanted flow of charge from equipment through a patient, limited by safety standards.	Isolation keeps leakage current below 10 µA for cardiac devices.
+microcontroller	noun	A small computer on one chip that reads sensors and controls devices.	An Arduino microcontroller reads the pulse sensor.
+data acquisition	noun	Collecting measurements from sensors and storing them on a computer.	The data acquisition script saves 30 seconds of PPG to a file.
+wearable	noun	A device worn on the body that measures signals continuously.	The wearable tracks heart rate and sleep.
+electrode gel	noun	A conductive paste between the skin and a sensing contact that lowers resistance.	Dry skin needs electrode gel for a clean ECG.
