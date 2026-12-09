@@ -1,0 +1,58 @@
+# 3D Scanning and Reverse Engineering (IE year 2, semester 2, elective).
+# Words from the syllabus weeks: reverse engineering and IP, scanning technologies, scan planning, data acquisition, point cloud processing, mesh generation, photogrammetry, mesh to CAD, freeform surfaces, inspection, reproduction, applications.
+# word	part of speech	definition	example
+reverse engineering	noun	Working out how an existing object is made by measuring it and rebuilding its design.	Reverse engineering recreated a spare part for a 1960s tractor.
+intellectual property	noun	Legal rights over inventions, designs and creative work, such as patents and copyright.	Copying a patented part may break intellectual property law.
+patent	noun	A legal right that stops others from making or selling an invention for a set period.	The pump design is protected by a patent until 2031.
+3D scanner	noun	A device that captures the shape of a physical object as digital data.	A handheld 3D scanner captured the car door in ten minutes.
+contact measurement	noun	Capturing geometry by touching the surface with a probe.	Contact measurement is slow but very accurate on machined faces.
+non-contact	adjective	Measuring without touching the object, for example with light.	Non-contact scanning suits soft or delicate parts.
+structured light	noun	Projecting known stripe patterns onto an object and reading their distortion with cameras to find its shape.	The structured light scanner captured a face in one second.
+laser triangulation	noun	Finding distance from the angle at which a projected spot or line is seen by a camera.	Laser triangulation scanners work best on matte surfaces.
+computed tomography	noun	X-ray imaging from many angles reconstructed into a 3D volume, revealing internal features, called CT.	Computed tomography showed the voids inside the casting.
+photogrammetry	noun	Building a 3D model from many overlapping pictures taken with an ordinary camera.	Photogrammetry with a phone recreated the statue.
+field of view	noun	The area a scanner or camera can capture at once.	A small field of view gives finer detail.
+scanning spray	noun	A thin, removable white powder coating that lets optical capture work on shiny or transparent surfaces.	Scanning spray stopped reflections on the chrome handle.
+reference target	noun	A small sticker or marker placed on an object to help align scans.	Place a reference target every 10 cm on the panel.
+occlusion	noun	A region the scanner cannot see because another part of the object blocks it.	Deep slots cause occlusion and leave holes in the scan.
+data acquisition	noun	Capturing measurements from an object with an instrument.	Data acquisition took 40 scans from different angles.
+alignment	noun	Bringing several scans into one common coordinate system.	Alignment used three reference spheres.
+registration	noun	Matching overlapping datasets precisely, often with the ICP algorithm.	Fine registration reduced the gap between scans to 0.02 mm.
+iterative closest point	noun	An algorithm that repeatedly pairs nearest neighbours to minimise distance between two datasets, called ICP.	Iterative closest point snapped the two halves together.
+noise	noun	Random, unwanted points or roughness in scan data.	Noise on the black surface made it look rough.
+outlier	noun	A stray point far from the true surface.	Remove each outlier floating in the air around the part.
+decimation	noun	Reducing the number of points or triangles while keeping the shape.	Decimation cut the file from 2 GB to 200 MB.
+mesh	noun	A surface made of connected triangles representing an object's shape.	The scanner software turns points into a mesh.
+triangulation	noun	Connecting scattered samples into three-sided faces to form a surface.	Triangulation of the scan points produced 4 million faces.
+hole filling	noun	Closing gaps in a scanned triangle surface where no data was captured.	Hole filling closed the gaps under the handle.
+smoothing	noun	Reducing small bumps in a scanned surface to remove noise.	Too much smoothing rounded off the sharp edges.
+watertight	adjective	Describes a mesh with no holes, so it encloses a volume and can be printed.	The model must be watertight before slicing.
+STL	noun	A common file format that stores a surface as a list of triangles.	Export the cleaned mesh as STL for printing.
+mesh to CAD	noun	Converting a scanned triangle model into editable solid geometry.	Mesh to CAD took longer than the scanning itself.
+primitive fitting	noun	Matching simple shapes such as planes, cylinders and spheres to regions of scan data.	Primitive fitting found the bore axis.
+cross-section	noun	A slice through a scan used to extract a profile for sketching.	Take a cross-section through the middle of the bracket.
+design intent	noun	The purpose behind a part's geometry that a rebuild should capture, such as holes being concentric.	The scan shows 9.97 mm, but design intent says 10 mm.
+parametric model	noun	A CAD part controlled by editable dimensions and features.	A parametric model lets us change the wall thickness later.
+NURBS	noun	Non-uniform rational B-splines: mathematical surfaces used to represent smooth freeform shapes.	The car body is described with NURBS.
+freeform surface	noun	A smooth sculpted shape that is not made of simple planes or cylinders.	The bottle has a freeform surface that needed patch fitting.
+auto-surfacing	noun	Covering a mesh with a patchwork of smooth NURBS patches without manual work.	Auto-surfacing gave a quick but non-editable model.
+deviation analysis	noun	Comparing a scan with its design model to measure differences.	Deviation analysis showed the moulding warped by 0.4 mm.
+colour map	noun	A plot shading each region of a part by how far it is from nominal.	Red areas on the colour map are too thick.
+nominal	adjective	The intended, ideal value or geometry on a drawing.	The nominal diameter is 20 mm.
+best-fit alignment	noun	Positioning a scan to minimise its overall distance from the CAD model.	Best-fit alignment hides a datum error, so use datum alignment instead.
+first article inspection	noun	Fully measuring the initial pieces from a new process to confirm they meet the drawing.	Scanning sped up first article inspection of the new mould.
+additive manufacturing	noun	Building parts layer by layer from a digital model, also called 3D printing.	The reproduced part was made by additive manufacturing.
+slicer	noun	Software that cuts a 3D model into layers and produces machine instructions for a printer.	The slicer estimated six hours of printing.
+infill	noun	The internal lattice pattern that fills the inside of a printed part.	20% infill saves material while staying strong.
+FDM	noun	Fused deposition modelling: printing by extruding melted plastic filament.	The prototype was printed by FDM in PLA.
+SLA	noun	Stereolithography: printing by curing liquid resin with light.	SLA gives a smooth finish for the dental model.
+spare part	noun	A replacement component kept or made to repair a machine.	The supplier no longer makes the spare part, so we scanned the old one.
+legacy part	noun	An old component with no surviving drawings or CAD data.	Scanning brought the legacy part back into production.
+digital twin	noun	A virtual model of a physical object kept up to date with real data.	The scan forms the digital twin of the turbine.
+cultural heritage	noun	Historic objects and sites that are preserved and studied.	Scanning preserves cultural heritage such as carved doors.
+custom prosthesis	noun	An artificial limb or implant shaped from a scan of the individual patient.	A custom prosthesis was printed from the scan of the residual limb.
+accuracy specification	noun	The stated maximum error of a scanner under defined conditions.	The accuracy specification is 0.05 mm over 1 m.
+point spacing	noun	The distance between neighbouring captured samples, which limits the smallest detail.	Use 0.1 mm point spacing to capture the text.
+metrology-grade	adjective	Accurate enough for formal inspection, with traceable calibration.	A metrology-grade scanner is required for customer reports.
+workflow	noun	The sequence of steps from scanning to a finished model or part.	The workflow goes scan, clean, mesh, rebuild, inspect.
+tessellation	noun	Approximating a curved surface with many small flat triangles.	Coarse tessellation makes curves look faceted.

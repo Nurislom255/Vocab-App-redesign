@@ -32,3 +32,4 @@ machine-elements	Fundamentals of Machine Elements	2	2	0
 measurement-metrology	Measurement and Metrology	2	2	0
 metal-processing	Metal Processing and Internship	2	2	0
 informatics-programming	Informatics and Basics of Programming	2	2	1
+3d-scanning-reverse-engineering	3D Scanning and Reverse Engineering	2	2	1
