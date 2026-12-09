@@ -202,6 +202,14 @@ if (!userCols.includes("total_xp")) {
   db.exec("ALTER TABLE users ADD COLUMN total_xp INTEGER NOT NULL DEFAULT 0");
   db.exec("UPDATE users SET total_xp = (SELECT COALESCE(SUM(xp), 0) FROM weekly_xp w WHERE w.user_id = users.id)");
 }
+if (!userCols.includes("blocked_at")) {
+  // Blocked from the admin page: no sign-in, hidden from the rankings. The reason is shown when they try to sign in.
+  db.exec("ALTER TABLE users ADD COLUMN blocked_at INTEGER");
+  db.exec("ALTER TABLE users ADD COLUMN blocked_reason TEXT");
+}
+const noticeCols = db.prepare("PRAGMA table_info(notices)").all().map((c) => c.name);
+// A change from the admin page other than coins and XP (progress reset, new rating, library, name), as one sentence.
+if (!noticeCols.includes("text")) db.exec("ALTER TABLE notices ADD COLUMN text TEXT");
 const sessionCols = db.prepare("PRAGMA table_info(sessions)").all().map((c) => c.name);
 if (!sessionCols.includes("device")) {
   // Settings → Signed-in devices: which browser a sign-in is ("Chrome on Windows") and when it was last used.

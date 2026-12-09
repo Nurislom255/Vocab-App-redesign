@@ -247,7 +247,8 @@ function renderUsers() {
   const body = $("#users tbody");
   body.replaceChildren(...state.rows.map((u) => h("tr", { class: u.id === state.selected ? "sel" : "", tabindex: 0, "data-id": u.id,
       onclick: () => openUser(u.id), onkeydown: (e) => { if (e.key === "Enter") openUser(u.id); } },
-    h("td", {}, h("b", { text: u.name }), h("span", { class: "handle", text: who(u) }), u.online ? h("span", { class: "dot", title: "Online now" }) : null),
+    h("td", {}, h("b", { text: u.name }), h("span", { class: "handle", text: who(u) }), u.online ? h("span", { class: "dot", title: "Online now" }) : null,
+      u.blocked ? h("span", { class: "tag", text: "blocked" }) : null),
     h("td", { text: fmtDate(u.createdAt) }),
     h("td", { text: u.devices ? ago(u.lastActive) : "signed out" }),
     h("td", { class: "n", text: u.devices }),
@@ -277,14 +278,23 @@ async function openUser(id) {
     ["Libraries", u.libraries.length ? u.libraries.join(", ") : "none yet"]];
 
   const actions = h("div", { class: "actions" },
-    h("button", { class: "btn primary", onclick: () => adjust(u) }, "Gift or deduct"),
-    h("button", { class: "btn", onclick: () => signOut(u), disabled: !u.devices.length }, "Sign out everywhere"),
-    u.guest ? null : h("button", { class: "btn", onclick: () => resetPassword(u) }, "Reset password"),
-    h("button", { class: "btn danger", onclick: () => deleteUser(u) }, u.guest ? "Delete guest" : "Delete account"));
+    h("div", { class: "group" }, h("span", { text: "Progress" }),
+      h("button", { class: "btn primary", onclick: () => adjust(u) }, "Gift or deduct"),
+      h("button", { class: "btn", onclick: () => setValues(u) }, "Set values"),
+      h("button", { class: "btn", onclick: () => manageLibraries(u) }, "Libraries"),
+      h("button", { class: "btn danger", onclick: () => resetProgress(u) }, "Reset progress")),
+    h("div", { class: "group" }, h("span", { text: "Account" }),
+      h("button", { class: "btn", onclick: () => rename(u) }, "Rename"),
+      h("button", { class: "btn", onclick: () => signOut(u), disabled: !u.devices.length }, "Sign out everywhere"),
+      u.guest ? null : h("button", { class: "btn", onclick: () => resetPassword(u) }, "Reset password"),
+      u.guest ? null : u.blockedAt ? h("button", { class: "btn", onclick: () => unblock(u) }, "Unblock")
+        : h("button", { class: "btn danger", onclick: () => block(u) }, "Block"),
+      h("button", { class: "btn danger", onclick: () => deleteUser(u) }, u.guest ? "Delete guest" : "Delete account")));
 
   pane.replaceChildren(...[
     h("div", { class: "head" },
-      h("div", {}, h("h2", { text: u.name }), h("p", { class: "muted", text: "id " + u.id + (u.online ? " · online now" : "") })),
+      h("div", {}, h("h2", { text: u.name }), h("p", { class: "muted", text: "id " + u.id + (u.online ? " · online now" : "") }),
+        u.blockedAt ? h("p", { class: "blocked-note", text: "Blocked " + ago(u.blockedAt) + (u.blockedReason ? ": " + u.blockedReason : "") + ". They can't sign in and are hidden from the rankings." }) : null),
       h("button", { class: "icon", "aria-label": "Close", title: "Close", onclick: closeUser }, "×")),
     h("dl", { class: "facts" }, facts.map(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })])),
     h("div", {}, h("h3", { text: "Signed-in devices (" + u.devices.length + ")" }),
@@ -294,8 +304,9 @@ async function openUser(id) {
         h("td", { text: g.mode }), h("td", { text: g.opponents }), h("td", { class: "n", text: g.place ? "#" + g.place + "/" + g.players : "" }),
         h("td", { class: "n", text: g.xp + " XP" }), h("td", { class: "muted", text: ago(g.played_at) })))))
         : h("p", { class: "muted", text: "None." })),
-    u.notices.length ? h("div", {}, h("h3", { text: "Coins and XP changes" }), h("ul", { class: "changes" }, u.notices.map((n) => h("li", {},
-      h("span", { class: n.coins > 0 || n.xp > 0 ? "plus" : "minus", text: (n.coins > 0 || n.xp > 0 ? "+" : "−") + amounts(n) }),
+    u.notices.length ? h("div", {}, h("h3", { text: "Told to the player" }), h("ul", { class: "changes" }, u.notices.map((n) => h("li", {},
+      n.text ? h("span", { text: n.text.replace(/^The administrators /, "") })
+        : h("span", { class: n.coins > 0 || n.xp > 0 ? "plus" : "minus", text: (n.coins > 0 || n.xp > 0 ? "+" : "−") + amounts(n) }),
       " · " + ago(n.at) + " · " + (n.report_at ? "reported" + (n.resolution ? ", " + n.resolution : ", open") : n.seen_at ? "seen" : "not seen yet"))))) : null,
     u.log.length ? h("div", {}, h("h3", { text: "Admin actions" }), h("ul", {}, u.log.map((l) => h("li", { text: ago(l.at) + ": " + l.action })))) : null,
     h("div", { class: "result" }),
@@ -410,7 +421,152 @@ function adjust(u) {
 }
 
 // ---------------------------------------------------------------------------
-// Reports: deductions players say were a mistake
+// Progress and account forms, all in one dialog (#fd). Each fills the body, says what the player would be told
+// (preview) and posts. "Tell the player" is the admin's choice each time; off by default.
+// ---------------------------------------------------------------------------
+function openForm({ u, title, body = [], okLabel, danger = false, tell = true, told, valid = () => true, send, expect = null }) {
+  const dlg = $("#fd"), ok = $("#fd-ok"), tellOn = $("#fd-tell-on"), msg = $("#fd-msg");
+  $("#fd-title").textContent = title;
+  $("#fd-body").replaceChildren(...body);
+  $("#fd-error").textContent = "";
+  $("#fd-tell").hidden = !tell;
+  tellOn.checked = false;
+  msg.value = "";
+  ok.textContent = okLabel;
+  ok.className = "btn " + (danger ? "danger solid" : "primary");
+  let confirmInput = null;
+  if (expect) {
+    confirmInput = h("input", { autocomplete: "off", spellcheck: "false" });
+    $("#fd-body").append(h("label", {}, "Type " + expect + " to confirm", confirmInput));
+  }
+  const update = () => {
+    $("#fd-msg-label").hidden = !tellOn.checked;
+    const sentence = tell && tellOn.checked ? told() : "";
+    $("#fd-preview").textContent = sentence ? "They'll see: " + sentence + (msg.value.trim() ? " Message: “" + msg.value.trim() + "”" : "") : "";
+    ok.disabled = !valid() || (confirmInput && confirmInput.value.trim() !== expect);
+  };
+  dlg.oninput = dlg.onchange = update;
+  update();
+  const close = () => dlg.close();
+  $("#fd-cancel").onclick = close;
+  dlg.oncancel = (e) => { e.preventDefault(); close(); };
+  $("#fd-form").onsubmit = async (e) => {
+    e.preventDefault();
+    update();
+    if (ok.disabled) return;
+    ok.disabled = true;
+    try {
+      const r = await send({ tell: tell && tellOn.checked, message: msg.value });
+      close();
+      await openUser(u.id); refreshAll();
+      showResult(h("p", { text: r.done + (r.told ? " They'll be told next time they're on a menu page." : "") }));
+    } catch (err) { $("#fd-error").textContent = err.message; ok.disabled = false; }
+  };
+  dlg.showModal();
+  (dlg.querySelector(".fd-body input") || $("#fd-cancel")).focus();
+}
+const handleOf = (u) => u.username ? "@" + u.username : u.name;
+const andList = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+const PARTS = [["words", "Word knowledge", "answers, mastered words, vocabulary size"], ["lessons", "Lessons", "answers and passed tests"],
+  ["games", "Rating and game history", "rating back to 1000, games, personal bests"], ["xp", "XP and streak", "total, weekly and daily XP, day streak"],
+  ["coins", "Coins", "to 0"], ["libraries", "Libraries", "the app asks for 2 free ones again"], ["saved", "Saved words", "all folders"]];
+function resetProgress(u) {
+  const boxes = PARTS.map(([id, name, hint]) => [id, name, h("input", { type: "checkbox", value: id })]);
+  const allBox = h("input", { type: "checkbox" });
+  allBox.onchange = () => boxes.forEach(([, , b]) => (b.checked = allBox.checked));
+  const picked = () => boxes.filter(([, , b]) => b.checked);
+  const body = [h("p", { class: "muted", text: "Pick what to reset. It can't be undone." }),
+    h("label", { class: "check" }, allBox, h("b", { text: "Everything" })),
+    ...boxes.map(([id, name, b], i) => h("label", { class: "check" }, b, h("span", {}, name, h("small", { class: "muted", text: PARTS[i][2] }))))];
+  openForm({ u, title: "Reset progress · " + handleOf(u), body, okLabel: "Reset", danger: true, expect: "RESET",
+    valid: () => { allBox.checked = picked().length === PARTS.length; return picked().length > 0; },
+    told: () => picked().length === PARTS.length ? "The administrators reset all your progress."
+      : "The administrators reset your " + andList(picked().map(([, name]) => name.toLowerCase().replace("xp", "XP"))) + ".",
+    send: async (t) => { const r = await post("/api/reset", { id: u.id, parts: picked().map(([id]) => id), ...t });
+      return { ...r, done: "Reset done." }; } });
+}
+
+function setValues(u) {
+  const fields = [["rating", "Rating", u.rating], ["streak", "Day streak", u.streak], ["coins", "Coins", u.coins], ["xp", "Total XP", u.xp]];
+  const inputs = fields.map(([key, label, now]) => [key, label, now, h("input", { type: "number", min: 0, step: 1, inputmode: "numeric", value: now })]);
+  const changed = () => inputs.filter(([, , now, el]) => el.value !== "" && Number(el.value) !== now);
+  const body = [h("p", { class: "muted", text: "Type the new values. Only the ones you change are saved. Total XP doesn't change this week's or today's ranks." }),
+    h("div", { class: "row two" }, inputs.map(([, label, , el]) => h("label", {}, label, el)))];
+  openForm({ u, title: "Set values · " + handleOf(u), body, okLabel: "Save",
+    valid: () => changed().length > 0,
+    told: () => "The administrators changed your " + andList(changed().map(([, label, , el]) => label.toLowerCase().replace("xp", "XP") + " to " + Number(el.value))) + ".",
+    send: async (t) => {
+      const values = Object.fromEntries(changed().map(([key, , , el]) => [key, Number(el.value)]));
+      const r = await post("/api/set", { id: u.id, values, ...t });
+      return { ...r, done: "Saved: " + r.changes.map((c) => c.field + " " + c.from + " → " + c.to).join(", ") + "." };
+    } });
+}
+
+// Libraries: each one is given or taken on its own click (with the same "tell" choice for all of them).
+async function manageLibraries(u) {
+  let libs;
+  try { libs = await get("/api/libraries?id=" + u.id); } catch (e) { return showResult(h("p", { class: "error", text: e.message })); }
+  const box = h("div", { class: "libs" });
+  const draw = () => {
+    const byYear = {};
+    libs.forEach((l) => (byYear[l.year] ||= []).push(l));
+    box.replaceChildren(...Object.entries(byYear).flatMap(([y, ls]) => [h("p", { class: "yr", text: "Year " + y }),
+      ...ls.map((l) => h("div", { class: "lib" }, h("span", {}, l.name, l.owned ? h("span", { class: "muted", text: " · owned" }) : null),
+        h("button", { type: "button", class: "btn" + (l.owned ? " danger" : ""), onclick: () => toggle(l) }, l.owned ? "Take" : "Give")))]));
+  };
+  let changedAny = false;
+  async function toggle(l) {
+    $("#fd-error").textContent = "";
+    try {
+      await post("/api/library", { id: u.id, subject: l.id, owned: !l.owned, tell: $("#fd-tell-on").checked, message: $("#fd-msg").value });
+      l.owned = !l.owned; changedAny = true; draw();
+    } catch (e) { $("#fd-error").textContent = e.message; }
+  }
+  draw();
+  openForm({ u, title: "Libraries · " + handleOf(u), body: [h("p", { class: "muted", text: "Give a library for free or take one away. The price of their next library doesn't change." }), box],
+    okLabel: "Done",
+    told: () => "one message for each library, like “The administrators gave you the " + (libs.find((l) => !l.owned) || libs[0]).name + " library.”",
+    send: async () => ({ done: changedAny ? "Libraries updated." : "No change." }) });
+  $("#fd-ok").className = "btn";
+}
+
+function rename(u) {
+  const name = h("input", { value: u.name, maxlength: 20 });
+  const uname = u.guest ? null : h("input", { value: u.username, maxlength: 20, spellcheck: "false" });
+  const nameChanged = () => name.value.replace(/\s+/g, " ").trim() !== u.name;
+  const unameChanged = () => uname && uname.value.trim().toLowerCase().replace(/^@/, "") !== u.username;
+  const body = [h("label", {}, "Name", name), uname ? h("label", {}, "Username (they sign in with it)", uname) : null].filter(Boolean);
+  openForm({ u, title: "Rename · " + handleOf(u), body, okLabel: "Save",
+    valid: () => nameChanged() || unameChanged(),
+    told: () => {
+      const said = [];
+      if (nameChanged()) said.push("your name to " + name.value.replace(/\s+/g, " ").trim());
+      if (unameChanged()) said.push("your username to @" + uname.value.trim().toLowerCase().replace(/^@/, ""));
+      return "The administrators changed " + andList(said) + "." + (unameChanged() ? " Use the new username to sign in." : "");
+    },
+    send: async (t) => {
+      const r = await post("/api/rename", { id: u.id, name: nameChanged() ? name.value : null, username: unameChanged() ? uname.value : null, ...t });
+      return { ...r, done: "Saved." + (unameChanged() && !r.told ? " Tell them their new username: they sign in with it." : "") };
+    } });
+}
+
+function block(u) {
+  const reason = h("input", { maxlength: 200, autocomplete: "off", placeholder: "For example: cheating in games" });
+  openForm({ u, title: "Block " + handleOf(u) + "?", tell: false, okLabel: "Block", danger: true,
+    body: [h("p", { text: "They are signed out on every device, can't sign in, and are hidden from the rankings. Their data stays. You can unblock them later." }),
+      h("label", {}, "Reason (shown when they try to sign in, optional)", reason)],
+    send: async () => { await post("/api/block", { id: u.id, reason: reason.value }); return { done: "Blocked." }; } });
+}
+function unblock(u) {
+  openForm({ u, title: "Unblock " + handleOf(u) + "?", okLabel: "Unblock",
+    body: [h("p", { text: "They can sign in again and show in the rankings." })],
+    told: () => "The administrators unblocked your account. Welcome back.",
+    send: async (t) => { const r = await post("/api/unblock", { id: u.id, ...t }); return { ...r, done: "Unblocked." }; } });
+}
+
+// ---------------------------------------------------------------------------
+// Reports: deductions and changes players say were a mistake
 // ---------------------------------------------------------------------------
 async function loadReports() {
   const rows = await get("/api/reports");
@@ -418,16 +574,16 @@ async function loadReports() {
   body.replaceChildren(...rows.map((r) => h("tr", {},
     h("td", { text: ago(r.report_at) }),
     h("td", {}, h("b", { text: r.name }), h("span", { class: "handle", text: r.username ? "@" + r.username : "guest" })),
-    h("td", { class: "minus", text: "−" + amounts(r) }),
+    r.text ? h("td", { class: "wrap", text: r.text.replace(/^The administrators /, "") }) : h("td", { class: "minus", text: "−" + amounts(r) }),
     h("td", { class: "wrap", text: r.reason || "—" }),
     h("td", { class: "wrap", text: r.report_text || "(no message)" }),
-    h("td", {}, r.resolved_at ? h("span", { class: "status", text: r.resolution === "refunded" ? "Refunded" : "Dismissed" }) : h("div", { class: "row" },
-      h("button", { class: "btn primary", onclick: () => resolveReport(r, true) }, "Refund"),
-      h("button", { class: "btn", onclick: () => resolveReport(r, false) }, "Dismiss"))))));
+    h("td", {}, r.resolved_at ? h("span", { class: "status", text: r.resolution === "refunded" ? "Refunded" : r.text ? "Closed" : "Dismissed" }) : h("div", { class: "row" },
+      r.text ? null : h("button", { class: "btn primary", onclick: () => resolveReport(r, true) }, "Refund"),
+      h("button", { class: "btn", onclick: () => resolveReport(r, false) }, r.text ? "Close" : "Dismiss"))))));
   if (!rows.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "muted", text: "No reports." })));
 }
 async function resolveReport(r, refund) {
-  const sure = await ask({ title: refund ? "Refund " + amounts(r) + " to " + r.name + "?" : "Dismiss " + r.name + "'s report?",
+  const sure = await ask({ title: refund ? "Refund " + amounts(r) + " to " + r.name + "?" : (r.text ? "Close " : "Dismiss ") + r.name + "'s report?",
     text: refund ? "They get it back and are told so." : "Nothing is given back. The report is closed.", okLabel: refund ? "Refund" : "Dismiss" });
   if (sure === null) return;
   try { await post("/api/report/resolve", { id: r.id, refund }); } catch (e) { alert(e.message); }

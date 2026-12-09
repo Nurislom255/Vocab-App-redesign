@@ -1,6 +1,7 @@
-// notices.js - gifts and deductions of coins and XP from the admin page, and the player's side of them.
-// The player sees each one once, on a menu page (the app never interrupts a game or a lesson). A deduction can be
-// reported as a mistake; the admin then refunds it or dismisses the report.
+// notices.js - gifts and deductions of coins and XP from the admin page, other changes the admin chose to tell the
+// player about (progress reset, new rating, a library, a new name), and the player's side of them.
+// The player sees each one once, on a menu page (the app never interrupts a game or a lesson). A deduction or a
+// change can be reported as a mistake; the admin then refunds a deduction, or closes the report.
 // XP changes only the all-time total: weekly and daily ranks stay as they were earned by playing.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 "use strict";
@@ -34,17 +35,24 @@ function adjust(userId, coinsIn, xpIn, reasonIn) {
   });
 }
 
+// Tells the player about a change other than coins and XP. text: one sentence ("The administrators ...").
+function tell(userId, text, reasonIn) {
+  const reason = String(reasonIn || "").trim().slice(0, 200) || null;
+  const id = run("INSERT INTO notices (user_id, at, text, reason) VALUES (?, ?, ?, ?)", userId, Date.now(), text, reason).lastInsertRowid;
+  return { id: Number(id), text, reason };
+}
+
 // The player's notices not seen yet, oldest first.
 function unseen(userId) {
-  return all("SELECT id, at, coins, xp, reason FROM notices WHERE user_id = ? AND seen_at IS NULL ORDER BY at, id LIMIT 20", userId)
-    .map((n) => ({ ...n, deduction: n.coins < 0 || n.xp < 0 }));
+  return all("SELECT id, at, coins, xp, text, reason FROM notices WHERE user_id = ? AND seen_at IS NULL ORDER BY at, id LIMIT 20", userId)
+    .map((n) => ({ ...n, deduction: n.coins < 0 || n.xp < 0, change: !!n.text }));
 }
 function markSeen(userId, id) {
   run("UPDATE notices SET seen_at = ? WHERE id = ? AND user_id = ? AND seen_at IS NULL", Date.now(), Number(id), userId);
 }
 function report(userId, id, textIn) {
   const n = one("SELECT * FROM notices WHERE id = ? AND user_id = ?", Number(id), userId);
-  if (!n || !(n.coins < 0 || n.xp < 0)) throw new UserError("There's nothing to report here.");
+  if (!n || !(n.coins < 0 || n.xp < 0 || n.text)) throw new UserError("There's nothing to report here.");
   if (n.report_at) throw new UserError("You already reported this.");
   const text = String(textIn || "").trim().slice(0, 300);
   const now = Date.now();
@@ -53,7 +61,7 @@ function report(userId, id, textIn) {
 
 // Admin page: reports, open ones first.
 function reports() {
-  return all(`SELECT n.id, n.user_id, n.at, n.coins, n.xp, n.reason, n.report_text, n.report_at, n.resolved_at, n.resolution,
+  return all(`SELECT n.id, n.user_id, n.at, n.coins, n.xp, n.text, n.reason, n.report_text, n.report_at, n.resolved_at, n.resolution,
         u.name, u.username FROM notices n JOIN users u ON u.id = n.user_id
       WHERE n.report_at IS NOT NULL ORDER BY (n.resolved_at IS NOT NULL), n.report_at DESC LIMIT 200`);
 }
@@ -61,14 +69,16 @@ function openReports() {
   return one("SELECT COUNT(*) AS n FROM notices WHERE report_at IS NOT NULL AND resolved_at IS NULL").n;
 }
 // Refund gives back what was taken (as a new gift the player is told about); dismiss only closes the report.
+// A reported change (not coins or XP) can only be closed: the admin puts things right by hand if needed.
 function resolve(id, refund) {
   const n = one("SELECT * FROM notices WHERE id = ? AND report_at IS NOT NULL", Number(id));
   if (!n) throw new UserError("That report no longer exists.");
   if (n.resolved_at) throw new UserError("That report is already closed.");
+  if (refund && n.text) throw new UserError("Only coins and XP can be refunded. Fix the change by hand, then close the report.");
   let gift = null;
   if (refund) gift = adjust(n.user_id, -n.coins, -n.xp, "We checked your report and gave back what was taken. Sorry about that.");
   run("UPDATE notices SET resolved_at = ?, resolution = ? WHERE id = ?", Date.now(), refund ? "refunded" : "dismissed", n.id);
   return { notice: n, gift };
 }
 
-module.exports = { adjust, unseen, markSeen, report, reports, openReports, resolve };
+module.exports = { adjust, tell, unseen, markSeen, report, reports, openReports, resolve };

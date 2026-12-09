@@ -77,9 +77,9 @@
   </main>
 
   <main id="reports-view" hidden>
-    <p class="muted intro">Players can report a deduction as a mistake. Refunding gives back what was taken and tells them.</p>
+    <p class="muted intro">Players can report a deduction or a change they were told about as a mistake. Refunding gives back coins and XP that were taken and tells them. A change can only be closed: put it right by hand first if needed.</p>
     <div class="table-wrap">
-      <table id="reports"><thead><tr><th>Reported</th><th>Player</th><th>Taken</th><th>Your message</th><th>Their report</th><th></th></tr></thead><tbody></tbody></table>
+      <table id="reports"><thead><tr><th>Reported</th><th>Player</th><th>Change</th><th>Your message</th><th>Their report</th><th></th></tr></thead><tbody></tbody></table>
     </div>
   </main>
 
@@ -107,6 +107,24 @@
       <div class="row end">
         <button type="button" id="adj-cancel" class="btn">Cancel</button>
         <button id="adj-ok" type="submit" class="btn primary">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Reset progress, set values, libraries, rename, block: filled in by admin.js (openForm). -->
+  <dialog id="fd">
+    <form id="fd-form">
+      <h3 id="fd-title"></h3>
+      <div id="fd-body" class="fd-body"></div>
+      <div id="fd-tell" class="tell">
+        <label class="check"><input type="checkbox" id="fd-tell-on"> Tell the player</label>
+        <label id="fd-msg-label">Message to the player (optional) <input id="fd-msg" maxlength="200" autocomplete="off"></label>
+      </div>
+      <p class="preview" id="fd-preview"></p>
+      <p id="fd-error" class="error" role="alert"></p>
+      <div class="row end">
+        <button type="button" id="fd-cancel" class="btn">Cancel</button>
+        <button id="fd-ok" type="submit" class="btn primary"></button>
       </div>
     </form>
   </dialog>

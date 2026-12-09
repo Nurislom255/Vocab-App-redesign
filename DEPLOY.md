@@ -129,13 +129,20 @@ What it does:
 - **Dashboard**: counts, plus charts of players online (24 hours / 7 days), daily and monthly active players, games per
   day and sign-ups per day. History starts when this version was first deployed (older data had already been cleaned up).
 - **Users**: search accounts and guests by name or @username; per user: details, devices, recent games;
-  **Gift or deduct** coins and XP with an optional message (XP changes only their all-time total, not the weekly ranks);
-  **Sign out everywhere**; **Reset password** (shows a temporary password once: give it to the player in person;
-  they can change it in Settings); **Delete** (type the @username to confirm).
-- **Reports**: players who think a deduction was a mistake. **Refund** gives it back and tells them; **Dismiss** closes it.
+  - Progress: **Gift or deduct** coins and XP with an optional message (XP changes only their all-time total, not the
+    weekly ranks); **Set values** (exact rating, day streak, coins, total XP); **Libraries** (give one for free or take
+    one away); **Reset progress** (tick the parts: word knowledge, lessons, rating and game history, XP and streak,
+    coins, libraries, saved words, or everything; type RESET to confirm).
+  - Account: **Rename** (name, and an account's username: they sign in with the new one); **Sign out everywhere**;
+    **Reset password** (shows a temporary password once: give it to the player in person; they can change it in
+    Settings); **Block** (signed out everywhere, can't sign in, hidden from the rankings, data kept; the optional
+    reason is shown when they try to sign in) and **Unblock**; **Delete** (type the @username to confirm).
+  - Each progress or account change has a **Tell the player** box (off by default) with an optional message.
+- **Reports**: players who think a deduction or a change they were told about was a mistake. **Refund** gives coins and
+  XP back and tells them; **Dismiss** / **Close** closes the report (put a change right by hand first if needed).
 - **Admin log**: every change (passwords are never written down).
 
-Players see a gift or deduction the next time they are on a menu page (Home, Play, Learn, Ranks, Profile, Settings),
+Players see a gift, a deduction or a change they're told about the next time they are on a menu page (Home, Play, Learn, Ranks, Profile, Settings),
 never in the middle of a game or a lesson.
 
 Never add port 3001 to the security group or the Caddyfile.

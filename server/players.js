@@ -96,6 +96,7 @@ function login(username, password) {
   if (!u || !u.salt) throw new UserError("Wrong username or password.");
   const given = Buffer.from(hashPassword(String(password || ""), u.salt), "hex");
   if (!crypto.timingSafeEqual(given, Buffer.from(u.pass_hash, "hex"))) throw new UserError("Wrong username or password.");
+  if (u.blocked_at) throw new UserError("This account is blocked by the administrators." + (u.blocked_reason ? " Reason: " + u.blocked_reason : ""));
   return { token: newSession(u.id), user: getUser(u.id) };
 }
 
@@ -166,7 +167,7 @@ function setPassword(id, password) {
 function userFromToken(token) {
   if (!token) return null;
   const row = one(`SELECT s.user_id, s.created_at, u.is_guest, u.session_days FROM sessions s
-      JOIN users u ON u.id = s.user_id WHERE s.token = ?`, String(token));
+      JOIN users u ON u.id = s.user_id WHERE s.token = ? AND u.blocked_at IS NULL`, String(token));
   if (!row) return null;
   // An account's session unused for longer than the player's limit has ended (guests are removed after 3 days).
   if (!row.is_guest && Date.now() - row.created_at > row.session_days * DAY_MS) {
@@ -562,13 +563,13 @@ function dashboard(user) {
 // Leaderboard (accounts only; guests don't appear)
 // ---------------------------------------------------------------------------
 const BOARDS = {
-  daily:    { sql: "SELECT u.id, u.name, u.username, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN daily_xp x ON x.user_id = u.id AND x.day = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP today", day: true },
-  total:    { sql: "SELECT u.id, u.name, u.username, u.total_xp AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Total XP" },
-  streak:   { sql: "SELECT u.id, u.name, u.username, u.streak AS value FROM users u WHERE u.is_guest = 0 AND u.streak > 0 ORDER BY value DESC, u.id", label: "Day streak" },
-  rating:   { sql: "SELECT u.id, u.name, u.username, u.rating AS value FROM users u WHERE u.is_guest = 0 AND u.games_played > 0 ORDER BY value DESC, u.id", label: "Rating" },
-  weekly:   { sql: "SELECT u.id, u.name, u.username, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN weekly_xp x ON x.user_id = u.id AND x.week = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP this week", week: true },
-  mastered: { sql: "SELECT u.id, u.name, u.username, (SELECT COUNT(*) FROM word_stats s WHERE s.user_id = u.id AND s.mastered = 1) AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Words mastered" },
-  coins:    { sql: "SELECT u.id, u.name, u.username, u.coins AS value FROM users u WHERE u.is_guest = 0 AND u.coins > 0 ORDER BY value DESC, u.id", label: "Coins" },
+  daily:    { sql: "SELECT u.id, u.name, u.username, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN daily_xp x ON x.user_id = u.id AND x.day = ? WHERE u.is_guest = 0 AND u.blocked_at IS NULL AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP today", day: true },
+  total:    { sql: "SELECT u.id, u.name, u.username, u.total_xp AS value FROM users u WHERE u.is_guest = 0 AND u.blocked_at IS NULL AND value > 0 ORDER BY value DESC, u.id", label: "Total XP" },
+  streak:   { sql: "SELECT u.id, u.name, u.username, u.streak AS value FROM users u WHERE u.is_guest = 0 AND u.blocked_at IS NULL AND u.streak > 0 ORDER BY value DESC, u.id", label: "Day streak" },
+  rating:   { sql: "SELECT u.id, u.name, u.username, u.rating AS value FROM users u WHERE u.is_guest = 0 AND u.blocked_at IS NULL AND u.games_played > 0 ORDER BY value DESC, u.id", label: "Rating" },
+  weekly:   { sql: "SELECT u.id, u.name, u.username, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN weekly_xp x ON x.user_id = u.id AND x.week = ? WHERE u.is_guest = 0 AND u.blocked_at IS NULL AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP this week", week: true },
+  mastered: { sql: "SELECT u.id, u.name, u.username, (SELECT COUNT(*) FROM word_stats s WHERE s.user_id = u.id AND s.mastered = 1) AS value FROM users u WHERE u.is_guest = 0 AND u.blocked_at IS NULL AND value > 0 ORDER BY value DESC, u.id", label: "Words mastered" },
+  coins:    { sql: "SELECT u.id, u.name, u.username, u.coins AS value FROM users u WHERE u.is_guest = 0 AND u.blocked_at IS NULL AND u.coins > 0 ORDER BY value DESC, u.id", label: "Coins" },
 };
 
 function leaderboardRows(tab) {
@@ -587,7 +588,7 @@ function leaderboardRank(tab, userId) {
   const mine = one("SELECT xp FROM weekly_xp WHERE user_id = ? AND week = ?", userId, week);
   if (!mine || mine.xp <= 0) return null;
   return 1 + one(`SELECT COUNT(*) AS n FROM weekly_xp x JOIN users u ON u.id = x.user_id
-      WHERE x.week = ? AND u.is_guest = 0 AND (x.xp > ? OR (x.xp = ? AND u.id < ?))`, week, mine.xp, mine.xp, userId).n;
+      WHERE x.week = ? AND u.is_guest = 0 AND u.blocked_at IS NULL AND (x.xp > ? OR (x.xp = ? AND u.id < ?))`, week, mine.xp, mine.xp, userId).n;
 }
 
 function leaderboard(tab, userId, limit = 50) {
@@ -673,7 +674,7 @@ function accuracy(userId) {
 }
 
 module.exports = {
-  UserError, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
+  UserError, cleanName, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
   recordGame, personalBest, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,

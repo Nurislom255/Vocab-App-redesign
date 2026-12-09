@@ -19,6 +19,7 @@ const P = require("./players");
 const live = require("./live");
 const stats = require("./stats");
 const Notices = require("./notices");
+const Manage = require("./manage");
 
 const PORT = Number(process.env.ADMIN_PORT) || 3001;
 const HOST = "127.0.0.1";                    // fixed on purpose: never 0.0.0.0
@@ -102,12 +103,13 @@ function users(url) {
   const sqlWhere = where.length ? "WHERE " + where.join(" AND ").replace(/LIKE \?/g, "LIKE ? ESCAPE '\\'") : "";
   const total = one("SELECT COUNT(*) AS n FROM users u " + sqlWhere, ...args).n;
   const rows = all(`SELECT u.id, u.name, u.username, u.is_guest, u.created_at, u.total_xp, u.coins, u.games_played,
-      ${LAST_ACTIVE} AS last_active, (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id) AS devices
+      u.blocked_at, ${LAST_ACTIVE} AS last_active, (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id) AS devices
       FROM users u ${sqlWhere} ORDER BY COALESCE(last_active, u.created_at) DESC, u.id DESC LIMIT 50 OFFSET ?`, ...args, offset);
   return {
     total, offset,
     rows: rows.map((r) => ({ id: r.id, name: r.name, username: r.username, guest: !!r.is_guest, createdAt: r.created_at,
-      lastActive: r.last_active, devices: r.devices, xp: r.total_xp, coins: r.coins, games: r.games_played, online: isOnline(r.id) })),
+      lastActive: r.last_active, devices: r.devices, xp: r.total_xp, coins: r.coins, games: r.games_played, online: !r.blocked_at && isOnline(r.id),
+      blocked: !!r.blocked_at })),
   };
 }
 
@@ -116,8 +118,8 @@ function user(url) {
   const n = (sql) => one(sql, u.id).n;
   return {
     id: u.id, name: u.name, username: u.username, guest: !!u.is_guest, createdAt: u.created_at, major: u.major,
-    xp: u.total_xp, coins: u.coins, rating: u.rating, games: u.games_played, streak: u.streak, lastDay: u.last_day,
-    online: isOnline(u.id),
+    xp: u.total_xp, coins: u.coins, rating: u.rating, games: u.games_played, streak: Manage.currentStreak(u), lastDay: u.last_day,
+    online: !u.blocked_at && isOnline(u.id), blockedAt: u.blocked_at, blockedReason: u.blocked_reason,
     mastered: n("SELECT COUNT(*) AS n FROM word_stats WHERE user_id = ? AND mastered = 1"),
     lessonsPassed: n("SELECT COUNT(*) AS n FROM lesson_tests WHERE user_id = ? AND passed_at IS NOT NULL"),
     savedWords: n("SELECT COUNT(*) AS n FROM saved_words s JOIN folders f ON f.id = s.folder_id WHERE f.user_id = ?"),
@@ -127,7 +129,7 @@ function user(url) {
       .map((s) => ({ device: s.device || "Unknown device", used: s.used })),
     recent: all("SELECT mode, opponents, score, place, players, xp, played_at FROM games WHERE user_id = ? ORDER BY played_at DESC LIMIT 10", u.id),
     log: all("SELECT at, action, detail FROM admin_log WHERE user_id = ? ORDER BY at DESC LIMIT 20", u.id),
-    notices: all("SELECT at, coins, xp, reason, seen_at, report_at, resolution FROM notices WHERE user_id = ? ORDER BY at DESC LIMIT 10", u.id),
+    notices: all("SELECT at, coins, xp, text, reason, seen_at, report_at, resolution FROM notices WHERE user_id = ? ORDER BY at DESC LIMIT 10", u.id),
   };
 }
 
@@ -161,6 +163,19 @@ function start({ removeFromGames }) {
         "report #" + notice.id + (gift ? " · +" + amounts(gift.coins, gift.xp) : ""));
       return { ok: true };
     },
+    // Progress and account changes (manage.js). b.tell: tell the player, with b.message as the admin's message.
+    "/api/reset": (b) => change(b, "reset progress", (u) => Manage.resetProgress(u.id, b.parts)),
+    "/api/set": (b) => change(b, "set values", (u) => Manage.setValues(u.id, b.values)),
+    "/api/library": (b) => change(b, b.owned ? "give library" : "take library", (u) => Manage.setLibrary(u.id, b.subject, !!b.owned)),
+    "/api/rename": (b) => change(b, "rename", (u) => Manage.rename(u.id, b.name, b.username)),
+    "/api/block": (b) => {
+      const u = userOr404(b.id);
+      const r = Manage.block(u.id, b.reason);
+      removeFromGames(u);
+      logAction("block", u.id, r.log);
+      return { ok: true };
+    },
+    "/api/unblock": (b) => change(b, "unblock", (u) => Manage.unblock(u.id)),
     "/api/delete": (b) => {
       const u = userOr404(b.id);
       const expected = u.is_guest ? "DELETE" : "@" + u.username;
@@ -171,6 +186,15 @@ function start({ removeFromGames }) {
       return { ok: true };
     },
   };
+
+  function change(b, action, fn) {
+    const u = userOr404(b.id);
+    const r = fn(u);
+    const told = !!b.tell && !!r.text;
+    if (told) Notices.tell(u.id, r.text, b.message);
+    logAction(action, u.id, (u.username ? "@" + u.username : "guest " + u.name) + " · " + r.log + (told ? " · told" : " · not told"));
+    return { ok: true, told, text: r.text, changes: r.changes };
+  }
 
   const server = http.createServer(async (req, res) => {
     // Only requests addressed to localhost (the SSH tunnel's end) are answered.
@@ -185,6 +209,7 @@ function start({ removeFromGames }) {
       if (req.method === "GET" && url.pathname === "/api/overview") return sendJson(res, 200, overview());
       if (req.method === "GET" && url.pathname === "/api/users") return sendJson(res, 200, users(url));
       if (req.method === "GET" && url.pathname === "/api/user") return sendJson(res, 200, user(url));
+      if (req.method === "GET" && url.pathname === "/api/libraries") return sendJson(res, 200, Manage.libraries(userOr404(url.searchParams.get("id")).id));
       if (req.method === "GET" && url.pathname === "/api/charts") return sendJson(res, 200, stats.charts());
       if (req.method === "GET" && url.pathname === "/api/reports") return sendJson(res, 200, Notices.reports());
       if (req.method === "GET" && url.pathname === "/api/log") {

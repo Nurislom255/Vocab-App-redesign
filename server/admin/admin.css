@@ -147,3 +147,24 @@ dialog label { display: grid; gap: 0.25rem; }
 .tip .r span { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--text-2); }
 .tip i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 .tip .r em { font-style: normal; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* Progress and account forms (#fd) */
+#fd { width: min(480px, calc(100vw - 2rem)); }
+.fd-body { display: grid; gap: 0.5rem; max-height: 55vh; overflow-y: auto; }
+.fd-body:empty { display: none; }
+dialog label.check { display: flex; align-items: center; gap: 0.5rem; color: var(--text); font-size: 0.95rem; cursor: pointer; }
+dialog label.check input { width: auto; margin: 0; }
+dialog label.check:has(small) { align-items: flex-start; }
+dialog label.check:has(small) input { margin-top: 0.2rem; }
+label.check small { display: block; font-size: 0.82rem; }
+.tell { display: grid; gap: 0.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.libs { display: grid; gap: 0.1rem; }
+.libs .yr { margin: 0.5rem 0 0.1rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.libs .lib { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.2rem 0; }
+.libs .lib .btn { padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+.actions { display: grid; gap: 0.5rem; }
+.actions .group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.actions .group > span { width: 5.5rem; color: var(--text-2); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.tag { display: inline-block; margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600;
+  color: var(--bad); border: 1px solid currentColor; vertical-align: middle; }
+.blocked-note { color: var(--bad); }

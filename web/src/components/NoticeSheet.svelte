@@ -1,5 +1,6 @@
-<!-- NoticeSheet.svelte - tells the player about a gift or a deduction from the administrators, one at a time, and
-     only on a menu page (lib/notices.svelte.js). A deduction can be reported as a mistake.
+<!-- NoticeSheet.svelte - tells the player about a gift, a deduction or another change from the administrators
+     (progress reset, new rating, a library, a new name), one at a time, and only on a menu page
+     (lib/notices.svelte.js). A deduction or a change can be reported as a mistake.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import { onMount, tick } from "svelte";
@@ -64,8 +65,11 @@
       in:fly={narrow ? { y: 400, duration: 380, easing: cubicOut } : { y: 16, duration: 300, easing: backOut }}
       out:fly={{ y: narrow ? 400 : 12, duration: 220 }}>
       {#if narrow}<span class="grab" aria-hidden="true"></span>{/if}
-      <span class="mark" class:bad={current.deduction} aria-hidden="true"><Icon name={current.deduction ? "alert" : "gift"} size={26} /></span>
-      {#if current.deduction}
+      <span class="mark" class:bad={current.deduction} aria-hidden="true"><Icon name={current.change ? "info" : current.deduction ? "alert" : "gift"} size={26} /></span>
+      {#if current.change}
+        <h2 id="notice-title">Your account changed</h2>
+        <p class="body">{current.text}</p>
+      {:else if current.deduction}
         <h2 id="notice-title">Your balance changed</h2>
         <p class="body">The administrators subtracted <b>{amounts(current)}</b>.</p>
       {:else}
@@ -87,10 +91,10 @@
         </div>
       {:else}
         <div class="row btns">
-          {#if current.deduction}
+          {#if current.deduction || current.change}
             <button type="button" class="btn" onclick={startReport} disabled={busy}>This is a mistake</button>
           {/if}
-          <button type="button" class="btn primary" bind:this={okBtn} onclick={ok} disabled={busy}>{current.deduction ? "OK" : "Thanks"}</button>
+          <button type="button" class="btn primary" bind:this={okBtn} onclick={ok} disabled={busy}>{current.deduction || current.change ? "OK" : "Thanks"}</button>
         </div>
       {/if}
     </form>
