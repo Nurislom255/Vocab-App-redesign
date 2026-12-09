@@ -28,3 +28,4 @@ molecular-cell-biology	Molecular and Cell Biology	2	2	0
 biomedical-stats-linear-algebra	Biomedical Probability, Statistics and Linear Algebra	2	2	0
 anatomy-physiology	Human Anatomy and Physiology	2	2	1
 neural-engineering	Neural Engineering	2	2	1
+machine-elements	Fundamentals of Machine Elements	2	2	0

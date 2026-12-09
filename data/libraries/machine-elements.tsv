@@ -1,0 +1,59 @@
+# Fundamentals of Machine Elements (IE year 2, semester 2).
+# Words from the syllabus weeks: machine design and safety, load analysis, static and fatigue failure, shafts, keys and couplings, fasteners, welds, springs, rolling and journal bearings, gears, belts, chains, clutches and brakes.
+# word	part of speech	definition	example
+machine design	noun	Creating and sizing the components of mechanical equipment so they work safely and economically.	Machine design starts with the loads the part must carry.
+factor of safety	noun	Strength divided by the expected load or stress; how much margin a design has.	The crane hook uses a factor of safety of 4.
+reliability	noun	The probability that a component works without failing for a given time.	The bearing has 90% reliability over 10,000 hours.
+design code	noun	An official rulebook for engineering a class of equipment safely.	Pressure vessels must follow the ASME design code.
+von Mises stress	noun	A single equivalent value combining all internal forces per area at a point, used to predict yielding of ductile metals.	The von Mises stress at the fillet is 210 MPa.
+Tresca criterion	noun	A failure rule saying a ductile part yields when its maximum shear reaches half the yield strength.	The Tresca criterion is slightly more conservative than von Mises.
+Coulomb–Mohr theory	noun	A failure rule for brittle materials that have different strengths in tension and compression.	Cast iron parts are checked with the Coulomb–Mohr theory.
+S–N curve	noun	A plot of alternating stress against the number of cycles to failure.	The S–N curve flattens at the endurance limit.
+Marin factors	noun	Corrections that reduce a test specimen's endurance limit for real surface, size, load type and temperature.	With Marin factors the endurance limit drops from 350 to 180 MPa.
+Goodman line	noun	A straight rule drawn on a mean versus alternating load plot that predicts fatigue failure.	The shaft's operating point lies below the Goodman line.
+mean stress	noun	The average of the highest and lowest internal force per area in a load cycle.	A bolt preload adds a high mean stress.
+alternating stress	noun	Half the range between the highest and lowest internal force per area in a cycle.	The rotating shaft sees an alternating stress of 60 MPa.
+shaft	noun	A rotating rod that transmits torque and carries gears, pulleys or wheels.	The gearbox output shaft turns at 300 rpm.
+shoulder	noun	A step in a shaft's diameter that locates a bearing or gear along it.	The bearing presses against the shaft shoulder.
+critical speed	noun	A rate of rotation at which a shaft whirls violently because it matches its natural frequency.	The rotor runs well below its critical speed.
+key	noun	A small metal bar fitted in slots in a shaft and hub so they turn together.	A sheared key let the pulley spin freely.
+keyway	noun	The slot cut in a shaft or hub to hold a key.	The keyway raises stress at that section of the shaft.
+spline	noun	A set of ridges on a shaft that mesh with grooves in a hub to transmit torque.	The car's driveshaft slides on a spline.
+coupling	noun	A device that joins two shafts end to end to transmit power.	A flexible coupling allows slight misalignment between motor and pump.
+bolt preload	noun	The tension put into a threaded fastener when it is tightened, clamping the joint.	Correct bolt preload stops the joint from loosening.
+tightening torque	noun	The twisting moment applied with a wrench to a nut or screw during assembly.	The manual gives a tightening torque of 25 N·m.
+joint stiffness	noun	How much the clamped parts resist compression compared with the bolt.	High joint stiffness means the bolt sees little extra load.
+power screw	noun	A threaded rod that turns rotation into linear movement to lift or press loads.	A car jack uses a power screw.
+self-locking	adjective	Describes a screw or gear that cannot be driven backwards by the load.	The jack's screw is self-locking, so the car does not drop.
+fillet weld	noun	A triangular fused joint between two surfaces at an angle.	The bracket is held by a 6 mm fillet weld.
+butt weld	noun	A fused joint between two plates edge to edge in the same plane.	Pipeline sections are joined with a butt weld.
+throat	noun	The shortest distance across a fused joint's cross-section, used to calculate its stress.	A 6 mm fillet weld has a throat of about 4.2 mm.
+helical spring	noun	A coiled wire that stores energy when compressed or stretched.	A helical spring returns the valve to its seat.
+spring rate	noun	The force needed per unit of deflection, in N/mm.	The spring rate is 20 N/mm.
+spring index	noun	Coil diameter divided by wire diameter; values of 4–12 are practical.	A spring index below 4 is hard to coil.
+rolling-element bearing	noun	A shaft support with balls or cylinders between two rings to reduce friction.	The fan motor runs on two rolling-element bearings.
+ball bearing	noun	A shaft support with hardened steel spheres between rings, good for high speeds and moderate loads.	Skateboard wheels each have two ball bearings.
+roller bearing	noun	A shaft support with cylindrical or tapered pins between rings for heavy loads.	Truck wheels use tapered roller bearings.
+L10 life	noun	The number of revolutions or hours that 90% of identical bearings will survive.	The bearing's L10 life is 20,000 hours.
+dynamic load rating	noun	The force at which a bearing reaches an L10 life of one million revolutions, from the catalogue.	Choose a bearing with a dynamic load rating above 15 kN.
+journal bearing	noun	A sleeve in which a shaft turns on a thin film of oil.	Car engine crankshafts run in journal bearings.
+hydrodynamic lubrication	noun	Full separation of sliding surfaces by an oil film generated by their motion.	At speed, hydrodynamic lubrication stops metal-to-metal contact.
+viscosity	noun	A fluid's resistance to flow.	Cold oil has a high viscosity.
+spur gear	noun	A toothed wheel with straight teeth parallel to the shaft axis.	A spur gear is cheap but noisy at high speed.
+helical gear	noun	A toothed wheel with teeth cut at an angle, running more smoothly and quietly than straight-cut teeth.	Car gearboxes use helical gears for quiet running.
+bevel gear	noun	A cone-shaped toothed wheel that transmits power between shafts at an angle, usually 90°.	The differential uses bevel gears.
+worm gear	noun	A screw meshing with a toothed wheel, giving a large speed reduction in one step.	A worm gear lowers the gate slowly and holds it in place.
+module	noun	Pitch diameter divided by number of teeth, in mm; it sets tooth size in metric gears.	Both gears must have the same module to mesh.
+pitch circle	noun	The imaginary round path on which two meshing gears roll without slipping.	The pitch circle diameter is 80 mm.
+gear ratio	noun	Output teeth divided by input teeth, which sets the speed reduction and torque increase.	A gear ratio of 4:1 turns 1400 rpm into 350 rpm.
+gear train	noun	Several toothed wheels meshing in sequence to transmit motion.	A two-stage gear train gives a 16:1 reduction.
+gearbox	noun	An enclosed set of toothed wheels that changes speed and torque between a motor and a load.	The conveyor gearbox reduces the motor speed to 50 rpm.
+AGMA	noun	American Gear Manufacturers Association, whose standards are used to rate tooth bending and contact stress.	The pinion was checked with AGMA equations.
+pitting	noun	Surface fatigue damage that leaves small craters on gear teeth or bearing races.	Pitting appeared on the gear teeth after a year.
+V-belt	noun	A loop with a wedge-shaped cross-section that grips the pulley grooves.	The compressor is driven by two V-belts.
+timing belt	noun	A toothed rubber loop that transmits motion without slipping.	The 3D printer moves its head with a timing belt.
+roller chain	noun	Linked metal pins and plates that mesh with sprockets to transmit power.	A bicycle uses a roller chain.
+sprocket	noun	A toothed wheel that engages a chain.	Changing to a larger rear sprocket makes climbing easier.
+clutch	noun	A device that connects and disconnects a driving shaft from a driven shaft.	Press the clutch to change gear.
+brake	noun	A device that slows or stops motion by friction.	The disc brake stops the hoist drum.
+friction lining	noun	The wear-resistant material on a brake or clutch that presses against the moving surface.	The friction lining is replaced every 50,000 km.
