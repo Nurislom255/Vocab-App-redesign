@@ -1,0 +1,131 @@
+# Deploy VocabApp Online to https://vocabapp.tech (starting from zero)
+
+You need: an AWS account, the domain `vocabapp.tech` (get.tech), Windows PowerShell, and `vocabapp-online.zip`.
+**PC** = PowerShell on your computer. **EC2** = on the server after `ssh`.
+
+## 1. Launch the server (EC2 instance)
+
+AWS Console → top-right region menu: pick one close to Uzbekistan, e.g. **Europe (Frankfurt) eu-central-1**.
+Then EC2 → **Launch instance**:
+
+| Setting | Choose |
+|---|---|
+| Name | `vocabapp` |
+| AMI | **Amazon Linux 2023**, 64-bit (x86) |
+| Instance type | **t3.micro** (Free tier eligible). 1 GB RAM is enough: the app used ~160 MB in our test (dictionary loaded, no players). |
+| Key pair | **Create new key pair** → name `vocabapp-key`, RSA, `.pem` → it downloads. Keep it safe; never put it on GitHub. AWS can't give it to you again. |
+| Network settings | **Create security group**, tick: *Allow SSH traffic from* → **My IP**; *Allow HTTPS traffic from the internet*; *Allow HTTP traffic from the internet* |
+| Storage | 8 GiB gp3 (default) |
+
+Click **Launch instance**. Wait until *Instance state* = Running and *Status check* = 2/2 passed.
+
+## 2. Give it a fixed IP (Elastic IP)
+
+The automatic public IP changes every time the instance stops and starts; the domain would then point to nothing.
+
+EC2 → **Elastic IPs** → **Allocate Elastic IP address** → Allocate → select it → **Actions → Associate Elastic IP
+address** → Instance `vocabapp` → Associate. Use this IP everywhere below (`YOUR_IP`).
+
+## 3. Point the domain to it (get.tech)
+
+get.tech → your domain → DNS management (the menu may be called "Manage DNS"):
+
+1. Delete existing A/CNAME records for `@` and `www` (parking page).
+2. **A** record, host `@` (or empty) → `YOUR_IP`.
+3. **A** record, host `www` → `YOUR_IP`.
+
+Check (**PC**): `nslookup vocabapp.tech` must show `YOUR_IP` (minutes, sometimes a few hours).
+
+## 4. Connect
+
+**PC**, in the folder with the key and the zip (Windows refuses keys that other users can read, so fix that once):
+
+```powershell
+icacls .\vocabapp-key.pem /inheritance:r
+icacls .\vocabapp-key.pem /grant:r "$($env:USERNAME):(R)"
+scp -i .\vocabapp-key.pem .\vocabapp-online.zip ec2-user@YOUR_IP:~
+ssh -i .\vocabapp-key.pem ec2-user@YOUR_IP
+```
+
+Type `yes` the first time. If ssh times out: your IP changed (home Wi-Fi vs university) → security group → edit the
+SSH rule → Source: My IP.
+
+## 5. Install Node 22 and start the app
+
+**EC2:**
+
+```sh
+sudo dnf install -y nodejs22 unzip cronie
+node-22 --version                 # must be v22.13 or newer
+unzip -o vocabapp-online.zip
+sudo cp vocabapp-online/deploy/vocabapp.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now vocabapp
+curl -s localhost:3000/api/subjects | head -c 200   # JSON with subject names = working
+```
+
+If not: `journalctl -u vocabapp -n 40`.
+
+## 6. Install Caddy (HTTPS)
+
+```sh
+curl -L "https://caddyserver.com/api/download?os=linux&arch=amd64" -o caddy
+chmod +x caddy && sudo mv caddy /usr/local/bin/
+caddy version
+sudo groupadd --system caddy
+sudo useradd --system --gid caddy --create-home --home-dir /var/lib/caddy --shell /usr/sbin/nologin caddy
+sudo mkdir -p /etc/caddy
+sudo cp vocabapp-online/deploy/Caddyfile /etc/caddy/Caddyfile
+sudo cp vocabapp-online/deploy/caddy.service /etc/systemd/system/
+```
+
+Start it **only after** `nslookup` from step 3 shows your IP:
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now caddy
+journalctl -u caddy -f      # wait for "certificate obtained successfully", then Ctrl+C
+```
+
+## 7. Test
+
+- **https://vocabapp.tech** shows the padlock; `http://` and `www.` jump to it.
+- Guest → Play → Quiz race → Bots: questions appear and bots answer = live updates work.
+- Phone + computer: open a Friends room on one, join with the code on the other.
+
+## 8. Nightly backup (once)
+
+```sh
+sudo systemctl enable --now crond
+crontab -e     # press i, paste the line, Esc, type :wq, Enter
+0 3 * * * /home/ec2-user/vocabapp-online/deploy/backup.sh
+```
+
+## Updating later
+
+**PC:** `scp -i .\vocabapp-key.pem .\vocabapp-online.zip ec2-user@YOUR_IP:~` → **EC2:**
+
+```sh
+./vocabapp-online/deploy/backup.sh
+unzip -o vocabapp-online.zip
+sudo systemctl restart vocabapp
+```
+
+## Cost
+
+Estimates from AWS's published prices, not a bill: a t3.micro running all month is roughly $8, the Elastic IP
+$0.005/hour ≈ $3.60/month, 8 GB disk under $1. Accounts made after 15 July 2025 are on the **Free plan**: this is
+paid from your free credits (up to $200), which last 6 months or until used up. Older accounts on the 12-month free
+tier get 750 hours/month of t3.micro and of public IPv4 free. Either way: an Elastic IP **not attached** to a running
+instance is always charged, so release it if you delete the server. Check Billing → Free Tier / Credits now and then.
+
+## If something is wrong
+
+| Symptom | Check |
+|---|---|
+| ssh: "UNPROTECTED PRIVATE KEY FILE" | redo the two `icacls` lines |
+| ssh: timeout | SSH rule source = your current IP |
+| Site doesn't open | `nslookup vocabapp.tech`; 80 and 443 rules; `systemctl status caddy` |
+| "502 Bad Gateway" | `systemctl status vocabapp`; `journalctl -u vocabapp -n 40` |
+| Caddy log: "challenge failed" | DNS not ready or port 80 closed → fix, `sudo systemctl restart caddy` |
+| No live updates in games | `journalctl -u vocabapp -f` while playing; reload the page |

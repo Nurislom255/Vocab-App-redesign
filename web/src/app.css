@@ -1,0 +1,275 @@
+/* app.css - VocabApp design system: calm and Apple-like. Solid cards and panels, smooth motion; glass only on a few small pills.
+   Drafted with help from Claude (AI); reviewed and modified by the team. */
+
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #fbfbfd;
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-2: rgba(120, 120, 128, 0.2);
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #86868b;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-2: rgba(0, 0, 0, 0.14);
+  --accent: #007aff;
+  --accent-hover: #0068d9;
+  --accent-soft: rgba(0, 122, 255, 0.1);
+  --on-accent: #ffffff;
+  --good: #34c759;
+  --good-soft: rgba(52, 199, 89, 0.14);
+  --good-ink: #1f7a37;
+  --bad: #ff3b30;
+  --bad-soft: rgba(255, 59, 48, 0.12);
+  --bad-ink: #c4271e;
+  --gold: #ff9f0a;
+  --gold-soft: rgba(255, 159, 10, 0.14);
+  --gold-ink: #a35c00;
+  --purple: #af52de;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-line: rgba(0, 0, 0, 0.06);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.08);
+  --shadow-3: 0 20px 60px rgba(0, 0, 0, 0.18);
+  --r-sm: 10px;
+  --r: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif;
+  --serif: "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sidebar: 236px;
+  --tabbar: 74px;   /* the floating tab bar plus the gap under it */
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #232326;
+  --fill: rgba(120, 120, 128, 0.24);
+  --fill-2: rgba(120, 120, 128, 0.36);
+  --text: #f5f5f7;
+  --text-2: #a1a1a6;
+  --text-3: #86868b;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --accent: #0a84ff;
+  --accent-hover: #409cff;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+  --good: #30d158;
+  --good-soft: rgba(48, 209, 88, 0.18);
+  --good-ink: #5fe07f;
+  --bad: #ff453a;
+  --bad-soft: rgba(255, 69, 58, 0.18);
+  --bad-ink: #ff7a71;
+  --gold: #ffd60a;
+  --gold-soft: rgba(255, 214, 10, 0.16);
+  --gold-ink: #ffd60a;
+  --glass: rgba(28, 28, 30, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.08);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --shadow-3: 0 24px 70px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.47; letter-spacing: -0.01em;
+  color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-family: var(--display); font-size: clamp(1.75rem, 3.2vw, 2.25rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.12; }
+h2 { font-family: var(--display); font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+a { color: var(--accent); text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; border-radius: 10px; }
+::selection { background: var(--accent-soft); }
+
+/* ---------- Panels ----------
+   Floating layers (sidebar, tab bar, game top bars, start bars, menus, dialogs, toasts) are plain solid panels:
+   the surface color, a hairline and a soft shadow. */
+.glass {
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  box-shadow: var(--shadow-2);
+}
+/* The selected item in the sidebar, the tab bar's current tab. */
+.lens { background: var(--fill); }
+
+/* ---------- Icon tiles ----------
+   One way to label things with an icon: a rounded square in a soft tint, the icon in that color. No gradients.
+   Sizes: sm 34, (default) 44, lg 54, xl 72. Colors carry meaning and stay the same everywhere:
+   Quiz blue, Card challenge orange, Matching green, Mnemonics purple, streak orange, coins/rank gold,
+   courses and saved things blue; gray for neutral choices; red for leaving or wrong. */
+:root { --c-blue: #007aff; --c-orange: #e8700a; --c-green: #1f9d47; --c-purple: #8e44c9; --c-gold: #c58a00; --c-red: #e0263a; --c-pink: #e0245e; }
+:root[data-theme="dark"] { --c-blue: #0a84ff; --c-orange: #ff9f0a; --c-green: #30d158; --c-purple: #bf5af2; --c-gold: #ffd60a; --c-red: #ff453a; --c-pink: #ff375f; }
+.tile {
+  --tile: var(--text-2);
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--tile) 18%, transparent); color: var(--tile);
+}
+.tile.sm { width: 34px; height: 34px; border-radius: 10px; }
+.tile.lg { width: 54px; height: 54px; border-radius: 15px; }
+.tile.xl { width: 72px; height: 72px; border-radius: 20px; }
+.tile.round { border-radius: 50%; }
+.tile.gray { background: var(--fill); color: var(--text-2); }
+.t-blue { --tile: var(--c-blue); } .t-orange { --tile: var(--c-orange); } .t-green { --tile: var(--c-green); }
+.t-purple { --tile: var(--c-purple); } .t-gold { --tile: var(--c-gold); } .t-red { --tile: var(--c-red); } .t-pink { --tile: var(--c-pink); }
+
+/* ---------- Grouped lists ----------
+   Several items of one kind sit in one container as rows split by hairlines, instead of a card each.
+   .group is the container; .g-row a row (a link or button gets a soft hover). .g-row.on marks the picked row. */
+.group { background: var(--surface); border-radius: var(--r-lg); border: 0.5px solid var(--line); box-shadow: var(--shadow-1); overflow: hidden; }
+.g-row { position: relative; display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 0.9rem 1.1rem; border: 0; background: none; color: var(--text); text-align: left; font: inherit; }
+.g-row + .g-row { border-top: 0.5px solid var(--line); }
+a.g-row, button.g-row { transition: background-color 0.15s; }
+a.g-row:hover, button.g-row:hover { background: color-mix(in srgb, var(--fill) 60%, transparent); }
+/* The picked row stays blue on hover (only a touch stronger), never gray. */
+.g-row.on { background: var(--accent-soft); }
+.g-row.on:hover { background: color-mix(in srgb, var(--accent-soft), var(--accent) 8%); }
+
+/* ---------- Building blocks ---------- */
+.muted { color: var(--text-2); }
+.small { font-size: 0.85rem; }
+.row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.stack { display: grid; gap: 1rem; }
+.card {
+  background: var(--surface); border-radius: var(--r-lg); padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-1); border: 0.5px solid var(--line);
+}
+/* Hover: the card lifts a little. No glass, no sheen. */
+.pressable { transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), background-color 0.2s; }
+.pressable:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.pressable:active { transform: scale(0.98); transition-duration: 0.1s; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  border: 0; border-radius: 999px; padding: 0.68rem 1.25rem; font-weight: 590; font-size: 0.95rem;
+  background: var(--fill); color: var(--text); text-decoration: none;
+  transition: transform 0.3s var(--spring), background 0.2s, opacity 0.2s;
+}
+.btn:hover { background: var(--fill-2); }
+.btn:active { transform: scale(0.96); transition-duration: 0.08s; }
+.btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.big { padding: 0.95rem 1.8rem; font-size: 1.05rem; }
+.btn.small { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+.btn.danger { background: var(--bad-soft); color: var(--bad); }
+.btn.danger:hover { background: color-mix(in srgb, var(--bad) 20%, transparent); }
+.btn.plain { background: transparent; color: var(--accent); padding-left: 0.4rem; padding-right: 0.4rem; }
+
+/* ---------- Glass pills ----------
+   The only glass in the app: small rounded pills. The coins and search pills at the top right, the small
+   buttons (.btn.small: Learn's Quiz and unlock, Take test, folder Create / Save / Cancel), Home's Review, and
+   pill buttons marked .glass-pill (New folder, Quiz this course). A translucent body with a bevelled rim over a
+   soft blur. Comes after the buttons so it wins over .btn and .btn.primary. */
+:root {
+  --ctl-tint: rgba(255, 255, 255, 0.6);
+  --ctl-tint-hover: rgba(255, 255, 255, 0.85);
+  --ctl-bevel: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(255, 255, 255, 0.6),
+    0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+:root[data-theme="dark"] {
+  --ctl-tint: rgba(255, 255, 255, 0.08);
+  --ctl-tint-hover: rgba(255, 255, 255, 0.14);
+  --ctl-bevel: inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+/* The coins and search pills catch light on hover: a soft sheen follows the pointer (--mx/--my, set in main.js). */
+@property --sheen { syntax: "<number>"; inherits: false; initial-value: 0; }
+:root { --hover-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 0.5px rgba(10, 132, 255, 0.18); }
+:root[data-theme="dark"] { --hover-rim: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(255, 255, 255, 0.06), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+.glass-pill, .btn.glass-pill, .btn.small, .btn.review-btn {
+  background-color: var(--ctl-tint); box-shadow: var(--ctl-bevel); color: var(--text);
+  -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
+}
+/* Every glass pill reacts the same way as the coins pill: on hover a soft light follows the pointer (--mx/--my,
+   set in main.js), the rim brightens and the pill grows a little; pressing shrinks it. */
+.glass-pill, .btn.glass-pill, .btn.small, .btn.review-btn {
+  position: relative; --sheen: 0;
+  background-image: radial-gradient(90px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / calc(var(--sheen) * 0.28)), transparent 75%);
+  transition: transform 0.35s var(--spring), box-shadow 0.25s var(--ease), background-color 0.2s, --sheen 0.3s var(--ease), opacity 0.2s;
+}
+@media (hover: hover) {
+  .glass-pill:hover, .btn.glass-pill:hover, .btn.small:hover:enabled, a.btn.small:hover, .btn.review-btn:hover {
+    --sheen: 1; background-color: var(--ctl-tint-hover); transform: translateY(-1px) scale(1.04);
+    box-shadow: var(--hover-rim), var(--ctl-bevel), var(--shadow-2);
+  }
+}
+.glass-pill:active, .btn.glass-pill:active, .btn.small:active:enabled, a.btn.small:active, .btn.review-btn:active { transform: scale(0.94); transition-duration: 0.08s; }
+/* A small main action (an unlock you can afford, Save) is the same pill with blue text; Delete has red text. */
+.btn.small.primary, .btn.small.primary:hover { color: var(--accent); }
+.btn.small.danger, .btn.small.danger:hover { color: var(--bad); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass-pill, .btn.glass-pill, .btn.small, .btn.review-btn { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+
+.field {
+  width: 100%; padding: 0.8rem 1rem; border-radius: var(--r); border: 0; background: var(--fill);
+  font-size: 1rem; transition: box-shadow 0.2s, background 0.2s;
+}
+.field:focus { outline: none; background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent); }
+.label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-2); margin: 0 0 0.4rem 0.2rem; }
+
+.segmented { display: inline-flex; background: var(--fill); border-radius: 12px; padding: 3px; gap: 2px; position: relative; flex-wrap: wrap; }
+.segmented button {
+  border: 0; background: transparent; padding: 0.45rem 1rem; border-radius: 9px; font-size: 0.9rem; font-weight: 560;
+  color: var(--text-2); transition: background 0.25s var(--ease), color 0.2s, box-shadow 0.25s;
+}
+.segmented button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.chip {
+  border: 0; background: var(--fill); border-radius: 999px; padding: 0.45rem 0.95rem; font-size: 0.88rem; font-weight: 530;
+  transition: background 0.2s, color 0.2s, transform 0.3s var(--spring);
+}
+.chip:active { transform: scale(0.94); }
+.chip.on { background: var(--accent); color: var(--on-accent); }
+
+.pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.76rem; font-weight: 600; border-radius: 999px; padding: 0.18rem 0.6rem; background: var(--fill); color: var(--text-2); }
+.pill.accent { background: var(--accent-soft); color: var(--accent); }
+.pill.gold { background: var(--gold-soft); color: var(--gold-ink); }
+.pill.good { background: var(--good-soft); color: var(--good-ink); }
+
+.bar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.6s var(--ease); }
+
+/* Placeholder shapes while data loads */
+.sk { background: var(--fill); border-radius: var(--r); position: relative; overflow: hidden; }
+.sk::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: shimmer 1.3s infinite;
+}
+:root[data-theme="dark"] .sk::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent); }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* ---------- Pages ---------- */
+.page { max-width: 980px; margin: 0 auto; padding: 2.2rem 1.6rem 5rem; }
+.page.narrow { max-width: 720px; }
+.page-head { margin-bottom: 1.6rem; display: grid; gap: 0.35rem; }
+.page-head .muted { font-size: 1.05rem; }
+/* A title with its "How … works" button: the button sits centered on the title line. */
+.page-head h1 { display: flex; align-items: center; gap: 0.55rem; }
+.section-title { font-size: 0.8rem; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; margin: 1.8rem 0 0.7rem 0.2rem; }
+.back { display: inline-flex; align-items: center; gap: 0.15rem; color: var(--accent); font-weight: 500; margin: 0 0 0.8rem -0.3rem; }
+
+@media (max-width: 760px) {
+  body { font-size: 15.5px; }
+  .page { padding: 1.2rem 1rem calc(var(--tabbar) + 2.5rem + env(safe-area-inset-bottom)); }
+  /* Leave room for the search button and coins in the top-right corner (Nav.svelte). */
+  .page-head h1 { padding-right: 7.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }

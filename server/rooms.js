@@ -1,0 +1,405 @@
+// rooms.js - what every multiplayer game shares (REDESIGN 3.4k-n, 3.5d):
+//   rooms with 4 seats and bots in the empty ones (bots play at the humans' level),
+//   random players (skill-based matchmaking, widening while you wait; bots after 10 s; Skip),
+//   friends (a 4-letter room code; the host picks the words and starts), playing alone,
+//   leaving, closed tabs and forgotten rooms.
+// Each game (cards.js, matching.js) makes a hub with createHub(game) and supplies the game itself:
+//   game.event / game.queueEvent  stream event names        game.modes          { id: { name } }
+//   game.newPlayer()              extra fields per player    game.startGame(room) deal and run the game
+//   game.view(room, viewerId)     what one player sees       game.onLeave(room, p) a player left mid-game
+//   game.reset(room)              before "play again"        game.roomFields()   extra fields per room
+// A player is in at most one game (or queue) at a time, across all games.
+// Drafted with help from Claude (AI); reviewed and modified by the team.
+"use strict";
+
+const crypto = require("crypto");
+const W = require("./words");
+const P = require("./players");
+const live = require("./live");
+const S = require("./wordsource");
+const { UserError } = P;
+
+const SPEED = Math.max(1, Number(process.env.GAME_SPEED) || 1);   // tests run the clocks faster
+const wait = (ms) => Math.round(ms / SPEED);
+const SEATS = 4;
+const QUEUE_WAIT_MS = 10000;                     // then empty seats get bots
+const RANGE_START = 100, RANGE_PER_SECOND = 40;  // matchmaking skill window, widening while you wait
+const PLACE_XP = [40, 30, 20, 10];               // place bonus for games with others
+const BOT_NAMES = ["Byte", "Pixel", "Turing", "Ada", "Kernel", "Lambda", "Nibble", "Vector", "Hopper", "Euler"];
+const now = () => Date.now();
+const rand = (n) => W.randomInt(n);
+const between = (a, b) => a + rand(Math.max(1, b - a + 1));
+const group = (uuid) => ((W.WORDS.get(uuid) || {}).level || "B")[0];
+
+const hubs = [];
+
+function createHub(game) {
+  const rooms = new Map();         // code -> room
+  const roomOf = new Map();        // userId -> room code
+  const queues = Object.fromEntries(Object.keys(game.modes).map((m) => [m, []]));
+
+  const humans = (room) => room.players.filter((p) => !p.bot);
+  const active = (room) => room.players.filter((p) => !p.left);
+  const byId = (room, id) => room.players.find((p) => p.id === id);
+
+  function makeCode() {
+    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    let code;
+    do { code = Array.from({ length: 4 }, () => letters[rand(letters.length)]).join(""); } while (hubs.some((h) => h.rooms.has(code)));
+    return code;
+  }
+
+  function newRoom(kind, mode, hostId) {
+    const room = {
+      code: makeCode(), kind, mode, hostId, phase: "lobby", seq: 0, players: [], words: S.GENERAL_SOURCE,
+      timer: null, botTimers: [], deadline: 0, timerMs: 0, log: [], results: null, lastActive: now(),
+      ...(game.roomFields ? game.roomFields() : {}),
+    };
+    rooms.set(room.code, room);
+    return room;
+  }
+
+  function addHuman(room, user) {
+    if (room.players.length >= SEATS) throw new UserError("That room is full (4 players).");
+    room.players.push({ id: user.id, name: user.name, bot: false, score: 0, correct: 0, left: false, ...game.newPlayer() });
+    roomOf.set(user.id, room.code);
+  }
+
+  // Bots play at the humans' level (3.4n): per word level, they are right about as often as the humans are
+  // (the average of the humans, so two players of different levels get bots between them).
+  function addBots(room) {
+    const acc = humans(room).map((p) => P.accuracy(p.id));
+    const avg = (k) => acc.reduce((s, a) => s + a[k], 0) / Math.max(1, acc.length);
+    const used = new Set(room.players.map((p) => p.name));
+    const jitter = () => (rand(11) - 5) / 100;
+    const clamp = (x) => Math.min(0.95, Math.max(0.2, x));
+    while (room.players.length < SEATS) {
+      const name = W.shuffle(BOT_NAMES.slice()).find((n) => !used.has(n)) || "Bot";
+      used.add(name);
+      room.players.push({
+        id: "bot-" + crypto.randomBytes(3).toString("hex"), name, bot: true, score: 0, correct: 0, left: false, ...game.newPlayer(),
+        skill: { A: clamp(avg("A") + jitter()), B: clamp(avg("B") + jitter()), C: clamp(avg("C") + jitter()) },
+      });
+    }
+  }
+
+  function log(room, text) {
+    room.log.push(text);
+    if (room.log.length > 12) room.log.shift();
+  }
+
+  function clearTimers(room) {
+    clearTimeout(room.timer);
+    room.botTimers.forEach(clearTimeout);
+    room.botTimers = [];
+  }
+
+  // The room's one main timer (the time shown to players).
+  function after(room, ms, fn) {
+    clearTimeout(room.timer);
+    room.deadline = now() + ms;
+    room.timerMs = ms;
+    room.timer = setTimeout(() => { if (rooms.has(room.code)) fn(); }, ms);
+  }
+
+  function botAfter(room, ms, fn) {
+    room.botTimers.push(setTimeout(() => { if (rooms.has(room.code)) fn(); }, ms));
+  }
+
+  function broadcast(room) {
+    room.seq++;
+    room.lastActive = now();
+    const sentAt = {};
+    for (const p of room.players) {
+      if (p.bot) continue;
+      const t = live.send(p.id, game.event, view(room, p.id));
+      if (t) sentAt[p.id] = t;
+    }
+    return sentAt;
+  }
+
+  function view(room, viewerId) {
+    const v = game.view(room, viewerId);
+    v.words = { from: room.words.from, ids: room.words.ids, label: S.sourceLabel(room.words) };
+    if (v.replay === undefined) {
+      const me = byId(room, viewerId);
+      v.replay = room.kind === "random" ? false : room.phase === "lobby" ? S.isReplay(viewerId, room.words, game.need[room.mode]) : !!(me && me.replay);
+    }
+    return v;
+  }
+
+  // Starts (or restarts) a game: bots in empty seats unless playing alone, then each human's deck and
+  // whether it's a replay for them.
+  function begin(room) {
+    clearTimers(room);
+    if (room.kind !== "solo") addBots(room);
+    for (const p of room.players) {
+      p.score = 0; p.correct = 0;
+      if (!p.bot) {
+        p.pool = S.wordPool(p.id, room.words);
+        p.replay = room.kind !== "random" && S.isReplay(p.id, room.words, game.need[room.mode]);
+      }
+    }
+    room.humanPool = S.mergeDecks(humans(room).map((p) => p.pool));
+    for (const p of room.players) if (p.bot) p.pool = room.humanPool;
+    room.results = null; room.log = [];
+    game.startGame(room);
+  }
+
+  // Places, XP, coins and rating at the end. rank(p) orders the players (higher wins; the score unless the game
+  // says otherwise); tie(p) breaks ties (lower wins). XP = score (+ the place bonus with others); a replay gives nothing.
+  function finish(room, { rank = (p) => p.score, tie = () => 0, extra = () => ({}) } = {}) {
+    clearTimers(room);
+    const ranked = [...room.players].sort((a, b) => rank(b) - rank(a) || tie(a) - tie(b));
+    ranked.forEach((p, i) => {
+      const prev = ranked[i - 1];
+      p.place = prev && rank(prev) === rank(p) && tie(prev) === tie(p) ? prev.place : i + 1;
+    });
+    const people = humans(room).filter((p) => !p.left);
+    const rated = room.kind !== "bots" && room.kind !== "solo" && people.length >= 2;
+    const changes = rated ? P.ratingChanges(people.map((p) => ({ userId: p.id, rating: P.getUser(p.id).rating, place: p.place }))) : new Map();
+    room.results = ranked.map((p) => {
+      const r = { id: p.id, name: p.name, bot: p.bot, left: p.left, score: p.score, place: p.place, correct: p.correct, ...extra(p) };
+      if (!p.bot && !p.left) {
+        r.replay = !!p.replay;
+        r.xp = p.replay ? 0 : Math.max(0, p.score) + (room.kind === "solo" ? 0 : PLACE_XP[p.place - 1]);
+        r.coins = Math.round(r.xp / 10);
+        r.ratingChange = changes.get(p.id) || 0;
+        P.recordGame(p.id, { mode: game.id, opponents: people.length >= 2 ? "people" : room.kind === "solo" ? "solo" : "bots",
+          score: Math.max(0, p.score), place: p.place, players: room.players.length, correct: p.correct, coins: r.coins, xp: r.xp,
+          ratingChange: r.ratingChange });
+      }
+      return r;
+    });
+    room.phase = "ended";
+    log(room, ranked[0].name + (room.kind === "solo" ? " finished." : " wins!"));
+    broadcast(room);
+    // Players stay linked to the finished room (so a reload still shows the results) until they leave
+    // or start another game.
+  }
+
+  // ---- Starting ----
+  function checkMode(mode) {
+    if (!game.modes[mode]) throw new UserError("Pick one of the game types.");
+    return mode;
+  }
+
+  function assertFree(user) {
+    for (const h of hubs) h.release(user);
+  }
+  // Leaves a finished game or a queue here; refuses if the player is in a running game here.
+  function release(user) {
+    const room = rooms.get(roomOf.get(user.id));
+    if (room && room.phase !== "ended" && room.players.some((p) => p.id === user.id && !p.left)) {
+      throw new UserError("You're already in a game. Leave it first.");
+    }
+    if (room) leaveRoom(user.id);
+    leaveQueue(user.id);
+  }
+
+  function playBots(user, mode, words) { return playWith("bots", user, mode, words); }
+  function playSolo(user, mode, words) { return playWith("solo", user, mode, words); }
+  function playWith(kind, user, mode, words) {
+    checkMode(mode);
+    const src = S.checkSource(user, words);
+    assertFree(user);
+    const room = newRoom(kind, mode, user.id);
+    room.words = src;
+    addHuman(room, user);
+    begin(room);
+    return view(room, user.id);
+  }
+
+  // ---- Matchmaking (3.4k-m) ----
+  // Skill = rating, nudged by how often the player answers right. The window starts narrow and widens
+  // while they wait; after 10 s the game starts with whoever was found, and bots take the empty seats.
+  function skillOf(user) {
+    return user.rating + Math.round(300 * (P.accuracy(user.id).all - 0.7));
+  }
+  const windowOf = (e, t) => RANGE_START + RANGE_PER_SECOND * (t - e.joinedAt) / 1000;
+
+  function compatible(q, e, t) {
+    return q.filter((o) => o === e || Math.abs(o.skill - e.skill) <= Math.min(windowOf(e, t), windowOf(o, t)))
+      .sort((a, b) => (a === e ? -1 : b === e ? 1 : Math.abs(a.skill - e.skill) - Math.abs(b.skill - e.skill)))
+      .slice(0, SEATS);
+  }
+
+  function joinQueue(user, mode) {
+    checkMode(mode);
+    assertFree(user);
+    queues[mode].push({ id: user.id, name: user.name, skill: skillOf(user), joinedAt: now() });
+    matchTick(mode);
+    return queueStatus(user.id) || { started: true };
+  }
+
+  function queueStatus(userId) {
+    for (const mode of Object.keys(queues)) {
+      const q = queues[mode];
+      const e = q.find((x) => x.id === userId);
+      if (e) {
+        const t = now();
+        return { mode, found: compatible(q, e, t).length, waitedMs: t - e.joinedAt, startsInMs: Math.max(0, e.joinedAt + wait(QUEUE_WAIT_MS) - t) };
+      }
+    }
+    return null;
+  }
+
+  function startFromQueue(mode, members) {
+    const q = queues[mode];
+    for (const m of members) q.splice(q.indexOf(m), 1);
+    const room = newRoom("random", mode, members[0].id);
+    for (const m of members) addHuman(room, P.getUser(m.id));
+    begin(room);
+  }
+
+  function matchTick(mode) {
+    const q = queues[mode];
+    const t = now();
+    for (const e of [...q].sort((a, b) => a.joinedAt - b.joinedAt)) {
+      if (!q.includes(e)) continue;
+      const found = compatible(q, e, t);
+      if (found.length >= SEATS || t - e.joinedAt >= wait(QUEUE_WAIT_MS)) startFromQueue(mode, found);
+    }
+    for (const e of q) live.send(e.id, game.queueEvent, queueStatus(e.id));
+  }
+  setInterval(() => { for (const mode of Object.keys(queues)) if (queues[mode].length) matchTick(mode); }, 500).unref();
+
+  // "Skip": start now with whoever was found; with nobody found, against 3 bots.
+  function skipQueue(user) {
+    for (const mode of Object.keys(queues)) {
+      const e = queues[mode].find((x) => x.id === user.id);
+      if (e) { startFromQueue(mode, compatible(queues[mode], e, now())); return { ok: true }; }
+    }
+    throw new UserError("You're not waiting for a game.");
+  }
+
+  function leaveQueue(userId) {
+    for (const q of Object.values(queues)) {
+      const i = q.findIndex((e) => e.id === userId);
+      if (i !== -1) q.splice(i, 1);
+    }
+  }
+
+  // ---- Friends ----
+  function createRoom(user, mode, words) {
+    checkMode(mode);
+    const src = S.checkSource(user, words);
+    assertFree(user);
+    const room = newRoom("friends", mode, user.id);
+    room.words = src;
+    addHuman(room, user);
+    log(room, user.name + " opened the room.");
+    broadcast(room);
+    return view(room, user.id);
+  }
+
+  function joinRoom(user, code) {
+    const room = rooms.get(String(code || "").trim().toUpperCase());
+    if (!room || room.kind !== "friends") {
+      const other = hubs.find((h) => h !== hub && h.rooms.has(String(code || "").trim().toUpperCase()));
+      throw new UserError(other ? "That code is for " + other.gameName + ", not " + game.name + "." : "No room with that code. Check the four letters.");
+    }
+    if (room.players.some((p) => p.id === user.id && !p.left)) return view(room, user.id);
+    if (room.phase !== "lobby") throw new UserError("That game has already started.");
+    assertFree(user);
+    addHuman(room, user);
+    log(room, user.name + " joined.");
+    broadcast(room);
+    return view(room, user.id);
+  }
+
+  function myRoom(user) {
+    const room = rooms.get(roomOf.get(user.id));
+    if (!room) throw new UserError("You're not in a game.");
+    return room;
+  }
+
+  function setMode(user, mode) {
+    const room = myRoom(user);
+    if (room.hostId !== user.id || room.phase !== "lobby") throw new UserError("Only the host can change the game before it starts.");
+    room.mode = checkMode(mode);
+    broadcast(room);
+  }
+
+  function startRoom(user) {
+    const room = myRoom(user);
+    if (room.hostId !== user.id) throw new UserError("Only the host can start the game.");
+    if (room.phase !== "lobby") throw new UserError("The game has already started.");
+    begin(room);
+  }
+
+  // Friends can play again together: back to the room, bots removed.
+  function again(user) {
+    const room = myRoom(user);
+    if (room.kind !== "friends" || room.phase !== "ended") throw new UserError("Only a finished friends game can be played again.");
+    if (room.hostId !== user.id) throw new UserError("Only the host can start a new game.");
+    room.players = room.players.filter((p) => !p.bot && !p.left && live.isOnline(p.id));
+    room.players.forEach((p) => Object.assign(p, { score: 0, correct: 0 }, game.newPlayer()));
+    if (game.reset) game.reset(room);
+    room.phase = "lobby"; room.results = null; room.log = [];
+    log(room, "Back in the room.");
+    broadcast(room);
+  }
+
+  function leaveRoom(userId) {
+    const room = rooms.get(roomOf.get(userId));
+    roomOf.delete(userId);
+    if (!room) return;
+    const p = byId(room, userId);
+    if (!p) return;
+    if (room.phase === "lobby" || room.phase === "ended") {
+      room.players = room.players.filter((x) => x !== p);
+      if (room.hostId === userId) room.hostId = (humans(room)[0] || {}).id || null;
+    } else {
+      p.left = true;
+      log(room, p.name + " left the game.");
+      if (game.onLeave) game.onLeave(room, p);
+    }
+    if (!humans(room).some((h) => !h.left)) { clearTimers(room); rooms.delete(room.code); return; }
+    if (rooms.has(room.code) && room.phase !== "ended") broadcast(room);
+  }
+
+  function leave(user) {
+    leaveQueue(user.id);
+    leaveRoom(user.id);
+  }
+
+  // A closed tab in a friends room's lobby frees the seat after a short grace period.
+  function onDisconnect(userId) {
+    leaveQueue(userId);
+    const room = rooms.get(roomOf.get(userId));
+    if (room && room.phase === "lobby") setTimeout(() => {
+      if (!live.isOnline(userId) && roomOf.get(userId) === room.code) leaveRoom(userId);
+    }, 8000);
+  }
+  live.setOnDisconnect(onDisconnect);
+
+  function current(user) {
+    const room = rooms.get(roomOf.get(user.id));
+    return room ? view(room, user.id) : null;
+  }
+
+  // Forget rooms nobody has touched for 15 minutes.
+  setInterval(() => {
+    for (const room of rooms.values()) {
+      if (now() - room.lastActive > 15 * 60 * 1000) {
+        clearTimers(room);
+        room.players.forEach((p) => { if (roomOf.get(p.id) === room.code) roomOf.delete(p.id); });
+        rooms.delete(room.code);
+      }
+    }
+  }, 60000).unref();
+
+  const hub = {
+    gameName: game.name, rooms, release,
+    // for the game
+    humans, active, byId, log, clearTimers, after, botAfter, broadcast, myRoom, finish,
+    // for the routes
+    sources: (user) => S.sources(user, game.need),
+    playBots, playSolo, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setMode, startRoom, again, leave, current,
+  };
+  hubs.push(hub);
+  return hub;
+}
+
+module.exports = { createHub, wait, between, rand, group, now, SEATS, SPEED };

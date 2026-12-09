@@ -1,0 +1,18 @@
+# /etc/systemd/system/vocabapp.service - keeps VocabApp Online running.
+# Node listens only inside the server (127.0.0.1:3000); Caddy serves https://vocabapp.tech and passes requests to it.
+[Unit]
+Description=VocabApp Online
+After=network.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user/vocabapp-online
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node-22 --no-warnings server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

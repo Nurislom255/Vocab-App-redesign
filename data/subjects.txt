@@ -1,0 +1,15 @@
+calculus	Calculus for Engineers	1	1	0
+programming	Computer Programming	1	1	0
+physics	Physics	1	1	0
+computing-ai-ethics	Introduction to Computing, AI and Professional Ethics	1	2	0
+oop	Object-Oriented Programming	1	2	0
+linear-algebra	Linear Algebra	1	2	0
+discrete-math	Discrete Mathematics	2	1	0
+data-structures-algorithms	Data Structures and Algorithm Analysis	2	1	0
+database-systems	Database Systems	2	1	0
+probability-statistics	Probability and Statistics	2	2	0
+software-engineering	Software Engineering	2	2	0
+ml-nlp	Machine Learning and Natural Language Processing	2	2	1
+computer-architecture	Computer Organization and Architecture	2	2	1
+sql-data-modelling	SQL and Data Modelling	2	2	1
+theory-of-automata	Theory of Automata	2	2	1
