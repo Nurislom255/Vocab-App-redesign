@@ -69,7 +69,7 @@
 </div>
 
 <style>
-  .from { display: grid; gap: 0.7rem; }
+  .from { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; min-width: 0; }
   .from .segmented { justify-self: start; }
   .replay { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.65rem 0.9rem; border-radius: 12px; background: var(--fill); color: var(--text-2); }
   .replay :global(svg) { flex: none; margin-top: 0.1rem; }

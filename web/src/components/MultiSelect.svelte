@@ -75,8 +75,8 @@
 </div>
 
 <style>
-  .ms { position: relative; }
-  .trigger { display: flex; align-items: center; gap: 0.5rem; text-align: left; cursor: pointer; color: var(--text); }
+  .ms { position: relative; min-width: 0; }   /* a grid/flex child: don't grow to the full summary text */
+  .trigger { min-width: 0; display: flex; align-items: center; gap: 0.5rem; text-align: left; cursor: pointer; color: var(--text); }
   .sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 530; }
   .sum.all { color: var(--text-2); font-weight: 450; }
   .count { background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 700; border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; padding: 0 0.4rem; }
