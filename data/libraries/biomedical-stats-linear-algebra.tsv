@@ -1,0 +1,61 @@
+# Biomedical Probability, Statistics and Linear Algebra (BE year 2, semester 2).
+# Words from the syllabus weeks: vectors and matrices, linear systems, eigenvalues, PCA, descriptive statistics, probability, Bayes and diagnostic tests, random variables, distributions, estimation, hypothesis testing, multi-group tests, regression, clinical study design.
+# word	part of speech	definition	example
+matrix	noun	A rectangular grid of numbers arranged in rows and columns.	Patient data form a matrix with one row per patient and one column per measurement.
+vector	noun	An ordered list of numbers, such as one patient's measurements.	Each patient is a vector of age, weight and blood pressure.
+transpose	noun	A grid of numbers flipped so its rows become columns.	The transpose of a 3 × 2 matrix is 2 × 3.
+Gaussian elimination	noun	Solving a linear system by row operations that turn it into a triangular form.	Gaussian elimination solved the three-compartment model.
+inverse	noun	The matrix that undoes another: A times it gives the identity.	Only square matrices with a non-zero determinant have an inverse.
+compartment model	noun	A description of the body as connected boxes, such as blood and tissue, with drug moving between them at set rates.	A two-compartment model predicts the drug level in plasma over time.
+pharmacokinetics	noun	The study of how a drug is absorbed, distributed, broken down and removed by the body.	Pharmacokinetics sets the dosing interval of the antibiotic.
+eigenvalue	noun	A number λ for which A v = λ v has a non-zero solution v; it shows how much A stretches along that direction.	An eigenvalue greater than 1 means the population model grows.
+eigenvector	noun	A non-zero direction that a matrix only stretches or shrinks, never turns.	The eigenvector of the Markov matrix gives the long-run share of each state.
+Markov model	noun	A chance process where the next state depends only on the current state, through transition probabilities.	A Markov model tracks patients moving between healthy, ill and recovered.
+covariance	noun	A measure of how two variables change together.	Height and weight have positive covariance.
+principal component analysis	noun	Finding new uncorrelated directions that capture most of the variation in many variables, called PCA.	Principal component analysis reduced 20,000 gene readings to 10 components.
+dimensionality reduction	noun	Representing data with fewer variables while keeping most of its information.	Dimensionality reduction made the EEG features easy to plot.
+descriptive statistics	noun	Numbers and plots that summarise data, such as the mean, median, spread and histogram.	Table 1 of the paper gives descriptive statistics of the patients.
+mean	noun	The sum of values divided by how many there are; the average.	The mean systolic pressure was 128 mmHg.
+median	noun	The middle value when data are sorted.	Hospital stay has a median of 4 days but a few very long stays.
+standard deviation	noun	A measure of how far values typically spread from the average.	Heights in the class have a standard deviation of 8 cm.
+box plot	noun	A chart showing the median, quartiles and outliers of a dataset.	The box plot shows a few patients with very high cholesterol.
+probability	noun	A number from 0 to 1 that measures how likely an event is.	The probability of a positive result in a healthy person is 5%.
+conditional probability	noun	The chance of one event given that another has happened, written P(A | B).	The conditional probability of disease given a positive test is what patients care about.
+independent	adjective	Describes events where one happening does not change the chance of the other.	Two coin tosses are independent.
+Bayes' theorem	noun	A rule that updates a probability with new evidence: P(A | B) = P(B | A)·P(A) / P(B).	Bayes' theorem shows a positive test for a rare disease is often a false alarm.
+sensitivity	noun	The share of people with a disease whom a test correctly identifies.	A sensitivity of 95% means 5% of sick people are missed.
+specificity	noun	The share of people without a disease whom a test correctly identifies as clear.	High specificity means few false alarms.
+positive predictive value	noun	The chance that a person whose result says "disease" really has it.	With a rare disease, the positive predictive value can be low even for a good test.
+false positive	noun	A test result that says a condition is present when it is not.	A false positive mammogram leads to an unnecessary biopsy.
+ROC curve	noun	A plot of true positive rate against false positive rate for every possible cut-off of a test.	The area under the ROC curve was 0.91.
+random variable	noun	A quantity whose value depends on chance, such as the number of patients arriving in an hour.	The number of side effects is a discrete random variable.
+binomial distribution	noun	The number of successes in n independent yes/no trials with the same chance each time.	The number of patients cured out of 20 follows a binomial distribution.
+Poisson distribution	noun	The number of events in a fixed interval when they occur independently at a constant average rate.	Emergency arrivals per hour follow a Poisson distribution.
+normal distribution	noun	The symmetric bell-shaped curve of values described by its mean and standard deviation.	Adult height roughly follows a normal distribution.
+log-normal	adjective	Describes data whose ln values follow a bell curve, giving a right-skewed shape.	Blood levels of many hormones are log-normal.
+central limit theorem	noun	Averages of many independent values are approximately normal, whatever the original distribution.	Thanks to the central limit theorem, the sample mean is near-normal for n = 50.
+sample	noun	A group selected from a population to study.	A sample of 200 patients was recruited.
+confidence interval	noun	A range that, by a stated procedure, contains the true value with a given probability, such as 95%.	The drug lowered pressure by 8 mmHg (95% confidence interval 5 to 11).
+sample size	noun	How many subjects a study needs to detect an effect reliably.	The sample size calculation required 120 patients per group.
+standard error	noun	The spread of an estimate, such as a sample mean, from one sample to another.	Larger samples give a smaller standard error.
+hypothesis test	noun	A procedure that uses data to decide whether to reject a default claim of no effect.	A hypothesis test compared the two drugs.
+null hypothesis	noun	The default claim of no effect or no difference that a test tries to reject.	The null hypothesis is that the drug has no effect on pressure.
+p-value	noun	The probability of a result at least this extreme if the null hypothesis were true.	A p-value of 0.003 is strong evidence against no effect.
+t-test	noun	A comparison of the means of one or two groups using Student's distribution.	A t-test compared mean recovery time in the two groups.
+paired test	noun	A comparison of two measurements on the same subjects, such as before and after treatment.	A paired test analysed blood pressure before and after the diet.
+multiple testing	noun	Checking many hypotheses at once, which raises the chance of false discoveries unless corrected.	With 20 tests, multiple testing makes one false hit likely.
+chi-square test	noun	A check of whether two categorical variables are related, using counts in a table.	A chi-square test linked smoking with lung disease.
+ANOVA	noun	Analysis of variance: a test comparing the means of three or more groups.	ANOVA compared pain scores across four doses.
+non-parametric	adjective	Describes a test that does not assume a normal distribution, often using ranks.	A non-parametric test suits skewed hospital stay data.
+correlation	noun	A measure from −1 to 1 of how strongly two variables move together in a straight-line way.	Correlation between age and blood pressure was 0.4.
+linear regression	noun	Fitting a straight-trend equation to predict one variable from others.	Linear regression predicted lung capacity from height.
+logistic regression	noun	A model predicting the probability of a yes/no outcome from several variables.	Logistic regression estimated the risk of diabetes from BMI and age.
+odds ratio	noun	The number by which a factor multiplies the chance-for over chance-against of an outcome.	Smokers had an odds ratio of 3 for heart disease.
+randomised controlled trial	noun	A study that assigns patients by chance to treatment or comparison groups.	A randomised controlled trial proved the vaccine works.
+placebo	noun	A dummy treatment with no active ingredient, given to a comparison group.	Half the volunteers received a placebo.
+blinding	noun	Hiding which treatment each person gets so expectations do not bias results.	Double blinding kept both doctors and patients unaware of the groups.
+survival analysis	noun	Methods for studying the time until an event, such as death or relapse.	Survival analysis compared time to relapse in two groups.
+Kaplan–Meier curve	noun	A step plot of the estimated share of patients still event-free over time.	The Kaplan–Meier curve of the new drug stayed higher.
+bias	noun	A systematic error that pushes results away from the truth.	Selecting only volunteers introduced bias.
+confounding	noun	A distortion when a third factor is linked to both the exposure and the outcome.	Age caused confounding between coffee and heart disease.
+cohort study	noun	Following a group of people over time to see who develops an outcome.	A cohort study of 50,000 nurses linked diet with heart health.

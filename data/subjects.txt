@@ -25,3 +25,4 @@ electrical-electronics	Basic Electrical and Electronics Engineering	2	1	0
 advanced-3d-modeling	Advanced 3D Modeling	2	1	0
 engineering-materials	Engineering Materials	2	1	0
 molecular-cell-biology	Molecular and Cell Biology	2	2	0
+biomedical-stats-linear-algebra	Biomedical Probability, Statistics and Linear Algebra	2	2	0
