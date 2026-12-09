@@ -30,3 +30,4 @@ anatomy-physiology	Human Anatomy and Physiology	2	2	1
 neural-engineering	Neural Engineering	2	2	1
 machine-elements	Fundamentals of Machine Elements	2	2	0
 measurement-metrology	Measurement and Metrology	2	2	0
+metal-processing	Metal Processing and Internship	2	2	0

@@ -1,0 +1,60 @@
+# Metal Processing and Internship (IE year 2, semester 2).
+# Words from the syllabus weeks: manufacturing overview and safety, casting, bulk forming, sheet forming, machining, turning, milling, drilling and grinding, non-traditional machining, joining, powder metallurgy, process selection and cost, internship.
+# word	part of speech	definition	example
+manufacturing	noun	Turning raw materials into finished products using machines, tools and labour.	Manufacturing makes up a fifth of the country's economy.
+unit cost	noun	The total expense of producing one part, including material, labour, tooling and overhead.	Higher volumes lower the unit cost of die casting.
+personal protective equipment	noun	Safety gear such as goggles, gloves and ear defenders worn in the workshop, called PPE.	No one enters the foundry without personal protective equipment.
+sand casting	noun	Pouring molten metal into a mould of packed silica grains, which is broken to remove the part.	The engine block was made by sand casting.
+pattern	noun	A replica of the part used to form the cavity in a sand mould.	The wooden pattern is slightly larger to allow for shrinkage.
+gating system	noun	The channels that guide molten metal into the mould cavity.	A poor gating system caused turbulence and oxide defects.
+riser	noun	A reservoir of molten metal that feeds the casting as it shrinks while solidifying.	The riser is cut off after cooling.
+solidification	noun	The change of molten metal into a rigid state as it cools and freezes.	Solidification starts at the mould walls.
+Chvorinov's rule	noun	Solidification time is proportional to (volume/surface area) squared.	By Chvorinov's rule, the thick section freezes last.
+die casting	noun	Injecting molten metal under high pressure into a reusable steel mould.	Aluminium phone frames are made by die casting.
+investment casting	noun	Pouring metal into a ceramic shell built around a wax pattern that is melted out; also called lost-wax.	Turbine blades are made by investment casting.
+porosity	noun	Small holes in a casting caused by trapped gas or shrinkage.	X-rays revealed porosity in the valve body.
+plastic deformation	noun	Permanent change of shape when a metal is stressed beyond its yield point.	Forming relies on plastic deformation.
+forging	noun	Shaping hot or cold metal by hammering or pressing it between dies.	Crankshafts are made by forging for strength.
+hot working	noun	Deforming metal above its recrystallisation temperature, so it stays soft.	Hot working allows large shape changes without cracking.
+cold working	noun	Deforming metal at room temperature, which strengthens it and gives a good finish.	Cold working gives the bar a bright surface.
+rolling	noun	Squeezing metal between rotating cylinders to reduce its thickness.	Steel slabs become sheet by rolling.
+extrusion	noun	Pushing metal through a shaped die to make long parts with a constant cross-section.	Window frames are aluminium extrusions.
+wire drawing	noun	Pulling metal through a die to reduce its diameter.	Copper is made into cable by wire drawing.
+shearing	noun	Cutting sheet metal between two blades.	The blanks are cut by shearing.
+blanking	noun	Punching a flat shape out of sheet metal, keeping the piece that falls out.	Coins start as discs made by blanking.
+springback	noun	The partial return of bent metal towards its original shape after forming.	The die overbends by 3° to compensate for springback.
+deep drawing	noun	Pressing a sheet into a die cavity to form a cup or box shape.	Drink cans are made by deep drawing.
+press	noun	A machine that applies a large force through a ram to form or cut metal.	The 500-tonne press stamps car doors.
+machining	noun	Removing material with a cutting tool to make an accurate shape.	Machining gives the bearing seat its final size.
+chip	noun	The piece of material removed by a cutting tool.	Long chips wrapped around the work and had to be broken.
+cutting speed	noun	How fast the work's surface moves past the tool, in metres per minute.	Carbide tools allow a cutting speed of 200 m/min in steel.
+feed	noun	How far the tool advances per revolution or per tooth.	A smaller feed gives a better surface finish.
+depth of cut	noun	How far the tool goes into the work in one pass.	The roughing pass has a depth of cut of 3 mm.
+tool wear	noun	The gradual loss of material from a cutting edge.	Tool wear made the parts oversize.
+Taylor tool life equation	noun	VTⁿ = C: how the surface speed of machining sets how long a cutting edge lasts.	The Taylor tool life equation shows a small speed increase halves the life.
+cutting fluid	noun	A liquid that cools and lubricates the zone where the tool removes material.	Cutting fluid stops the drill from overheating.
+carbide	noun	A very hard tool material of WC grains held together by cobalt.	Carbide inserts cut faster than high-speed steel.
+lathe	noun	A machine that rotates the workpiece against a stationary cutting tool.	The shaft was turned on a lathe.
+turning	noun	Machining a rotating workpiece with a single-point tool to make round shapes.	Turning reduced the diameter from 50 to 45 mm.
+facing	noun	Machining the end of a workpiece flat on a lathe.	Start with facing so the length is accurate.
+chuck	noun	A clamp with jaws that holds the workpiece on a lathe.	Tighten the chuck before starting the spindle.
+milling	noun	Removing material with a rotating multi-tooth cutter.	The slot was cut by milling.
+end mill	noun	A rotating cutter with teeth on its tip and sides, used for slots and pockets.	Use a 10 mm end mill for the pocket.
+drilling	noun	Making round holes with a rotating twist tool.	Drilling the 12 holes took four minutes.
+reaming	noun	Slightly enlarging a drilled hole to make it accurate and smooth.	Reaming brings the hole to H7 tolerance.
+grinding	noun	Removing material with an abrasive wheel for a fine finish and tight tolerance.	The bearing races are finished by grinding.
+surface finish	noun	The texture of a machined face, often given as Ra in µm.	The drawing calls for a surface finish of Ra 0.8.
+EDM	noun	Electrical discharge machining: eroding metal with sparks between an electrode and the work.	EDM cut the sharp internal corners in the hardened die.
+laser cutting	noun	Slicing sheet material with a focused, high-power beam of light.	Laser cutting made the bracket outlines without tooling.
+waterjet cutting	noun	Slicing material with a very high-pressure stream mixed with abrasive.	Waterjet cutting leaves no heat-affected zone.
+CNC	noun	Computer numerical control: running a machine tool from a program of coordinates.	The CNC mill runs the same program all night.
+G-code	noun	The programming language that tells CNC machines where and how to move.	G01 in G-code means a straight cutting move.
+arc welding	noun	Joining metal by melting it with an electric discharge between an electrode and the work.	The frame was joined by arc welding.
+heat-affected zone	noun	The region next to a weld whose structure has been changed by high temperature but not melted.	Cracks started in the heat-affected zone.
+resistance welding	noun	Joining sheets by passing a large current through them where they are pressed together.	Car bodies have thousands of spots made by resistance welding.
+brazing	noun	Joining metals with a filler that melts above 450 °C but below the base metals' melting point.	Copper pipes are joined by brazing.
+adhesive bonding	noun	Joining parts with glue, spreading load over a large area.	Aircraft panels use adhesive bonding.
+powder metallurgy	noun	Making parts by pressing fine particles of iron, copper or other alloys into shape and heating them to bond.	Self-lubricating bushes are made by powder metallurgy.
+sintering	noun	Heating compacted particles below melting so they bond into a solid.	Sintering at 1120 °C gives the gears their strength.
+process planning	noun	Deciding the sequence of operations, machines and tools to make a part.	Process planning put drilling before heat treatment.
+internship	noun	A period of supervised work in a company to gain practical experience.	Her internship was at a tractor parts plant.
