@@ -1,0 +1,60 @@
+# Measurement and Metrology (IE year 2, semester 2).
+# Words from the syllabus weeks: units and standards, errors, uncertainty, linear and angular measurement, limits and fits, geometric tolerances, surface metrology, CMMs, optical and laser metrology, 3D scanning, calibration, SPC, measurement system analysis.
+# word	part of speech	definition	example
+metrology	noun	The science of measurement and its application.	Metrology ensures a bolt made in Japan fits a nut made in Germany.
+SI unit	noun	A base or derived quantity of the International System, such as the metre, kilogram or second.	The metre is the SI unit of length.
+traceability	noun	An unbroken chain of calibrations linking a measurement back to a national or international standard.	The certificate shows traceability to the national lab.
+measurand	noun	The specific quantity that someone intends to find the value of.	The measurand is the bore diameter at 20 °C.
+systematic error	noun	A consistent bias that shifts every reading in the same direction.	A worn anvil caused a systematic error of +0.01 mm.
+random error	noun	Unpredictable scatter in repeated readings.	Averaging ten readings reduces random error.
+accuracy	noun	How close a reading is to the true value.	The new gauge has an accuracy of ±2 µm.
+precision	noun	How close repeated readings are to each other.	High precision but poor accuracy means a consistent offset.
+resolution	noun	The smallest change an instrument can display.	The micrometer has a resolution of 0.001 mm.
+uncertainty	noun	A range that expresses doubt about a result, stated with a confidence level.	The length is 50.002 mm with an uncertainty of ±0.003 mm.
+uncertainty budget	noun	A table listing each source of doubt in a result, combined into a total.	Temperature was the biggest term in the uncertainty budget.
+coverage factor	noun	The multiplier, usually k = 2, applied to standard uncertainty to give about 95% confidence.	With a coverage factor of 2, the expanded uncertainty is ±4 µm.
+propagation of uncertainty	noun	Working out how doubts in inputs combine in a calculated result.	Propagation of uncertainty shows area error doubles relative to diameter error.
+vernier caliper	noun	A sliding jaw instrument with a secondary scale for reading to 0.02 mm.	Measure the outside diameter with a vernier caliper.
+micrometer	noun	A screw-driven instrument for measuring small dimensions to 0.001 mm.	Check the shaft diameter with a micrometer.
+dial indicator	noun	A gauge with a plunger and a needle that shows small displacements.	A dial indicator showed 0.02 mm of runout.
+gauge block	noun	A precision steel or ceramic piece of exact length used as a reference.	Stack gauge blocks to make 37.125 mm.
+Abbe principle	noun	Measuring along the same line as the scale to avoid errors from tilting.	Calipers break the Abbe principle, so micrometers are more accurate.
+tolerance	noun	The permitted variation in a dimension.	The hole has a tolerance of +0.025/−0 mm.
+fit	noun	How tightly two mating parts go together, decided by their size limits.	A bearing needs a tight fit on its shaft.
+clearance fit	noun	Mating parts that always leave a gap, so they move freely.	The door hinge pin has a clearance fit.
+interference fit	noun	Mating parts where the shaft is larger than the hole, so they must be pressed together.	The gear is held on by an interference fit.
+go/no-go gauge	noun	A pair of fixed checking tools that quickly show whether a part is within its limits.	Each hole is checked with a go/no-go gauge.
+hole-basis system	noun	Keeping the bore size standard and varying the shaft to get different fits.	Most factories use the hole-basis system because reamers are standard.
+sine bar	noun	A precision steel beam with two rollers used with gauge blocks to set or measure angles.	Set 15° with a sine bar and gauge blocks.
+autocollimator	noun	An optical instrument that measures tiny angular deviations of a mirror.	An autocollimator checked the straightness of the machine bed.
+GD&T	noun	Geometric dimensioning and tolerancing: symbols that control form, orientation and location.	GD&T allowed a larger tolerance zone without hurting the fit.
+flatness	noun	How closely a surface lies between two parallel planes.	The sealing face needs a flatness of 0.01 mm.
+roundness	noun	How closely a cross-section matches a perfect circle.	Roundness is measured on a rotating spindle machine.
+parallelism	noun	How closely a surface or axis stays at a constant distance from a datum.	Parallelism between the faces must be within 0.02 mm.
+true position	noun	The exact theoretical location of a feature, with a tolerance zone around it.	The bolt holes are toleranced to true position.
+datum	noun	A reference surface, axis or point from which measurements are taken.	All holes are measured from datum A.
+surface roughness	noun	The fine irregularities on a machined face, such as tool marks.	Grinding lowers surface roughness.
+Ra	noun	The arithmetic average of the deviations of a surface profile from its mean line.	The seal face needs Ra 0.4 µm.
+Rz	noun	The average peak-to-valley height of a surface profile.	Rz is more sensitive to scratches than Ra.
+profilometer	noun	An instrument that drags a stylus across a surface to record its texture.	The profilometer measured Ra 1.6 µm.
+coordinate measuring machine	noun	A device with a probe that records 3D points on a part to check its geometry, called CMM.	The coordinate measuring machine inspects every tenth casting.
+touch probe	noun	A sensor that registers a point when its stylus tip contacts a surface.	The touch probe took 200 points on the bore.
+optical comparator	noun	A projector that magnifies a part's outline onto a screen so it can be checked against a template.	Check the thread form on the optical comparator.
+interferometry	noun	Measuring length with the interference pattern of light waves, to nanometre precision.	Laser interferometry calibrates machine tool axes.
+laser scanner	noun	A device that sweeps a beam of light over a surface to capture its shape as 3D coordinates.	A laser scanner digitised the turbine blade.
+machine vision	noun	Cameras and software that inspect parts automatically.	Machine vision rejects labels printed crooked.
+point cloud	noun	A set of 3D coordinates captured from the surface of an object.	The point cloud has 2 million points.
+deviation map	noun	A coloured plot showing how far a scanned part differs from its CAD model.	The deviation map shows the casting is 0.3 mm thick on one side.
+calibration	noun	Comparing an instrument against a more accurate standard and recording or correcting its errors.	Calibration of the torque wrenches is due every six months.
+calibration certificate	noun	A document stating an instrument's measured errors, uncertainty and traceability.	The auditor asked for the micrometer's calibration certificate.
+ISO/IEC 17025	noun	The international standard for the competence of testing and calibration laboratories.	The lab is accredited to ISO/IEC 17025.
+statistical process control	noun	Monitoring production with charts to spot changes before bad parts are made, called SPC.	Statistical process control caught tool wear early.
+control chart	noun	A plot of a process measurement over time with centre and limit lines.	Seven points above the centre line on the control chart signal a shift.
+X-bar chart	noun	A graph of subgroup averages over time, with a centre line and limits.	The X-bar chart showed the mean drifting upwards.
+control limits	noun	Lines on a monitoring chart, usually three standard deviations from the centre, beyond which a process needs attention.	One point fell outside the control limits.
+process capability	noun	How well production can stay within tolerance, compared with its natural spread.	Process capability must be at least 1.33 for this customer.
+Cpk	noun	A capability index that accounts for how centred the process is between the limits.	A Cpk of 0.9 means some parts are out of tolerance.
+gauge R&R	noun	A study of how much measurement variation comes from the instrument and from different operators.	The gauge R&R was 8%, so the gauge is acceptable.
+repeatability	noun	Variation when the same operator measures the same part several times with the same instrument.	Poor repeatability pointed to a loose anvil.
+reproducibility	noun	Variation when different operators measure the same part.	Training improved reproducibility between shifts.
+ISO 9001	noun	The international standard for quality management systems.	The plant is certified to ISO 9001.
