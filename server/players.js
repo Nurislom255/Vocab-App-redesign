@@ -159,8 +159,10 @@ function nextPrice(user) {
 
 function chooseStarter(user, ids) {
   if (unlockedIds(user.id).length) throw new UserError("You already chose your starter libraries.");
-  const valid = [...new Set(ids || [])].filter((id) => W.SUBJECT_BY_ID.get(id)?.year === 1);
-  if (valid.length < 1 || valid.length > STARTER_PICKS) throw new UserError("Pick 1 or 2 first-year libraries.");
+  // Free picks come from the first year of the player's major (any major's first year if none is chosen).
+  const firstYear = (id) => user.major ? W.placement(id, user.major)?.year === 1 : W.majorsOf(id).some((m) => W.placement(id, m).year === 1);
+  const valid = [...new Set(ids || [])].filter((id) => W.SUBJECT_BY_ID.has(id) && firstYear(id));
+  if (valid.length < 1 || valid.length > STARTER_PICKS) throw new UserError("Pick 1 or 2 first-year libraries of your major.");
   transaction(() => valid.forEach((id) => run("INSERT INTO unlocks (user_id, subject_id) VALUES (?, ?)", user.id, id)));
   return unlockedIds(user.id);
 }
@@ -201,10 +203,15 @@ function library(user) {
       WHERE user_id = ? AND mastered = 1 GROUP BY subject_id`, user.id).map((r) => [r.subject_id, r.n]));
   return {
     price: nextPrice(user), coins: user.coins, starterDone: owned.size > 0, starterPicks: STARTER_PICKS,
-    subjects: W.SUBJECTS.map((s) => ({
-      id: s.id, name: s.name, year: s.year, semester: s.semester, elective: s.elective,
-      words: s.words.length, unlocked: owned.has(s.id), mastered: mastered.get(s.id) || 0,
-    })),
+    // Each course with its year and semester in the player's major (mine = their major takes it),
+    // your major's courses first in curriculum order, then the others.
+    subjects: W.SUBJECTS.map((s) => {
+      const own = W.placement(s.id, user.major), at = own || { year: s.year, semester: s.semester, elective: s.elective };
+      return {
+        id: s.id, name: s.name, year: at.year, semester: at.semester, elective: at.elective, mine: !!own, majors: W.majorsOf(s.id),
+        words: s.words.length, unlocked: owned.has(s.id), mastered: mastered.get(s.id) || 0,
+      };
+    }).sort((a, b) => (b.mine - a.mine) || (a.year - b.year) || (a.semester - b.semester) || (a.elective - b.elective)),
   };
 }
 

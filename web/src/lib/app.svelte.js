@@ -60,7 +60,7 @@ export function invalidate(...prefixes) {
 }
 function clearCache() { cache.clear(); }
 
-// Majors. The major decides which Physics lessons a player sees and their week numbers.
+// Majors. The major decides which courses Learn and the first visit list first, and which Physics lessons a player sees.
 export const MAJORS = [["cs", "Computer Science"], ["be", "Biomedical Engineering"], ["ie", "Industrial Engineering"]];
 export async function chooseMajor(major) {
   const r = await attempt("/api/major", { major });

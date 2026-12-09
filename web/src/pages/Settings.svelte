@@ -18,7 +18,7 @@
         onclick={() => session.user?.major !== m && chooseMajor(m)}>{label}</button>
     {/each}
   </div>
-  <p class="muted small hint">Your major decides which Physics lessons you see and their week numbers. Your progress is kept when you change it.</p>
+  <p class="muted small hint">Your major decides which courses Learn lists first, and which Physics lessons you see and their week numbers. Your progress is kept when you change it.</p>
 
   <h3 class="section-title">Stay signed in</h3>
   {#if session.user?.guest}

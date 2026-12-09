@@ -18,6 +18,21 @@ const SUBJECTS = fs.readFileSync(path.join(DATA, "subjects.txt"), "utf8")
 const SUBJECT_BY_ID = new Map(SUBJECTS.map((s) => [s.id, s]));
 const SUBJECT_BY_NAME = new Map(SUBJECTS.map((s) => [s.name, s]));
 
+// ---- Curricula (curricula.txt: major, course id, year, semester, elective) ----
+// Which major takes which course and when. Courses not in subjects.txt yet (no word library) are skipped.
+const CURRICULA = new Map();      // major -> Map(course id -> { year, semester, elective })
+for (const line of fs.readFileSync(path.join(DATA, "curricula.txt"), "utf8").split("\n")) {
+  if (!line.trim() || line.startsWith("#")) continue;
+  const [major, id, year, semester, elective] = line.split("\t");
+  if (!SUBJECT_BY_ID.has(id)) continue;
+  if (!CURRICULA.has(major)) CURRICULA.set(major, new Map());
+  CURRICULA.get(major).set(id, { year: +year, semester: +semester, elective: elective.trim() === "1" });
+}
+// Where a course sits for a major: its own year and semester, or null if the major doesn't take it.
+const placement = (id, major) => (major && CURRICULA.get(major)?.get(id)) || null;
+// The majors that take a course.
+const majorsOf = (id) => [...CURRICULA].filter(([, m]) => m.has(id)).map(([major]) => major);
+
 // ---- Dictionary: one object keyed by UUID ----
 // words.json: the word list with Oxford levels, used by games. oewn-extra.json: the rest of Open English WordNet
 // (scripts/import-oewn.js), with no level: in search and word pages, never dealt in games.
@@ -263,6 +278,7 @@ function card(uuid, opts = {}) {
 }
 
 module.exports = {
+  CURRICULA, placement, majorsOf,
   SUBJECTS, SUBJECT_BY_ID, WORDS, THEMES, DIFFICULTY, POS, search, makeQuestion, pickWords, card, shuffle, randomInt,
   quizPool, questionFrom, fairDefinition,
 };

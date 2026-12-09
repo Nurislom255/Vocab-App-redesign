@@ -1,0 +1,46 @@
+# Which major takes which course, and when (REDESIGN 5.9a, section 9).
+# major	course id (subjects.txt)	year	semester	elective (1 = elective)
+# A course listed here but not yet in subjects.txt (its word library isn't written yet) is skipped.
+cs	calculus	1	1	0
+cs	programming	1	1	0
+cs	physics	1	1	0
+cs	computing-ai-ethics	1	2	0
+cs	oop	1	2	0
+cs	linear-algebra	1	2	0
+cs	discrete-math	2	1	0
+cs	data-structures-algorithms	2	1	0
+cs	database-systems	2	1	0
+cs	probability-statistics	2	2	0
+cs	software-engineering	2	2	0
+cs	ml-nlp	2	2	1
+cs	computer-architecture	2	2	1
+cs	sql-data-modelling	2	2	1
+cs	theory-of-automata	2	2	1
+be	intro-biomedical-programming	1	1	0
+be	calculus	1	1	0
+be	engineering-drawings	1	1	0
+be	physics	1	2	0
+be	chemistry	1	2	0
+be	cad-graphics	1	2	0
+be	medical-biology	2	1	0
+be	biosensors-signals	2	1	0
+be	dynamics-materials	2	1	0
+be	molecular-cell-biology	2	2	0
+be	biomedical-stats-linear-algebra	2	2	0
+be	anatomy-physiology	2	2	1
+be	neural-engineering	2	2	1
+ie	intro-industrial-programming	1	1	0
+ie	calculus	1	1	0
+ie	engineering-drawings	1	1	0
+ie	physics	1	2	0
+ie	linear-algebra	1	2	0
+ie	cad-graphics	1	2	0
+ie	electrical-electronics	2	1	0
+ie	advanced-3d-modeling	2	1	0
+ie	dynamics-materials	2	1	0
+ie	engineering-materials	2	1	0
+ie	machine-elements	2	2	0
+ie	measurement-metrology	2	2	0
+ie	metal-processing	2	2	0
+ie	informatics-programming	2	2	1
+ie	3d-scanning-reverse-engineering	2	2	1

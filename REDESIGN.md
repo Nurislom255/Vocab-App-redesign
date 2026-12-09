@@ -366,7 +366,7 @@ lesson tests, so it can't be used to look up answers.
 | 3.10c | Quiz time: how fast you answer doesn't matter, but answering within 12 s gives a bonus | Decided (confirming: no hard cut-off at 12 s?) |
 | 3.11 | Matching single player: time limit and scoring → see 3.5b and 3.5c | Decided |
 | 3.12 | Mnemonics test: pick the word (shown the meaning, choose the right word) | Decided |
-| 3.13 | Onboarding: new users pick their major and year, then 2 free libraries | Decided |
+| 3.13 | Onboarding: new users pick their major right after their name (Computer Science, Biomedical or Industrial Engineering), then 2 free libraries from that major's first-year courses. Students who have no major yet are asked once on Learn (2026-12-09; year is not asked) | Decided |
 | 3.14 | Coins buy libraries, and are mainly for showing off and customization (badges, profile items, effects) | Decided |
 | 3.14a | Which cosmetics exist and their prices | Open |
 | 3.15 | Ranks page: Total XP, Weekly XP, Daily XP, and highest streaks | Decided |
@@ -416,6 +416,8 @@ lesson tests, so it can't be used to look up answers.
 | 5.8 | Syllabus source: "CAU Engineering School — Predicted Syllabi (CS, BE, IE · Years 1–2).pdf" (31 courses, 15-week topic tables; CS Computer Programming and CS Engineering Physics are real, the rest predicted). Physics differs per major, so it is not fully shared | Decided |
 | 5.8b | Each account stores a major (cs / be / ie). It is asked once on a course page that differs by major (now Physics) and can be changed in Settings; onboarding (3.13) will reuse it. A course shows only the lessons of that major, numbered by its own weeks; before a major is chosen, only the shared lessons count | Decided |
 | 5.8a | Physics is split per major (CS Engineering Physics vs the BE/IE plans). First the common core all three share, numbered by the BE/IE weeks: 1 foundations, 2 Newton's laws, 3 energy and momentum, 6 oscillations, 7 waves and sound, 10 thermodynamics, 11 heat transfer, 12 electrostatics, 13 circuits, 14 magnetism and induction. Then CS-only weeks (Maxwell, semiconductors, MOSFETs, CMOS, timing, statistical mechanics) and BE/IE-only weeks (rotation and statics, elasticity, fluids, optics), each major with its own week numbers (5.8b, built in 1.8) | Decided |
+| 5.9 | Biomedical and Industrial Engineering courses (the 20 not shared with Computer Science): word libraries first, for all 20, so the games and Quiz work for every major; lessons follow course by course afterwards. Same size as the Computer Science libraries (about 55 words with a definition and an example each), words taken from each course's syllabus topics (5.8). Written by year: year 1 courses of both majors first, then year 2 (2026-12-09) | Decided |
+| 5.9a | Learn by major: "Your courses" (unlocked), then "Unlock more" with your major's courses by year and semester, then the other majors' courses in a collapsed "Other courses" section that can still be unlocked. Which major takes which course, and in which year and semester, is in data/curricula.txt (2026-12-09) | Decided |
 
 ## 6. Settings
 

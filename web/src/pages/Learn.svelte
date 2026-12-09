@@ -2,11 +2,9 @@
      #/learn/<course> shows a course's lessons; #/learn/<course>/<lesson> shows one lesson.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
-  import { fly } from "svelte/transition";
-  import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
   import RulesInfo from "../components/RulesInfo.svelte";
-  import { resource, attempt, refreshUser, invalidate, toast, go } from "../lib/app.svelte.js";
+  import { resource, attempt, refreshUser, invalidate, toast, go, session, MAJORS, chooseMajor } from "../lib/app.svelte.js";
   import { quizPrefs, saveQuizPrefs, quizFrom } from "../lib/quizPrefs.svelte.js";
   import Course from "./Course.svelte";
   // The lesson screen carries the math renderer (KaTeX), so it loads only when a lesson opens.
@@ -17,7 +15,17 @@
 
   let lib = $state(resource("/api/library"));
   const mine = $derived(lib.data ? lib.data.subjects.filter((s) => s.unlocked) : []);
-  const locked = $derived(lib.data ? lib.data.subjects.filter((s) => !s.unlocked) : []);
+  // Not unlocked yet: your major's courses (in curriculum order), then the other majors' courses.
+  const locked = $derived(lib.data ? lib.data.subjects.filter((s) => !s.unlocked && s.mine) : []);
+  const others = $derived(lib.data ? lib.data.subjects.filter((s) => !s.unlocked && !s.mine) : []);
+  let showOthers = $state(false);
+  let picking = $state(false);
+  async function pickMajor(m) {
+    picking = true;
+    if (await chooseMajor(m)) lib = resource("/api/library");
+    picking = false;
+  }
+  const majorName = (id) => (MAJORS.find(([m]) => m === id) || [, ""])[1];
 
   function quiz(id) {
     quizPrefs.from = "courses"; quizPrefs.courses = [id]; saveQuizPrefs();
@@ -75,13 +83,23 @@
     <span class="go"><Icon name="chevron" size={18} /></span>
   </a>
 
+  {#if session.user && !session.user.major}
+    <!-- Students who signed up before majors were asked: once, here. -->
+    <div class="card ask">
+      <p><b>Which major are you in?</b><br /><span class="muted">We'll list your major's courses first. You can change it in Settings.</span></p>
+      <div class="majors">
+        {#each MAJORS as [m, label] (m)}<button class="btn" disabled={picking} onclick={() => pickMajor(m)}>{label}</button>{/each}
+      </div>
+    </div>
+  {/if}
+
   <h3 class="section-title">Your courses</h3>
-  <div class="list card">
+  <div class="group">
     {#if lib.loading && !lib.data}
-      {#each Array(3) as _}<div class="item"><div class="sk" style="height: 44px; flex: 1"></div></div>{/each}
+      {#each Array(3) as _}<div class="g-row"><div class="sk" style="height: 44px; flex: 1"></div></div>{/each}
     {:else}
-      {#each mine as s, i (s.id)}
-        <div class="item" in:fly={{ y: 10, duration: 380, delay: i * 40, easing: cubicOut }}>
+      {#each mine as s (s.id)}
+        <div class="g-row item">
           <a class="open" href={"#/learn/" + s.id} aria-label={"Open " + s.name}></a>
           <span class="tile sm t-blue"><Icon name="book" size={19} /></span>
           <div class="c-main">
@@ -96,19 +114,30 @@
     {/if}
   </div>
 
+  {#snippet lockedRow(s, own)}
+    <div class="g-row item">
+      <span class="tile sm gray"><Icon name="lock" size={18} /></span>
+      <div class="c-main"><span class="c-name">{s.name}</span><span class="muted small">{own ? `Year ${s.year}, semester ${s.semester}` : s.majors.map(majorName).join(", ")} · {s.words} words{s.elective && own ? " · elective" : ""}</span></div>
+      <button class="btn small" class:primary={lib.data.coins >= lib.data.price} onclick={() => unlock(s)}>
+        <Icon name="coin" size={16} />{lib.data.price}
+      </button>
+    </div>
+  {/snippet}
+
   {#if locked.length}
     <h3 class="section-title">Unlock more · next one costs {lib.data.price} coins · you have {lib.data.coins}</h3>
-    <div class="list card">
-      {#each locked as s, i (s.id)}
-        <div class="item" in:fly={{ y: 10, duration: 380, delay: i * 30, easing: cubicOut }}>
-          <span class="tile sm gray"><Icon name="lock" size={18} /></span>
-          <div class="c-main"><span class="c-name">{s.name}</span><span class="muted small">Year {s.year} · {s.words} words{s.elective ? " · elective" : ""}</span></div>
-          <button class="btn small" class:primary={lib.data.coins >= lib.data.price} onclick={() => unlock(s)}>
-            <Icon name="coin" size={16} />{lib.data.price}
-          </button>
-        </div>
-      {/each}
-    </div>
+    <div class="group">{#each locked as s (s.id)}{@render lockedRow(s, true)}{/each}</div>
+  {/if}
+
+  {#if others.length}
+    <button class="others-toggle" onclick={() => (showOthers = !showOthers)} aria-expanded={showOthers}>
+      {session.user?.major ? "Other majors' courses" : "All courses"} · {others.length}
+      <span class="flip" class:up={showOthers}><Icon name="down" size={15} /></span>
+    </button>
+    {#if showOthers}
+      {#if !locked.length}<p class="muted small">Next one costs {lib.data.price} coins · you have {lib.data.coins}</p>{/if}
+      <div class="group">{#each others as s (s.id)}{@render lockedRow(s, false)}{/each}</div>
+    {/if}
   {/if}
 </div>
 {/if}
@@ -118,14 +147,19 @@
   .go { color: var(--text-3); }
   /* Rows sit inside the card's padding with their own rounded corners, so a hovered row's highlight
      stays inside the card. Separators are inset lines that hide next to a highlighted row. */
-  .list { padding: 0.4rem; }
-  .item { position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 0.8rem; border-radius: 14px; transition: background 0.2s var(--ease); }
-  .item + .item::before { content: ""; position: absolute; top: 0; left: 3.9rem; right: 0.8rem; border-top: 0.5px solid var(--line); transition: opacity 0.2s; }
   /* The whole course row opens the course; the Quiz button sits above the link. */
-  .open { position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
-  .item:has(.open):hover { background: var(--fill); }
-  .item:has(.open):hover::before, .item:has(.open):hover + .item::before { opacity: 0; }
+  .open { position: absolute; inset: 0; z-index: 0; }
+  .item:has(.open) { transition: background-color 0.15s; }
+  .item:has(.open):hover { background: color-mix(in srgb, var(--fill) 60%, transparent); }
   .item .btn { position: relative; z-index: 1; }
+  .ask { display: grid; gap: 1rem; padding: 1.2rem 1.3rem; margin-top: 1rem; }
+  .ask p { margin: 0; }
+  .majors { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .others-toggle { display: inline-flex; align-items: center; gap: 0.35rem; margin: 1.6rem 0 0.7rem 0.2rem; padding: 0; border: 0; background: none;
+    color: var(--text-3); font: inherit; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+  .others-toggle:hover { color: var(--text-2); }
+  .flip { display: inline-grid; transition: transform 0.3s var(--ease); }
+  .flip.up { transform: rotate(180deg); }
   .c-main { flex: 1; display: grid; gap: 0.25rem; min-width: 0; }
   .c-name { font-weight: 560; }
   .c-prog { gap: 0.6rem; flex-wrap: nowrap; }

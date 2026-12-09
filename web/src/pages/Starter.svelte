@@ -1,15 +1,21 @@
-<!-- Starter.svelte - pick up to 2 free libraries on the first visit.
-     (Choosing a major and year comes with the new course content.)
+<!-- Starter.svelte - the first visit (REDESIGN 3.13): pick your major, then up to 2 free libraries from your
+     major's first-year courses.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
-  import { fly, scale } from "svelte/transition";
-  import { backOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import { resource, attempt, refreshUser, toast } from "../lib/app.svelte.js";
+  import { resource, attempt, refreshUser, toast, session, MAJORS, chooseMajor } from "../lib/app.svelte.js";
 
-  const lib = resource("/api/library");
+  let lib = $state(resource("/api/library"));
   let picked = $state([]);
-  const firstYear = $derived(lib.data ? lib.data.subjects.filter((s) => s.year === 1) : []);
+  let picking = $state(false);
+  const major = $derived(session.user?.major);
+  const firstYear = $derived(lib.data ? lib.data.subjects.filter((s) => s.mine && s.year === 1) : []);
+
+  async function pickMajor(m) {
+    picking = true;
+    if (await chooseMajor(m)) { picked = []; lib = resource("/api/library"); }
+    picking = false;
+  }
   function toggle(id) {
     if (picked.includes(id)) picked = picked.filter((x) => x !== id);
     else if (picked.length < 2) picked = [...picked, id];
@@ -21,36 +27,50 @@
 </script>
 
 <div class="page narrow">
-  <header class="page-head">
-    <h1>Pick your first two libraries</h1>
-    <p class="muted">They're free. You'll earn coins in games to unlock the rest.</p>
-  </header>
-  <div class="grid">
-    {#if lib.loading && !lib.data}
-      {#each Array(6) as _}<div class="sk" style="height: 92px"></div>{/each}
-    {:else}
-      {#each firstYear as s, i (s.id)}
-        <button class="card pressable pick" class:on={picked.includes(s.id)} onclick={() => toggle(s.id)}
-          in:fly={{ y: 14, duration: 420, delay: i * 50 }}>
-          <span class="name">{s.name}</span>
-          <span class="muted small">{s.words} words · semester {s.semester}</span>
-          {#if picked.includes(s.id)}<span class="tick" in:scale={{ duration: 350, easing: backOut }}><Icon name="check" size={16} stroke={2.6} /></span>{/if}
+  {#if !major}
+    <header class="page-head">
+      <h1>Which major are you in?</h1>
+      <p class="muted">We'll show your major's courses first. You can change it later in Settings.</p>
+    </header>
+    <div class="group">
+      {#each MAJORS as [m, label] (m)}
+        <button class="g-row" disabled={picking} onclick={() => pickMajor(m)}>
+          <span class="grow"><b>{label}</b></span>
+          <Icon name="chevron" size={18} />
         </button>
       {/each}
-    {/if}
-  </div>
-  <div class="go">
-    <button class="btn primary big" disabled={!picked.length} onclick={done}>
-      {picked.length ? "Start with " + picked.length + (picked.length === 1 ? " library" : " libraries") : "Pick a library"}
-    </button>
-  </div>
+    </div>
+  {:else}
+    <header class="page-head">
+      <h1>Pick your first two libraries</h1>
+      <p class="muted">They're free. You'll earn coins in games to unlock the rest.</p>
+    </header>
+    <div class="group">
+      {#if lib.loading && !lib.data}
+        {#each Array(3) as _}<div class="g-row"><div class="sk" style="height: 40px; flex: 1"></div></div>{/each}
+      {:else}
+        {#each firstYear as s (s.id)}
+          <button class="g-row pick" class:on={picked.includes(s.id)} onclick={() => toggle(s.id)} aria-pressed={picked.includes(s.id)}>
+            <span class="tile sm t-blue"><Icon name="book" size={18} /></span>
+            <span class="p-text"><b>{s.name}</b><span class="muted small">Semester {s.semester} · {s.words} words</span></span>
+            <span class="check" aria-hidden="true">{#if picked.includes(s.id)}<Icon name="check" size={15} stroke={2.6} />{/if}</span>
+          </button>
+        {/each}
+      {/if}
+    </div>
+    <div class="go">
+      <button class="btn primary big" disabled={!picked.length} onclick={done}>
+        {picked.length ? "Start with " + picked.length + (picked.length === 1 ? " library" : " libraries") : "Pick a library"}
+      </button>
+    </div>
+  {/if}
 </div>
 
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.9rem; }
-  .pick { position: relative; text-align: left; display: grid; gap: 0.3rem; border: 0; outline: 2px solid transparent; transition: outline-color 0.2s, transform 0.35s var(--spring), box-shadow 0.25s; }
-  .pick.on { outline-color: var(--accent); }
-  .name { font-weight: 600; padding-right: 1.8rem; }
-  .tick { position: absolute; top: 0.9rem; right: 0.9rem; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .grow { flex: 1; }
+  .g-row > :global(svg) { color: var(--text-3); }
+  .p-text { flex: 1; display: grid; gap: 0.1rem; min-width: 0; }
+  .check { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid var(--text-3); display: grid; place-items: center; color: #fff; }
+  .pick.on .check { border-color: var(--accent); background: var(--accent); }
   .go { display: flex; justify-content: flex-end; margin-top: 1.6rem; }
 </style>
