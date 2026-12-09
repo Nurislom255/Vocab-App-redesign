@@ -4,6 +4,7 @@
   import { quizFrom } from "../lib/quizPrefs.svelte.js";
   import Icon from "../lib/Icon.svelte";
   import { session, resource, greeting } from "../lib/app.svelte.js";
+  import { lastGame, playLast } from "../lib/lastGame.js";
 
   const d = resource("/api/dashboard");
   // Keep the sidebar (coins, streak) in step with the fresh numbers.
@@ -13,6 +14,15 @@
   const C = 2 * Math.PI * 30;
   const left = $derived(Math.max(0, u.dailyGoal - u.todayCount));
   quizFrom();   // a Quiz opened from Home returns to Play
+  // Play now repeats the game last started on this device, with its settings; before any game, a quick Quiz.
+  const last = lastGame();
+  let starting = $state(false);
+  async function play(e) {
+    e.preventDefault();
+    if (starting) return;
+    starting = true;
+    if (!(await playLast())) starting = false;
+  }
 </script>
 
 <div class="page">
@@ -20,10 +30,10 @@
     <h1>{greeting()}, {u.name}</h1>
   </header>
 
-  <a class="hero pressable" href="#/play/quiz/go/now">
+  <a class="hero pressable" href={last ? "#/play/" + last.game : "#/play/quiz/go/now"} onclick={play} aria-busy={starting}>
     <div class="hero-text">
-      <h2>Play now</h2>
-      <p>10 general words, no setup. Start right away.</p>
+      <h2>{starting ? "Starting…" : "Play now"}</h2>
+      <p>{last ? last.title + ": " + last.detail + "." : "10 general words, no setup. Start right away."}</p>
     </div>
     <span class="hero-go"><Icon name="arrow" size={26} stroke={2.2} /></span>
   </a>

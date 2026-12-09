@@ -12,7 +12,7 @@
   import Icon from "../lib/Icon.svelte";
   import PencilCursor from "../components/PencilCursor.svelte";
   import SaveButton from "../components/SaveButton.svelte";
-  import { api, attempt, refreshUser, invalidate, go, session } from "../lib/app.svelte.js";
+  import { api, attempt, refreshUser, invalidate, go, session, rememberGame } from "../lib/app.svelte.js";
   import { quizPrefs, quizDefaults, quizOrigin } from "../lib/quizPrefs.svelte.js";
 
   // review: the words due for review (from Home) instead of the Quiz settings.
@@ -33,6 +33,7 @@
     try {
       const body = review ? { from: "review" } : useDefaults ? quizDefaults() : { ...quizPrefs };
       const r = await api("/api/quiz/start", body);
+      if (!review && !useDefaults) rememberGame("quiz");   // the quick "Play now" quiz and reviews don't replace the last game
       title = r.title;
       score.set(0, { duration: 0 });
       await next();

@@ -481,13 +481,13 @@ function dashboard(user) {
 // Leaderboard (accounts only; guests don't appear)
 // ---------------------------------------------------------------------------
 const BOARDS = {
-  daily:    { sql: "SELECT u.id, u.name, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN daily_xp x ON x.user_id = u.id AND x.day = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP today", day: true },
-  total:    { sql: "SELECT u.id, u.name, u.total_xp AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Total XP" },
-  streak:   { sql: "SELECT u.id, u.name, u.streak AS value FROM users u WHERE u.is_guest = 0 AND u.streak > 0 ORDER BY value DESC, u.id", label: "Day streak" },
-  rating:   { sql: "SELECT u.id, u.name, u.rating AS value FROM users u WHERE u.is_guest = 0 AND u.games_played > 0 ORDER BY value DESC, u.id", label: "Rating" },
-  weekly:   { sql: "SELECT u.id, u.name, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN weekly_xp x ON x.user_id = u.id AND x.week = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP this week", week: true },
-  mastered: { sql: "SELECT u.id, u.name, (SELECT COUNT(*) FROM word_stats s WHERE s.user_id = u.id AND s.mastered = 1) AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Words mastered" },
-  coins:    { sql: "SELECT u.id, u.name, u.coins AS value FROM users u WHERE u.is_guest = 0 AND u.coins > 0 ORDER BY value DESC, u.id", label: "Coins" },
+  daily:    { sql: "SELECT u.id, u.name, u.username, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN daily_xp x ON x.user_id = u.id AND x.day = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP today", day: true },
+  total:    { sql: "SELECT u.id, u.name, u.username, u.total_xp AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Total XP" },
+  streak:   { sql: "SELECT u.id, u.name, u.username, u.streak AS value FROM users u WHERE u.is_guest = 0 AND u.streak > 0 ORDER BY value DESC, u.id", label: "Day streak" },
+  rating:   { sql: "SELECT u.id, u.name, u.username, u.rating AS value FROM users u WHERE u.is_guest = 0 AND u.games_played > 0 ORDER BY value DESC, u.id", label: "Rating" },
+  weekly:   { sql: "SELECT u.id, u.name, u.username, COALESCE(x.xp, 0) AS value FROM users u LEFT JOIN weekly_xp x ON x.user_id = u.id AND x.week = ? WHERE u.is_guest = 0 AND COALESCE(x.xp, 0) > 0 ORDER BY value DESC, u.id", label: "XP this week", week: true },
+  mastered: { sql: "SELECT u.id, u.name, u.username, (SELECT COUNT(*) FROM word_stats s WHERE s.user_id = u.id AND s.mastered = 1) AS value FROM users u WHERE u.is_guest = 0 AND value > 0 ORDER BY value DESC, u.id", label: "Words mastered" },
+  coins:    { sql: "SELECT u.id, u.name, u.username, u.coins AS value FROM users u WHERE u.is_guest = 0 AND u.coins > 0 ORDER BY value DESC, u.id", label: "Coins" },
 };
 
 function leaderboardRows(tab) {
@@ -514,7 +514,7 @@ function leaderboard(tab, userId, limit = 50) {
   const mine = rows.findIndex((r) => r.id === userId);
   return {
     tab, label: BOARDS[tab].label, week: weekKey(),
-    rows: rows.slice(0, limit).map((r, i) => ({ rank: i + 1, name: r.name, value: r.value, me: r.id === userId })),
+    rows: rows.slice(0, limit).map((r, i) => ({ rank: i + 1, name: r.name, username: r.username, value: r.value, me: r.id === userId })),
     me: mine === -1 ? null : { rank: mine + 1, value: rows[mine].value },
     total: rows.length,
   };

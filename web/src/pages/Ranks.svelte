@@ -39,11 +39,11 @@
       {#each Array(6) as _}<div class="r"><div class="sk" style="height: 26px; flex: 1"></div></div>{/each}
     {:else if board.data && board.data.rows.length}
       {#key tab}
-        {#each board.data.rows as r, i (r.rank + r.name)}
+        {#each board.data.rows as r, i (r.rank + "@" + r.username)}
           <div class="r" class:me={r.me} in:fly={{ y: 8, duration: 320, delay: Math.min(i, 10) * 30, easing: cubicOut }}>
             <span class="rank" class:top={r.rank <= 3} data-rank={r.rank}>{r.rank}</span>
             <span class="av">{r.name[0].toUpperCase()}</span>
-            <span class="name">{r.name}{#if r.me}<small>(you)</small>{/if}</span>
+            <span class="who"><span class="name">{r.name}{#if r.me}<small>(you)</small>{/if}</span><span class="handle">@{r.username}</span></span>
             <span class="val">{r.value}<small>{unit}</small></span>
           </div>
         {/each}
@@ -70,7 +70,11 @@
   .rank[data-rank="2"] { background: var(--fill-2); color: var(--text); }
   .rank[data-rank="3"] { background: color-mix(in srgb, var(--c-orange) 16%, transparent); color: var(--c-orange); }
   .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); font-weight: 650; font-size: 0.85rem; }
-  .name { flex: 1; font-weight: 560; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Display names can repeat, so the unique @username sits under each one. */
+  .who { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+  .name, .handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name { font-weight: 560; }
+  .handle { font-size: 0.8rem; color: var(--text-2); }
   .name small { margin-left: 0.3em; color: var(--text-2); font-weight: 400; }
   .val { font-weight: 650; font-variant-numeric: tabular-nums; }
   .val small { margin-left: 0.3em; color: var(--text-2); font-weight: 400; }

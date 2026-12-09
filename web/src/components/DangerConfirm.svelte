@@ -60,7 +60,8 @@
 
 {#if action}
   <div class="scrim" use:portal transition:fade={{ duration: 200 }} onclick={close} aria-hidden="true"></div>
-  <form class="sheet" use:portal role="dialog" aria-modal="true" aria-labelledby="danger-title" onsubmit={confirm}
+  <!-- "new-password" stops browsers and password managers from filling in the saved password: the player must type it. -->
+  <form class="sheet" use:portal autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="danger-title" onsubmit={confirm}
     in:fly={narrow ? { y: 400, duration: 380, easing: cubicOut } : { y: 16, duration: 300, easing: backOut }}
     out:fly={{ y: narrow ? 400 : 12, duration: 220 }}>
     {#if narrow}<span class="grab" aria-hidden="true"></span>{/if}
@@ -68,7 +69,8 @@
     <p class="body">{text.body} <b>This can't be undone.</b></p>
     <label class="label" for="danger-input">{guest ? "Type " + word + " to confirm" : "Enter your password to confirm"}</label>
     <input id="danger-input" class="field" bind:this={input} bind:value disabled={busy}
-      type={guest ? "text" : "password"} autocomplete={guest ? "off" : "current-password"} autocapitalize="characters"
+      type={guest ? "text" : "password"} name="confirm-{action}" autocomplete={guest ? "off" : "new-password"}
+      data-lpignore="true" data-1p-ignore autocapitalize={guest ? "characters" : "off"}
       spellcheck="false" placeholder={guest ? word : "Password"} />
     {#if error}<p class="err small" role="alert">{error}</p>{/if}
     <div class="row btns">

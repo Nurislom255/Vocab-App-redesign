@@ -116,7 +116,7 @@ export async function signOut() {
 // Settings → Your data. proof: { password } for accounts, { confirm: "CLEAR" | "DELETE" } for guests.
 // Afterwards this device's saved game choices go too (the theme stays) and the page reloads, so nothing old is
 // left in memory: after Clear the app asks for the two free libraries again; after Delete it opens the welcome screen.
-const DEVICE_KEYS = ["va-cards", "va-matching", "va-mnemonics", "va-quiz", "va-vocab", "va-rules-seen"];
+const DEVICE_KEYS = ["va-cards", "va-matching", "va-mnemonics", "va-quiz", "va-last", "va-vocab", "va-rules-seen"];
 function restart() {
   try { DEVICE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch { /* private mode */ }
   location.replace(location.pathname + "#/");
@@ -130,6 +130,11 @@ export async function deleteAccount(proof) {
   await api("/api/account/delete", proof);
   setToken(null);
   restart();
+}
+
+// The game last started on this device (quiz | cards | matching | mnemonics), for Home's "Play now" (lib/lastGame.js).
+export function rememberGame(game) {
+  try { localStorage.setItem("va-last", game); } catch { /* private mode */ }
 }
 
 // ---------------------------------------------------------------------------

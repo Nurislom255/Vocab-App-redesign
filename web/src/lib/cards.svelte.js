@@ -1,7 +1,7 @@
 // cards.svelte.js - Card challenge state on the device: the live stream from the server (room updates,
 // matchmaking status, connection pings) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
-import { session, api, attempt, invalidate, refreshUser } from "./app.svelte.js";
+import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
 
 export const cards = $state({
   room: null,        // what the server lets this player see (see server/cards.js view())
@@ -51,15 +51,18 @@ export async function startGame(mode, opponents, words = null) {
   if (opponents === "bots") {
     const r = await attempt("/api/cards/bots", { mode, words });
     if (r) { cards.queue = null; apply(r.room); }
-    return !!r;
+    if (r) rememberGame("cards");
+  return !!r;
   }
   if (opponents === "random") {
     const r = await attempt("/api/cards/queue", { mode });
     if (r && !r.started) { cards.room = null; cards.queue = r; }
-    return !!r;
+    if (r) rememberGame("cards");
+  return !!r;
   }
   const r = await attempt("/api/cards/create", { mode, words });
   if (r) apply(r.room);
+  if (r) rememberGame("cards");
   return !!r;
 }
 

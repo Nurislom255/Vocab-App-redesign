@@ -1,7 +1,7 @@
 // mnemonics.svelte.js - Mnemonics state on the device: the live stream from the server (room updates and
 // matchmaking status) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
-import { session, api, attempt, invalidate, refreshUser } from "./app.svelte.js";
+import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
 
 export const mnemonics = $state({
   room: null,        // what the server lets this player see (see server/mnemonics.js view())
@@ -59,11 +59,13 @@ export async function startMnemonics(opponents, mode, words = null) {
   if (opponents === "random") {
     const r = await attempt("/api/mnemonics/queue", { mode });
     if (r && !r.started) { mnemonics.room = null; mnemonics.queue = r; }
-    return !!r;
+    if (r) rememberGame("mnemonics");
+  return !!r;
   }
   const path = { solo: "/api/mnemonics/solo", bots: "/api/mnemonics/bots", friends: "/api/mnemonics/create" }[opponents];
   const r = await attempt(path, { mode, words });
   if (r) { mnemonics.queue = null; apply(r.room); }
+  if (r) rememberGame("mnemonics");
   return !!r;
 }
 
