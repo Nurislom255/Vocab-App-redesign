@@ -1,0 +1,62 @@
+# Basic Electrical and Electronics Engineering (IE year 2, semester 1).
+# Words from the syllabus weeks: fundamentals and safety, DC circuits, analysis methods, network theorems, capacitors and inductors, transients, AC, AC power, three-phase, transformers, machines, semiconductors, transistors and op-amps, sensors and digital control.
+# word	part of speech	definition	example
+charge	noun	The property of particles that makes them attract or repel electrically, measured in coulombs.	A lightning bolt moves about 15 coulombs of charge.
+current	noun	The rate of flow of charge, measured in amperes.	The kettle draws a current of 10 A.
+voltage	noun	The energy given to each coulomb of charge between two points, measured in V.	A car battery has a voltage of 12 V.
+resistance	noun	How strongly a component opposes the flow of charge, measured in ohms.	The heater element has a resistance of 23 Ω.
+Ohm's law	noun	V = IR: the potential difference across a resistor equals the flow through it times its resistance.	By Ohm's law, 12 V across 4 Ω drives 3 A.
+series	adjective	Connected end to end so the same current flows through every component.	Two 100 Ω resistors in series give 200 Ω.
+parallel	adjective	Connected across the same two points so every component has the same voltage.	Household sockets are wired in parallel.
+voltage divider	noun	Two resistors in series that split a supply into a smaller, chosen fraction.	A voltage divider turns 12 V into 5 V for the sensor input.
+Kirchhoff's current law	noun	The total flow of charge into any junction equals the total flow out.	By Kirchhoff's current law, 2 A in and 0.5 A out on one branch leaves 1.5 A on the other.
+Kirchhoff's voltage law	noun	Around any closed loop, the rises and drops in potential add up to zero.	Kirchhoff's voltage law gives 12 − 4 − 8 = 0 around the loop.
+nodal analysis	noun	Solving a circuit by writing the current law at each junction with the junction voltages as unknowns.	Nodal analysis needs only two equations for this three-junction circuit.
+mesh analysis	noun	Solving a circuit by writing the voltage law around each loop with loop currents as unknowns.	Mesh analysis suits circuits with many components in series.
+superposition	noun	In a linear circuit, the response to several sources is the sum of the responses to each source alone.	Using superposition, we find the current from each battery separately and add them.
+Thévenin equivalent	noun	Any linear two-terminal circuit replaced by one voltage source in series with one resistor.	The Thévenin equivalent of the sensor circuit is 3 V behind 2 kΩ.
+maximum power transfer	noun	A load receives the most energy per second when its resistance equals the source's internal resistance.	For maximum power transfer the speaker should match the amplifier's 8 Ω.
+capacitor	noun	A component that stores energy in an electric field between two plates.	A capacitor smooths the ripple from the rectifier.
+capacitance	noun	How much charge a component stores per volt, measured in farads.	The camera flash uses a capacitance of 100 µF.
+inductor	noun	A coil that stores energy in a magnetic field and resists changes in current.	An inductor in the supply limits sudden surges.
+time constant	noun	τ = RC or L/R: how long a charging circuit takes to reach about 63% of its final value.	With a time constant of 1 ms, the capacitor is almost full after 5 ms.
+transient	noun	The short-lived change in a circuit just after a switch opens or closes.	The transient dies away within five time constants.
+alternating current	noun	Electric flow that reverses direction many times a second, following a sine wave.	Mains electricity is alternating current at 50 Hz.
+RMS value	noun	Root mean square: the steady DC level that would deliver the same heating as an AC waveform.	The 230 V of a socket is its RMS value; the peak is about 325 V.
+phasor	noun	A rotating arrow (complex number) that represents the size and timing offset of a sinusoid.	Adding two phasors gives the total voltage in an AC circuit.
+phase angle	noun	How far one sinusoid leads or lags another, in degrees.	In a pure inductor the current lags the voltage by a phase angle of 90°.
+impedance	noun	The total opposition of a circuit to AC, combining resistance and reactance, in ohms.	The motor winding has an impedance of 10 + j20 Ω.
+reactance	noun	Opposition to AC from capacitors and inductors, which depends on frequency.	A capacitor's reactance falls as frequency rises.
+real power	noun	The energy per second actually used to do work or make heat, in watts.	The motor's real power is 7.5 kW.
+reactive power	noun	Energy that flows back and forth between source and inductors or capacitors without doing work, in VAr.	Induction motors draw a lot of reactive power.
+apparent power	noun	Voltage times current in an AC circuit, in volt-amperes, combining real and reactive parts.	A transformer is rated by its apparent power, such as 100 kVA.
+power factor	noun	The ratio of real to apparent watts drawn by a load; 1 is ideal.	Capacitor banks raise the plant's power factor from 0.7 to 0.95.
+three-phase	adjective	Using AC voltages on separate wires 120° apart, the standard way to supply industrial machines.	The lathe runs on a three-phase 400 V supply.
+star connection	noun	Joining three windings at one common neutral point, also called wye.	In a star connection the line voltage is √3 times the phase voltage.
+delta connection	noun	Joining three windings end to end in a triangle, with no neutral.	Large motors often run in delta connection after starting.
+transformer	noun	A device with two coils on an iron core that changes AC voltage up or down.	A transformer steps 11 kV down to 400 V for the factory.
+turns ratio	noun	The number of windings on the primary coil divided by the number on the secondary.	A turns ratio of 20:1 steps 4000 V down to 200 V.
+efficiency	noun	Useful output energy divided by input energy, as a percentage.	Large transformers reach 99% efficiency.
+eddy currents	noun	Swirling loops of induced flow inside a metal core, wasting energy as heat.	Laminated cores reduce eddy currents.
+DC motor	noun	A machine run from direct current that turns electricity into rotation, easy to control in speed.	A DC motor drives the conveyor.
+induction motor	noun	An AC machine whose rotor currents come from a rotating magnetic field; the workhorse of industry.	Most pumps and fans use an induction motor.
+slip	noun	How much slower an induction motor's rotor turns than its rotating field, as a percentage.	At full load the slip is about 4%.
+variable frequency drive	noun	An electronic controller that changes the supply's cycles per second to set an AC motor's speed.	A variable frequency drive saves energy by slowing the fan at night.
+semiconductor	noun	A material such as silicon whose conductivity is between a conductor's and an insulator's and can be controlled.	Every chip is made from a semiconductor.
+diode	noun	A component that lets current flow in one direction only.	A diode protects the circuit if the battery is put in backwards.
+rectifier	noun	A circuit of diodes that turns AC into DC.	A bridge rectifier feeds the phone charger's smoothing capacitor.
+LED	noun	Light-emitting diode: a semiconductor that glows when current passes through it.	An LED shows that the machine is powered.
+transistor	noun	A semiconductor device that uses a small signal to switch or amplify a larger current.	A transistor switches the relay coil on.
+MOSFET	noun	A transistor controlled by the voltage on its gate, widely used as a fast electronic switch.	A MOSFET switches the motor current thousands of times a second.
+op-amp	noun	An integrated chip with very high gain, used with resistors to boost, compare and filter signals.	An op-amp boosts the thermocouple's millivolts to a readable level.
+comparator	noun	A circuit that outputs high or low depending on which of two inputs is larger.	A comparator turns on the fan when the temperature input passes the set point.
+multimeter	noun	A handheld instrument that measures voltage, current and resistance.	Check the fuse with a multimeter set to continuity.
+oscilloscope	noun	An instrument that displays how a voltage changes over time.	The oscilloscope showed spikes when the motor started.
+breadboard	noun	A board with rows of connected holes for building circuits without soldering.	We tested the LED circuit on a breadboard first.
+short circuit	noun	An unintended low-resistance path that lets a very large current flow.	A short circuit blew the 13 A fuse.
+circuit breaker	noun	A switch that opens automatically when the current is too high, and can be reset.	The circuit breaker tripped when the welder started.
+earthing	noun	Connecting metal parts of equipment to the ground so a fault cannot make them live.	Proper earthing stops the machine frame from giving shocks.
+logic gate	noun	A digital circuit that gives an output of 0 or 1 from its inputs, such as AND, OR or NOT.	An AND logic gate starts the press only when both buttons are pressed.
+PLC	noun	Programmable logic controller: a rugged industrial computer that reads sensors and controls machines.	A PLC runs the bottling line.
+ladder logic	noun	A programming language for industrial controllers that looks like relay wiring diagrams.	The conveyor's start and stop rungs are written in ladder logic.
+proximity sensor	noun	A device that detects an object nearby without touching it.	A proximity sensor counts the cans passing on the belt.
