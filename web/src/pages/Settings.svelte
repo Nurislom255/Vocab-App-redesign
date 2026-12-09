@@ -1,9 +1,11 @@
-<!-- Settings.svelte - preferences: major, how long you stay signed in, and appearance.
+<!-- Settings.svelte - preferences: major, how long you stay signed in, appearance, and your data (clear or delete).
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
+  import DangerConfirm from "../components/DangerConfirm.svelte";
   import { prefs, setTheme, session, MAJORS, chooseMajor, chooseSessionDays } from "../lib/app.svelte.js";
   const SESSION_DAYS = [90, 135, 180];
+  let danger = $state(null);   // "clear" | "delete" while the confirmation is open
   const THEMES = [["system", "Automatic", "monitor"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
 </script>
 
@@ -43,7 +45,16 @@
     {/each}
   </div>
   <p class="muted small hint">Automatic follows your device's light or dark setting.</p>
+
+  <h3 class="section-title">Your data</h3>
+  <div class="card list">
+    <button class="li danger" onclick={() => (danger = "clear")}><Icon name="refresh" size={19} />Clear all data</button>
+    <button class="li danger" onclick={() => (danger = "delete")}><Icon name="trash" size={19} />Delete {session.user?.guest ? "guest profile" : "account"}</button>
+  </div>
+  <p class="muted small hint">Clearing starts you over with the same {session.user?.guest ? "name" : "account"}. Deleting removes {session.user?.guest ? "this guest" : "your account"} and all of its data. Neither can be undone.</p>
 </div>
+
+<DangerConfirm bind:action={danger} />
 
 <style>
   .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
@@ -61,6 +72,10 @@
   .seg button { border: 0; background: none; color: inherit; font: inherit; font-weight: 560; font-size: 0.92rem; padding: 0.7rem 0.5rem; border-radius: 12px; cursor: pointer; transition: background 0.2s, color 0.2s; }
   .seg button.on { background: var(--accent); color: #fff; }
   .seg button:not(.on):hover { background: var(--accent-soft); }
+  .list { padding: 0.3rem 0; }
+  .li { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.85rem 1.2rem; border: 0; background: none; color: var(--text); font: inherit; font-size: 1rem; text-align: left; cursor: pointer; }
+  .li + .li { border-top: 0.5px solid var(--line); }
+  .li.danger { color: var(--bad); }
   .mobile-only { display: none; }
   @media (max-width: 760px) { .mobile-only { display: inline-flex; } }
 </style>

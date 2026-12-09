@@ -100,6 +100,37 @@ function logout(token) {
   run("DELETE FROM sessions WHERE token = ?", token);
 }
 
+// Clear data and Delete account (Settings → Your data). Accounts confirm with their password; guests, who have
+// none, type the action's word (CLEAR or DELETE).
+function confirmAction(u, b, word) {
+  if (u.is_guest) {
+    if (String(b.confirm || "").trim().toUpperCase() !== word) throw new UserError("Type " + word + " to confirm.");
+    return;
+  }
+  const given = Buffer.from(hashPassword(String(b.password || ""), u.salt), "hex");
+  if (!crypto.timingSafeEqual(given, Buffer.from(u.pass_hash, "hex"))) throw new UserError("That password isn't right.");
+}
+
+// Back to a new account: progress, XP, rating, coins, unlocked libraries and saved words go. The login, name,
+// major and settings stay. With no libraries the app asks for the two free ones again.
+function clearData(u, b) {
+  confirmAction(u, b, "CLEAR");
+  transaction(() => {
+    for (const table of ["unlocks", "folders", "word_stats", "weekly_xp", "daily_xp", "lesson_answers", "lesson_tests", "games"]) {
+      run("DELETE FROM " + table + " WHERE user_id = ?", u.id);     // saved_words go with their folders
+    }
+    run(`UPDATE users SET coins = 0, libraries_bought = 0, rating = 1000, games_played = 0, streak = 0, last_day = NULL,
+        today_day = NULL, today_count = 0, total_xp = 0, vocab_json = NULL, vocab_at = 0 WHERE id = ?`, u.id);
+  });
+  return getUser(u.id);
+}
+
+// Removes the player and everything of theirs (the tables cascade), including sessions on other devices.
+function deleteAccount(u, b) {
+  confirmAction(u, b, "DELETE");
+  run("DELETE FROM users WHERE id = ?", u.id);
+}
+
 // sessions.created_at is moved forward at most once a day while the session is used, so it also tells when the
 // player was last active. The cleanup below uses it to end unused sessions and remove abandoned guests.
 function userFromToken(token) {
@@ -561,7 +592,7 @@ function accuracy(userId) {
 }
 
 module.exports = {
-  UserError, createGuest, register, checkUsername, setName, login, logout, userFromToken, getUser, publicUser, setMajor,
+  UserError, createGuest, register, checkUsername, setName, login, logout, clearData, deleteAccount, userFromToken, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
   recordGame, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
