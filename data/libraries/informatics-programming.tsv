@@ -1,0 +1,58 @@
+# Informatics and Basics of Programming (IE year 2, semester 2, elective).
+# Words from the syllabus weeks: computing basics, spreadsheet fundamentals and modelling, spreadsheet data analysis, programming review, functions and modules, automating spreadsheets, data structures, files and APIs, databases, dashboards, simple user interfaces, mini project.
+# word	part of speech	definition	example
+hardware	noun	The physical parts of a computer, such as the processor, memory and disk.	Upgrading the hardware made the simulations run faster.
+operating system	noun	The software that manages a computer's hardware and runs other programs, such as Windows or Linux.	The lab PCs run the Windows operating system.
+file system	noun	The way a computer organises saved documents into folders on a disk.	Save the reports in the shared file system under /production.
+cloud storage	noun	Saving files on remote servers accessed over the internet.	The team keeps its drawings in cloud storage.
+spreadsheet	noun	A grid of cells in rows and columns for calculating with data, such as Excel.	The spreadsheet tracks daily output for each line.
+cell reference	noun	The column-and-row address of a spreadsheet box, such as B3, used in a formula.	The formula uses the cell reference B3 for the unit price.
+absolute reference	noun	A cell address fixed with $ signs so it does not change when a formula is copied.	Use the absolute reference $B$1 for the tax rate.
+formula	noun	An expression in a cell that starts with = and calculates a value.	The formula =A2*B2 gives the line total.
+VLOOKUP	noun	A spreadsheet function that finds a value in the first column of a table and returns a value from another column.	VLOOKUP fetches each part's price from the catalogue sheet.
+what-if analysis	noun	Changing inputs in a model to see how the outputs respond.	What-if analysis showed profit falls below zero at 800 units.
+Goal Seek	noun	An Excel tool that changes one input until a formula reaches a target value.	Goal Seek found the selling price needed to break even.
+Solver	noun	An Excel add-in that finds the best values of several inputs subject to constraints.	Solver found the product mix that maximises profit.
+pivot table	noun	A spreadsheet tool that summarises large lists by grouping and totalling.	A pivot table showed defects by shift and machine.
+filter	verb	To show only the rows that meet a condition.	Filter the list to show only late orders.
+chart	noun	A visual display of data, such as a bar, line or pie graph.	The chart shows output rising after the new layout.
+variable	noun	A named storage location that holds a value in a program.	The variable total starts at zero.
+loop	noun	Code that repeats a block of instructions.	A loop reads every row of the sheet.
+conditional statement	noun	Code that runs only if a test is true, such as if…else.	A conditional statement flags parts over 10.05 mm.
+function	noun	A named, reusable block of code that takes inputs and returns a result.	The function area(d) returns the cross-section of a pipe.
+parameter	noun	A named input listed in a function's definition.	The function has two parameters: length and width.
+return value	noun	The result a function sends back to the code that called it.	The return value is the cycle time in seconds.
+module	noun	A file of reusable code that can be imported into other programs.	Import the math module to use sqrt.
+library	noun	A collection of ready-made code for a common task.	The pandas library reads Excel files in one line.
+macro	noun	A recorded or written sequence of commands that automates a task in an application.	The macro formats the weekly report in one click.
+VBA	noun	Visual Basic for Applications: the programming language built into Microsoft Office.	A VBA script emails the report every Monday.
+openpyxl	noun	A Python library for reading and writing Excel files.	openpyxl copied the totals into the summary workbook.
+automation	noun	Using software or machines to do tasks with little human effort.	Automation cut report preparation from two hours to two minutes.
+list	noun	An ordered collection of items in Python, written in square brackets.	The list holds the readings from each sensor.
+dictionary	noun	A Python collection of key–value pairs for fast lookups.	A dictionary maps part numbers to stock levels.
+index	noun	The position number of an item in a sequence, starting from 0 in Python.	The first reading has index 0.
+CSV	noun	Comma-separated values: a plain-text format for tables.	The machine exports its log as CSV.
+JSON	noun	JavaScript Object Notation: a text format for structured data, used by web services.	The API returns prices in JSON.
+API	noun	Application programming interface: a defined way for programs to request data or services from each other.	The supplier's API gives live delivery dates.
+parse	verb	To read text and break it into a structure a program can use.	Parse the date column before sorting.
+database	noun	An organised store of records, usually in tables, that can be queried.	The inventory database holds 12,000 parts.
+table	noun	A set of rows and columns in a database holding one kind of record.	The orders table has one row per order.
+primary key	noun	A column whose value uniquely identifies each row in a table.	The part number is the primary key.
+SQL	noun	Structured Query Language: the language for querying and updating relational databases.	An SQL query listed parts below reorder level.
+query	noun	A request for specific data from a database.	The query returns all orders shipped late in May.
+join	noun	An SQL operation that combines rows from two tables on a matching column.	A join links each order to its customer.
+dashboard	noun	A screen of charts and figures showing key measures at a glance.	The dashboard shows OEE for every machine.
+Power BI	noun	Microsoft's tool for building interactive data reports and dashboards.	Power BI pulls data from the production database every hour.
+KPI	noun	Key performance indicator: a number that shows how well a goal is being met.	On-time delivery is the main KPI for the warehouse.
+data visualisation	noun	Presenting numbers as charts or graphics so patterns are easy to see.	Good data visualisation revealed the bottleneck.
+graphical user interface	noun	Windows, buttons and forms that let people use a program without typing commands, called GUI.	Operators enter counts in a simple graphical user interface.
+input validation	noun	Checking that user entries are sensible before using them.	Input validation stops negative quantities being entered.
+bug	noun	An error in a program that makes it behave wrongly.	A bug doubled every invoice total.
+debugging	noun	Finding and fixing errors in code.	Debugging with print statements found the wrong index.
+exception	noun	An error raised while a program runs, which can be caught and handled.	The script catches the exception when a file is missing.
+algorithm	noun	A step-by-step procedure for solving a problem.	The sorting algorithm orders jobs by due date.
+pseudocode	noun	A plain-language outline of a program's steps before writing real code.	Write pseudocode for the scheduling routine first.
+version control	noun	Tracking changes to files over time so earlier states can be restored, as with Git.	Version control saved us when the script was overwritten.
+data cleaning	noun	Fixing or removing wrong, missing or duplicate records before analysis.	Data cleaning removed 300 duplicate rows.
+workflow	noun	The sequence of steps in a task or process.	The script automates the whole quality reporting workflow.
+script	noun	A short program that automates a task.	A script renames 500 drawing files at once.
