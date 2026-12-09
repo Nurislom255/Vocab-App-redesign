@@ -22,3 +22,4 @@ medical-biology	Medical Biology and Lab	2	1	0
 biosensors-signals	Biosensors and Signals	2	1	0
 dynamics-materials	Dynamics and Mechanical Response of Materials	2	1	0
 electrical-electronics	Basic Electrical and Electronics Engineering	2	1	0
+advanced-3d-modeling	Advanced 3D Modeling	2	1	0

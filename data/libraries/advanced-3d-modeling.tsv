@@ -1,0 +1,57 @@
+# Advanced 3D Modeling (IE year 2, semester 1).
+# Words from the syllabus weeks: robust modelling, splines and equations, multibody parts, surfaces, sheet metal, weldments, top-down assemblies, configurations, motion, structural FEA, thermal and flow simulation, design for manufacturing, rendering and documentation.
+# word	part of speech	definition	example
+robust model	noun	A CAD part built so that edits never break its later steps.	A robust model keeps working when the designer doubles the wall thickness.
+rebuild error	noun	A failure that appears when a CAD step can no longer find the geometry it refers to.	Deleting the fillet caused a rebuild error in the shell feature.
+file management	noun	Organising, naming and versioning saved CAD documents so references between parts stay intact.	Good file management stopped the assembly from losing its parts.
+PDM	noun	Product data management: software that stores CAD files with versions, approvals and access control.	The team checks parts in and out of the PDM vault.
+spline	noun	A smooth free-form curve that passes through or near a set of control points.	The handle's outline is a spline with five points.
+curvature continuity	noun	A join between two shapes where the bend changes gradually, with no visible crease, called G2 smoothness.	Car bodies need curvature continuity so reflections flow across panels.
+sketch block	noun	A group of 2D outline entities saved as one unit that can be reused and moved together.	Each pulley in the layout is a sketch block.
+equation	noun	A formula in a CAD model that links one size to others.	The equation D2 = D1 / 2 keeps the hole half the width.
+multibody part	noun	A single CAD file containing several separate solids that can be combined or kept apart.	The mould halves were made as a multibody part.
+combine	verb	To join, subtract or intersect separate solids into one.	Combine the two bodies with subtract to cut the cavity.
+split	verb	To cut one solid into two or more separate bodies.	Split the bottle along its seam into two halves.
+tooling	noun	The moulds, dies, jigs and fixtures needed to make a product in quantity.	Tooling for the plastic case costs more than the first thousand parts.
+boundary surface	noun	A skin created from curves on all its edges, giving precise control of shape.	A boundary surface shapes the front of the computer mouse.
+knit	verb	To stitch several surfaces together along their edges into one skin, or a closed solid.	Knit the six faces to turn them into a solid.
+thicken	verb	To give a zero-depth skin some depth on one or both sides so it becomes a solid.	Thicken the surface by 2 mm to make the shell.
+ergonomic	adjective	Shaped to fit the human body comfortably and safely.	The ergonomic grip reduces wrist strain.
+base flange	noun	The first wall of a bent-metal part, from which bends and tabs are added.	Start the bracket with a base flange 1.5 mm thick.
+edge flange	noun	A wall bent up from a side of a thin metal part.	An edge flange stiffens the cover's front.
+K-factor	noun	The ratio that locates the neutral layer in a bend, used to calculate the unfolded length.	A K-factor of 0.44 suits mild steel.
+forming tool	noun	A CAD library shape that stamps louvres, dimples or ribs into a thin metal part.	Use a forming tool to add cooling louvres.
+relief	noun	A small cut at the end of a bend that stops the metal from tearing.	Without relief the corner tears when folded.
+weldment	noun	A structure of steel profiles joined by fusing, modelled as one part.	The machine frame is a weldment of square tubes.
+structural member	noun	A standard profile, such as a tube, angle or I-beam, laid along a sketch line.	Each structural member is cut from 40 × 40 square tube.
+cut list	noun	A table of every profile piece in a frame with its length and angle.	The workshop cuts the tubes from the cut list.
+gusset	noun	A small plate that reinforces a corner joint.	Triangular gussets stiffen the table frame.
+top-down design	noun	Creating parts inside the assembly so they are sized from each other and a master layout.	With top-down design the cover always fits the box.
+layout sketch	noun	A master 2D drawing in an assembly that sets key positions and sizes for all parts.	Moving a pulley in the layout sketch moves the whole belt drive.
+in-context reference	noun	A link from one part's geometry to another part in the assembly.	The lid's hole pattern has an in-context reference to the base.
+skeleton model	noun	A part with only reference geometry that controls the layout of a large assembly.	The car seat frame is driven by a skeleton model.
+external reference	noun	A dependency of a file on geometry in another file.	Breaking the external reference froze the bracket's size.
+product family	noun	A range of similar items made from one model with different sizes.	The fan guard comes as a product family of five diameters.
+design table	noun	A spreadsheet inside a model that drives sizes for each version.	The design table makes all 12 sizes of the clamp.
+mechanism	noun	Linked parts that turn one motion into another.	A crank-slider mechanism turns rotation into back-and-forth motion.
+joint	noun	A connection that allows certain relative movements, such as a hinge or slider.	A revolute joint lets the door swing.
+torque	noun	A twisting moment that causes rotation, in newton-metres.	The motor must provide 5 N·m of torque to lift the arm.
+motion analysis	noun	Simulating a mechanism with masses, forces and gravity to find speeds, loads and torques.	Motion analysis sized the motor for the robot arm.
+structural analysis	noun	Calculating how a part deforms and how stressed it is under loads.	Structural analysis showed the frame bends only 0.3 mm.
+meshing	noun	Dividing a CAD part into small elements for simulation.	Meshing with a finer size near the hole improved accuracy.
+boundary condition	noun	A fixed support or load applied to a simulation model.	The bolt holes are fixed as a boundary condition.
+convergence	noun	When refining the mesh no longer changes the result much, so the answer can be trusted.	Convergence was reached at 0.5 mm elements.
+displacement	noun	How far points of a part move under load in a simulation.	The maximum displacement is at the tip of the arm.
+thermal analysis	noun	Simulating heat flow and temperatures in a part.	Thermal analysis showed the motor housing reaches 70 °C.
+CFD	noun	Computational fluid dynamics: simulating how air or liquid flows around or through a product.	CFD showed hot air trapped behind the power supply.
+parting line	noun	Where the two halves of a mould meet, visible as a seam on the moulded piece.	Place the parting line on an edge where the seam will not show.
+undercut	noun	A feature that stops a moulded part from being pulled straight out of its mould.	The snap hook is an undercut that needs a side action.
+casting	noun	Making a part by pouring liquid metal into a mould and letting it solidify.	The pump body is a casting of grey iron.
+design for assembly	noun	Shaping parts so a product can be put together quickly with few parts and simple motions.	Design for assembly replaced eight screws with two snap fits.
+snap fit	noun	A flexible hook or lip that clicks into place to join plastic parts without screws.	The battery cover closes with a snap fit.
+wall thickness	noun	The distance between the inner and outer faces of a moulded or cast part's sides; it should be even to avoid defects.	Keep wall thickness at 2 mm throughout the housing.
+rendering	noun	A photorealistic image of a model with materials, light and reflections.	Marketing used the rendering before the product existed.
+animation	noun	A video of a model moving, exploding or rotating.	An animation shows how the parts go together.
+drawing package	noun	The full set of sheets needed to make and assemble a product.	The drawing package has 14 sheets and a bill of materials.
+revision	noun	A numbered change to a design or drawing that is recorded and approved.	Revision C moved the mounting holes by 2 mm.
+engineering change order	noun	A formal document that requests, reviews and approves an edit to a released product.	An engineering change order is needed before the tooling is modified.
