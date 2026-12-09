@@ -139,7 +139,7 @@
       {:else}
         <ul class="list" id="search-results" role="listbox" aria-label="Results" bind:this={listEl}>
           {#if results.exact.length}
-            <li class="group">{results.exact.length > 1 ? "Exact matches" : "Exact match"}</li>
+            <li class="label">{results.exact.length > 1 ? "Exact matches" : "Exact match"}</li>
             {#each results.exact as c, i (c.uuid)}
               {@render row(c, i)}
             {/each}
@@ -148,13 +148,12 @@
                 {showSimilar ? "Hide" : "Show"} {results.similar.length} similar <span class="flip" class:up={showSimilar}><Icon name="down" size={15} /></span></button></li>
             {/if}
             {#if showSimilar}
-              <li class="group">Similar</li>
               {#each results.similar as c, j (c.uuid)}
                 {@render row(c, results.exact.length + j)}
               {/each}
             {/if}
           {:else}
-            <li class="group">No exact match · similar words</li>
+            <li class="label">No exact match · similar words</li>
             {#each results.similar as c, i (c.uuid)}
               {@render row(c, i)}
             {/each}
@@ -248,7 +247,7 @@
   .hints span { display: inline-flex; align-items: center; gap: 0.25rem; }
   kbd { font: inherit; font-size: 0.72rem; font-weight: 600; min-width: 1.4rem; text-align: center; padding: 0.08rem 0.35rem; border-radius: 6px; background: var(--fill); color: var(--text-2); }
   .list { list-style: none; margin: 0; padding: 0.4rem; overflow-y: auto; border-right: 0.5px solid var(--line); }
-  .group { padding: 0.6rem 0.7rem 0.3rem; font-size: 0.75rem; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .label { padding: 0.6rem 0.7rem 0.3rem; font-size: 0.75rem; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
   .toggle button { border: 0; background: none; color: var(--accent); font-size: 0.85rem; font-weight: 600; padding: 0.5rem 0.7rem; display: inline-flex; align-items: center; gap: 0.25rem; }
   .flip { display: inline-flex; transition: transform 0.25s var(--ease); }
   .flip.up { transform: rotate(180deg); }
