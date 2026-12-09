@@ -77,6 +77,9 @@ const routes = [
   ["GET", "/api/notices", true, (u) => ({ notices: Notices.unseen(u.id) })],
   ["POST", "/api/notices/seen", true, (u, b) => { Notices.markSeen(u.id, b.id); return { ok: true }; }],
   ["POST", "/api/notices/report", true, (u, b) => { Notices.report(u.id, b.id, b.text); return { ok: true }; }],
+  ["GET", "/api/devices", true, (u, b, url, req) => ({ devices: P.devices(u.id, tokenOf(req, url)) })],
+  ["POST", "/api/devices/signout", true, (u, b, url, req) => { P.signOutDevice(u.id, tokenOf(req, url), b.id); return { devices: P.devices(u.id, tokenOf(req, url)) }; }],
+  ["POST", "/api/devices/signout-others", true, (u, b, url, req) => { const n = P.signOutOthers(u.id, tokenOf(req, url)); return { signedOut: n, devices: P.devices(u.id, tokenOf(req, url)) }; }],
   ["POST", "/api/account/password", true, (u, b, url, req) => ({ ok: true, signedOut: P.changePassword(u, tokenOf(req, url), b.current, b.next) })],
   ["POST", "/api/account/clear", true, (u, b) => ({ user: P.publicUser(P.clearData(u, b)) })],
   ["POST", "/api/account/delete", true, (u, b) => { removeFromGames(u); P.deleteAccount(u, b); return { ok: true }; }],
@@ -227,6 +230,7 @@ async function handleApi(req, res, url) {
     user = P.userFromToken(tokenOf(req, url));
     if (!user) return sendJson(res, 401, { error: "Please sign in again." });
     stats.seen(user.id);
+    P.noteSession(tokenOf(req, url), req.headers["user-agent"]);
   }
   try {
     sendJson(res, 200, (await route[3](user, body, url, req, res)) || { ok: true });

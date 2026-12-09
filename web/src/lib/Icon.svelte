@@ -7,7 +7,7 @@
     House, Gamepad2, RefreshCw, GraduationCap, BookOpen, Trophy, Settings, Info, Users, Bot, User, Zap, Lightbulb,
     PlayingCardsFan, Puzzle, Link, Brain, Flame, Star, Target, Eye, EyeOff, Lock, Check, X, ArrowRight, ChevronLeft,
     ChevronRight, Search, Sun, Moon, Monitor, Type, Contrast, LogOut, Sparkles, Globe, Bookmark, Folder, Plus, Pencil,
-    Trash2, ChevronDown, WandSparkles, Ellipsis, Clock, Gift, CircleAlert,
+    Trash2, ChevronDown, WandSparkles, Ellipsis, Clock, Gift, CircleAlert, Smartphone,
   } from "lucide";
 
   let { name, size = 20, stroke = 2 } = $props();
@@ -20,7 +20,7 @@
     arrow: ArrowRight, back: ChevronLeft, chevron: ChevronRight, down: ChevronDown, search: Search,
     sun: Sun, moon: Moon, monitor: Monitor, letter: Type, half: Contrast, door: LogOut, sparkle: Sparkles,
     globe: Globe, bookmark: Bookmark, "bookmark-fill": Bookmark, folder: Folder, plus: Plus, pencil: Pencil,
-    trash: Trash2, wand: WandSparkles, more: Ellipsis, clock: Clock, gift: Gift, alert: CircleAlert,
+    trash: Trash2, wand: WandSparkles, more: Ellipsis, clock: Clock, gift: Gift, alert: CircleAlert, phone: Smartphone,
   };
   const nodes = $derived(ICONS[name] || []);
   // Callers pass strokes tuned for the old icons (1.8 normal, 2.2-3 bold); Lucide reads best at 2, a little heavier when asked.

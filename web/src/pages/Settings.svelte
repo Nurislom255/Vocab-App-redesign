@@ -1,13 +1,48 @@
-<!-- Settings.svelte - preferences: major, how long you stay signed in, password, appearance, and your data (clear or delete).
+<!-- Settings.svelte - preferences: major, how long you stay signed in, password, signed-in devices, appearance, and your
+     data (clear or delete).
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
   import DangerConfirm from "../components/DangerConfirm.svelte";
   import PasswordSheet from "../components/PasswordSheet.svelte";
-  import { prefs, setTheme, session, MAJORS, chooseMajor, chooseSessionDays } from "../lib/app.svelte.js";
+  import { prefs, setTheme, session, MAJORS, chooseMajor, chooseSessionDays, api, toast, plural } from "../lib/app.svelte.js";
   const SESSION_DAYS = [90, 135, 180];
   let changingPassword = $state(false);
   let danger = $state(null);   // "clear" | "delete" while the confirmation is open
+
+  // Signed-in devices (accounts only: a guest lives on one device). Each other device can be signed out here.
+  let devices = $state(null);
+  let busy = $state(null);       // id being signed out, or "others"
+  $effect(() => {
+    if (session.user && !session.user.guest) api("/api/devices").then((r) => (devices = r.devices)).catch(() => {});
+  });
+  const others = $derived(devices ? devices.filter((d) => !d.current).length : 0);
+  function used(ms) {
+    const min = (Date.now() - ms) / 60000;
+    if (min < 10) return "Active now";
+    const day = (d) => new Date(d).toDateString();
+    if (day(ms) === day(Date.now())) return "Active today";
+    if (day(ms) === day(Date.now() - 864e5)) return "Active yesterday";
+    const days = Math.round(min / 1440);
+    if (days < 30) return "Active " + days + " days ago";
+    return "Last active " + new Date(ms).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  }
+  async function signOutDevice(d) {
+    busy = d.id;
+    try { devices = (await api("/api/devices/signout", { id: d.id })).devices; toast(d.device + " is signed out."); }
+    catch (err) { toast(err.message, "error"); }
+    busy = null;
+  }
+  async function signOutOthers() {
+    busy = "others";
+    try {
+      const r = await api("/api/devices/signout-others", {});
+      devices = r.devices;
+      toast("Signed out " + plural(r.signedOut, "other device") + ".");
+    } catch (err) { toast(err.message, "error"); }
+    busy = null;
+  }
+
   const THEMES = [["system", "Automatic", "monitor"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
 </script>
 
@@ -43,6 +78,30 @@
       <button class="li" onclick={() => (changingPassword = true)}><Icon name="lock" size={19} />Change password<span class="go"><Icon name="chevron" size={18} /></span></button>
     </div>
     <p class="muted small hint">Changing it signs you out on your other devices.</p>
+
+    <h3 class="section-title">Signed-in devices</h3>
+    <div class="card list">
+      {#if !devices}
+        <div class="li dev"><span class="muted">Loading…</span></div>
+      {:else}
+        {#each devices as d (d.id)}
+          <div class="li dev">
+            <span class="dev-icon"><Icon name={d.mobile ? "phone" : "monitor"} size={19} /></span>
+            <span class="dev-text">
+              <span class="dev-name">{d.device}</span>
+              <span class="small" class:here={d.current} class:muted={!d.current}>{d.current ? "This device" : used(d.lastUsed)}</span>
+            </span>
+            {#if !d.current}
+              <button class="btn small" onclick={() => signOutDevice(d)} disabled={busy !== null}>{busy === d.id ? "Signing out…" : "Sign out"}</button>
+            {/if}
+          </div>
+        {/each}
+        {#if others > 1}
+          <button class="li danger" onclick={signOutOthers} disabled={busy !== null}><Icon name="door" size={19} />{busy === "others" ? "Signing out…" : "Sign out of all other devices"}</button>
+        {/if}
+      {/if}
+    </div>
+    <p class="muted small hint">{others ? "Don't recognize a device? Sign it out and change your password." : "You're signed in only on this device."}</p>
   {/if}
 
   <h3 class="section-title">Appearance</h3>
@@ -88,6 +147,13 @@
   .li + .li { border-top: 0.5px solid var(--line); }
   .li.danger { color: var(--bad); }
   .li .go { margin-left: auto; color: var(--text-3); display: grid; }
+  .li:disabled { opacity: 0.6; cursor: default; }
+  .dev { cursor: default; padding-top: 0.7rem; padding-bottom: 0.7rem; }
+  .dev-icon { color: var(--text-2); display: grid; }
+  .dev-text { display: grid; gap: 0.1rem; min-width: 0; flex: 1; }
+  .dev-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .here { color: var(--accent); font-weight: 560; }
+  .btn.small { padding: 0.4rem 0.8rem; font-size: 0.88rem; flex-shrink: 0; }
   .mobile-only { display: none; }
   @media (max-width: 760px) { .mobile-only { display: inline-flex; } }
 </style>

@@ -69,7 +69,7 @@ function tempPassword() {
 
 const isOnline = (id) => stats.isOnline(id) || live.isOnline(id);
 const amounts = (coins, xp) => [coins ? Math.abs(coins) + " coins" : "", xp ? Math.abs(xp) + " XP" : ""].filter(Boolean).join(" and ");
-const LAST_ACTIVE = "(SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id = u.id)";
+const LAST_ACTIVE = "(SELECT MAX(COALESCE(s.used_at, s.created_at)) FROM sessions s WHERE s.user_id = u.id)";
 
 function overview() {
   const now = Date.now();
@@ -123,7 +123,8 @@ function user(url) {
     savedWords: n("SELECT COUNT(*) AS n FROM saved_words s JOIN folders f ON f.id = s.folder_id WHERE f.user_id = ?"),
     libraries: P.unlockedIds(u.id),
     // Sessions only by when they were last used: tokens never leave the server.
-    devices: all("SELECT created_at FROM sessions WHERE user_id = ? ORDER BY created_at DESC", u.id).map((s) => s.created_at),
+    devices: all("SELECT device, COALESCE(used_at, created_at) AS used FROM sessions WHERE user_id = ? ORDER BY used DESC", u.id)
+      .map((s) => ({ device: s.device || "Unknown device", used: s.used })),
     recent: all("SELECT mode, opponents, score, place, players, xp, played_at FROM games WHERE user_id = ? ORDER BY played_at DESC LIMIT 10", u.id),
     log: all("SELECT at, action, detail FROM admin_log WHERE user_id = ? ORDER BY at DESC LIMIT 20", u.id),
     notices: all("SELECT at, coins, xp, reason, seen_at, report_at, resolution FROM notices WHERE user_id = ? ORDER BY at DESC LIMIT 10", u.id),

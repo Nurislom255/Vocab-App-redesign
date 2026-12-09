@@ -285,7 +285,7 @@ async function openUser(id) {
       h("button", { class: "icon", "aria-label": "Close", title: "Close", onclick: closeUser }, "×")),
     h("dl", { class: "facts" }, facts.map(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })])),
     h("div", {}, h("h3", { text: "Signed-in devices (" + u.devices.length + ")" }),
-      u.devices.length ? h("ul", {}, u.devices.map((t) => h("li", { text: "last used " + ago(t) }))) : h("p", { class: "muted", text: "None." })),
+      u.devices.length ? h("ul", {}, u.devices.map((d) => h("li", { text: d.device + " · last used " + ago(d.used) }))) : h("p", { class: "muted", text: "None." })),
     h("div", {}, h("h3", { text: "Recent games" }),
       u.recent.length ? h("table", {}, h("tbody", {}, u.recent.map((g) => h("tr", {},
         h("td", { text: g.mode }), h("td", { text: g.opponents }), h("td", { class: "n", text: g.place ? "#" + g.place + "/" + g.players : "" }),

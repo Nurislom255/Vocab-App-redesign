@@ -195,6 +195,12 @@ if (!userCols.includes("total_xp")) {
   db.exec("ALTER TABLE users ADD COLUMN total_xp INTEGER NOT NULL DEFAULT 0");
   db.exec("UPDATE users SET total_xp = (SELECT COALESCE(SUM(xp), 0) FROM weekly_xp w WHERE w.user_id = users.id)");
 }
+const sessionCols = db.prepare("PRAGMA table_info(sessions)").all().map((c) => c.name);
+if (!sessionCols.includes("device")) {
+  // Settings → Signed-in devices: which browser a sign-in is ("Chrome on Windows") and when it was last used.
+  db.exec("ALTER TABLE sessions ADD COLUMN device TEXT");
+  db.exec("ALTER TABLE sessions ADD COLUMN used_at INTEGER");
+}
 const statCols = db.prepare("PRAGMA table_info(word_stats)").all().map((c) => c.name);
 if (!statCols.includes("met_at")) {
   // met_at: when the player last met the word in a game (it replaces the old card_seen table).

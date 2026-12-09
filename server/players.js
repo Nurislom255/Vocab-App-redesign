@@ -177,6 +177,47 @@ function userFromToken(token) {
   return getUser(row.user_id);
 }
 
+// ---------------------------------------------------------------------------
+// Signed-in devices (Settings). Sessions are told apart by their row id; tokens never leave the server.
+// ---------------------------------------------------------------------------
+// "Chrome on Windows" from a browser's User-Agent. Only this short label is stored, not the full string.
+function deviceLabel(ua) {
+  ua = String(ua || "");
+  const browser = /SamsungBrowser\//.test(ua) ? "Samsung Internet" : /Edg(A|iOS)?\//.test(ua) ? "Edge"
+    : /OPR\/|Opera/.test(ua) ? "Opera" : /YaBrowser\//.test(ua) ? "Yandex Browser" : /Firefox\/|FxiOS\//.test(ua) ? "Firefox"
+    : /Chrome\/|CriOS\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
+  const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows"
+    : /CrOS/.test(ua) ? "ChromeOS" : /Mac OS X|Macintosh/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
+  if (browser && os) return browser + " on " + os;
+  return browser || os || "Unknown device";
+}
+const MOBILE = /iPhone|Android|iPad/;
+// Called on every signed-in request; writes at most every 5 minutes per session, or at once if the browser changed.
+const noted = new Map();          // token -> { at, device } of the last write
+function noteSession(token, ua) {
+  if (!token) return;
+  const now = Date.now(), device = deviceLabel(ua), last = noted.get(token);
+  if (last && last.device === device && now - last.at < 5 * 60 * 1000) return;
+  if (noted.size > 5000) noted.clear();
+  noted.set(token, { at: now, device });
+  run("UPDATE sessions SET used_at = ?, device = ? WHERE token = ?", now, device, String(token));
+}
+function devices(userId, token) {
+  return all("SELECT rowid AS id, token, device, COALESCE(used_at, created_at) AS used FROM sessions WHERE user_id = ?", userId)
+    .map((s) => ({ id: s.id, device: s.device || "Unknown device", mobile: MOBILE.test(s.device || ""), lastUsed: s.used,
+      current: s.token === String(token) }))
+    .sort((a, b) => b.current - a.current || b.lastUsed - a.lastUsed);
+}
+function signOutDevice(userId, token, id) {
+  const s = one("SELECT token FROM sessions WHERE rowid = ? AND user_id = ?", Number(id), userId);
+  if (!s) throw new UserError("That device is already signed out.");
+  if (s.token === String(token)) throw new UserError("To sign out here, use Sign out on your profile.");
+  run("DELETE FROM sessions WHERE rowid = ?", Number(id));
+}
+function signOutOthers(userId, token) {
+  return run("DELETE FROM sessions WHERE user_id = ? AND token != ?", userId, String(token)).changes;
+}
+
 function getUser(id) {
   return one("SELECT * FROM users WHERE id = ?", id) || null;
 }
@@ -623,7 +664,7 @@ function accuracy(userId) {
 }
 
 module.exports = {
-  UserError, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, getUser, publicUser, setMajor,
+  UserError, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
   wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
   recordGame, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
