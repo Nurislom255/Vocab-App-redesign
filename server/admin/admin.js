@@ -245,7 +245,8 @@ async function loadUsers(append = false) {
 }
 function renderUsers() {
   const body = $("#users tbody");
-  body.replaceChildren(...state.rows.map((u) => h("tr", { class: u.id === state.selected ? "sel" : "", onclick: () => openUser(u.id) },
+  body.replaceChildren(...state.rows.map((u) => h("tr", { class: u.id === state.selected ? "sel" : "", tabindex: 0, "data-id": u.id,
+      onclick: () => openUser(u.id), onkeydown: (e) => { if (e.key === "Enter") openUser(u.id); } },
     h("td", {}, h("b", { text: u.name }), h("span", { class: "handle", text: who(u) }), u.online ? h("span", { class: "dot", title: "Online now" }) : null),
     h("td", { text: fmtDate(u.createdAt) }),
     h("td", { text: u.devices ? ago(u.lastActive) : "signed out" }),
@@ -258,13 +259,15 @@ function renderUsers() {
   $("#more").hidden = state.rows.length >= state.total;
 }
 
+// The last user opened stays highlighted in the list after the dialog closes (state.selected).
 async function openUser(id) {
   state.selected = id;
   renderUsers();
   const pane = $("#detail");
-  pane.hidden = false;
-  $(".split").classList.add("open");
-  pane.replaceChildren(h("p", { class: "muted", text: "Loading…" }));
+  if (!pane.open) {
+    pane.replaceChildren(h("p", { class: "muted", text: "Loading…" }));
+    pane.showModal();
+  }
   let u;
   try { u = await get("/api/user?id=" + id); } catch (e) { pane.replaceChildren(h("p", { class: "error", text: e.message })); return; }
 
@@ -299,11 +302,13 @@ async function openUser(id) {
     actions].filter(Boolean));
 }
 function closeUser() {
-  state.selected = null;
-  $("#detail").hidden = true;
-  $(".split").classList.remove("open");
-  renderUsers();
+  if ($("#detail").open) $("#detail").close();
 }
+// After the dialog closes (× button, Escape or a click outside it), the highlighted row gets the keyboard focus back.
+$("#detail").addEventListener("close", () => {
+  setTimeout(() => $("#users tbody tr.sel")?.focus({ preventScroll: true }), 0);   // after the browser's own focus return
+});
+$("#detail").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeUser(); });
 async function refreshAll() {
   await Promise.all([loadOverview(), loadUsers()]);
 }
@@ -357,7 +362,7 @@ async function deleteUser(u) {
   const typed = await ask({ title: "Delete " + (u.guest ? "guest " + u.name : who(u)) + "?",
     text: "This removes the user and all their data. It can't be undone.", okLabel: "Delete", expect, danger: true });
   if (typed === null) return;
-  try { await post("/api/delete", { id: u.id, confirm: typed }); closeUser(); await refreshAll(); }
+  try { await post("/api/delete", { id: u.id, confirm: typed }); state.selected = null; closeUser(); await refreshAll(); }
   catch (e) { showResult(h("p", { class: "error", text: e.message })); }
 }
 
@@ -447,6 +452,7 @@ document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("cli
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
   for (const v of ["dash", "users", "reports", "log"]) $("#" + v + "-view").hidden = b.dataset.view !== v;
   if (b.dataset.view === "log") loadLog();
+  if (b.dataset.view === "users") loadUsers();
   if (b.dataset.view === "reports") loadReports();
   if (b.dataset.view === "dash") loadCharts();
 }));
@@ -467,7 +473,9 @@ $("#q").addEventListener("input", (e) => {
   searchTimer = setTimeout(() => { state.q = e.target.value.trim(); loadUsers(); }, 200);
 });
 $("#more").addEventListener("click", () => loadUsers(true));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.selected && !$("#dlg").open) closeUser(); });
+
 
 Promise.all([refreshAll(), loadCharts()]).catch((e) => document.body.prepend(h("p", { class: "error", text: e.message })));
 setInterval(() => { loadOverview().catch(() => {}); if (!$("#dash-view").hidden) loadCharts().catch(() => {}); }, 60000);
+// New players appear without reloading the page (the list refreshes every 30 s while it is shown).
+setInterval(() => { if (!$("#users-view").hidden && state.rows.length <= 50) loadUsers().catch(() => {}); }, 30000);

@@ -67,15 +67,12 @@
       <input id="q" type="search" placeholder="Search name or @username" autocomplete="off" aria-label="Search users">
       <span id="count" class="muted"></span>
     </div>
-    <div class="split">
-      <div class="table-wrap">
-        <table id="users">
-          <thead><tr><th>Name</th><th>Joined</th><th>Last active</th><th class="n">Devices</th><th class="n">XP</th><th class="n">Coins</th><th class="n">Games</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <button id="more" class="btn" hidden>Show more</button>
-      </div>
-      <aside id="detail" class="detail" hidden></aside>
+    <div class="table-wrap">
+      <table id="users">
+        <thead><tr><th>Name</th><th>Joined</th><th>Last active</th><th class="n">Devices</th><th class="n">XP</th><th class="n">Coins</th><th class="n">Games</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button id="more" class="btn" hidden>Show more</button>
     </div>
   </main>
 
@@ -89,6 +86,8 @@
   <main id="log-view" hidden>
     <table id="log"><thead><tr><th>When</th><th>Action</th><th>User id</th><th>Details</th></tr></thead><tbody></tbody></table>
   </main>
+
+  <dialog id="detail" class="detail" aria-label="User details"></dialog>
 
   <dialog id="adj">
     <form id="adj-form">

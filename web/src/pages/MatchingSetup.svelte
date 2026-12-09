@@ -29,7 +29,7 @@
   const OPPONENTS = [
     { id: "solo", name: "Alone", icon: "user", text: "Just you and the clock." },
     { id: "random", name: "Random players", icon: "globe", text: "Players at your level. Bots fill empty seats after 10 seconds." },
-    { id: "friends", name: "Friends", icon: "users", text: "Make a room and share its code, or join a friend's room." },
+    { id: "friends", name: "Friends", icon: "users", text: "Create a room and share its code, or join a friend's room." },
     { id: "bots", name: "Bots", icon: "bot", text: "Three bots that play at your level. Starts right away." },
   ];
 
@@ -112,7 +112,7 @@
   <div class="startbar glass">
     <span class="sum">{OPPONENTS.find((o) => o.id === opponents).name} · {wordsLabel}{replay ? " · no coins" : ""}</span>
     <button class="btn primary big" onclick={start} disabled={busy}>
-      {opponents === "friends" ? "Make a room" : opponents === "random" ? "Find players" : "Start"}<Icon name="arrow" size={18} stroke={2.2} />
+      {opponents === "friends" ? "Create a room" : opponents === "random" ? "Find players" : "Start"}<Icon name="arrow" size={18} stroke={2.2} />
     </button>
   </div>
 </div>
