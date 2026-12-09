@@ -16,6 +16,8 @@ const L = require("./server/lessons");
 const C = require("./server/cards");
 const M = require("./server/matching");
 const N = require("./server/mnemonics");
+const stats = require("./server/stats");
+const Notices = require("./server/notices");
 
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -71,6 +73,10 @@ const routes = [
   ["POST", "/api/register", true, (u, b) => ({ user: P.publicUser(P.register(u, b.username, b.password, b.name)) })],
   ["POST", "/api/logout", true, (u, b, url, req) => { P.logout(tokenOf(req, url)); return { ok: true }; }],
   ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
+  // Gifts and deductions from the admin page. The app asks every 45 s while open, so this also tells "online".
+  ["GET", "/api/notices", true, (u) => ({ notices: Notices.unseen(u.id) })],
+  ["POST", "/api/notices/seen", true, (u, b) => { Notices.markSeen(u.id, b.id); return { ok: true }; }],
+  ["POST", "/api/notices/report", true, (u, b) => { Notices.report(u.id, b.id, b.text); return { ok: true }; }],
   ["POST", "/api/account/password", true, (u, b, url, req) => ({ ok: true, signedOut: P.changePassword(u, tokenOf(req, url), b.current, b.next) })],
   ["POST", "/api/account/clear", true, (u, b) => ({ user: P.publicUser(P.clearData(u, b)) })],
   ["POST", "/api/account/delete", true, (u, b) => { removeFromGames(u); P.deleteAccount(u, b); return { ok: true }; }],
@@ -200,6 +206,7 @@ async function handleApi(req, res, url) {
   if (url.pathname === "/api/stream" && req.method === "GET") {
     const user = P.userFromToken(tokenOf(req, url));
     if (!user) return sendJson(res, 401, { error: "Please sign in again." });
+    stats.seen(user.id);
     live.open(user.id, req, res);
     const room = G.current(user);
     if (room) live.send(user.id, "room", room);
@@ -219,6 +226,7 @@ async function handleApi(req, res, url) {
   if (route[2]) {
     user = P.userFromToken(tokenOf(req, url));
     if (!user) return sendJson(res, 401, { error: "Please sign in again." });
+    stats.seen(user.id);
   }
   try {
     sendJson(res, 200, (await route[3](user, body, url, req, res)) || { ok: true });

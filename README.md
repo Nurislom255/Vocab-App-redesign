@@ -107,6 +107,8 @@ server/mnemonics.js     Mnemonics
 server/lessons.js       loads and checks the lessons in content/lessons/
 server/template.js      lesson test problems with new numbers on every attempt
 server/admin.js         the admin page's server (127.0.0.1:3001 only); server/admin/ holds its page
+server/notices.js       gifts and deductions from the admin page, and players' reports of them
+server/stats.js         who is online, and the daily numbers behind the admin page's charts
 web/src/App.svelte      app shell and routes
 web/src/app.css         shared styles (light and dark theme, icon tiles, grouped lists, glass pills)
 web/src/pages/          one file per page and game (Home, Play, setups, game boards, Learn, Course, Lesson, Ranks, ...)

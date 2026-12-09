@@ -125,9 +125,18 @@ ssh -i .\vocabapp-key.pem -N -L 3001:127.0.0.1:3001 ec2-user@YOUR_IP
 
 Then open **http://localhost:3001** in your browser. Close the PowerShell window (or Ctrl+C) to close the tunnel.
 
-What it does: user counts and activity; search accounts and guests by name or @username; per user: details, devices,
-recent games; **Sign out everywhere**; **Reset password** (shows a temporary password once: give it to the player in
-person); **Delete** (type the @username to confirm). Every change is written to the admin log (the password never is).
+What it does:
+- **Dashboard**: counts, plus charts of players online (24 hours / 7 days), daily and monthly active players, games per
+  day and sign-ups per day. History starts when this version was first deployed (older data had already been cleaned up).
+- **Users**: search accounts and guests by name or @username; per user: details, devices, recent games;
+  **Gift or deduct** coins and XP with an optional message (XP changes only their all-time total, not the weekly ranks);
+  **Sign out everywhere**; **Reset password** (shows a temporary password once: give it to the player in person;
+  they can change it in Settings); **Delete** (type the @username to confirm).
+- **Reports**: players who think a deduction was a mistake. **Refund** gives it back and tells them; **Dismiss** closes it.
+- **Admin log**: every change (passwords are never written down).
+
+Players see a gift or deduction the next time they are on a menu page (Home, Play, Learn, Ranks, Profile, Settings),
+never in the middle of a game or a lesson.
 
 Never add port 3001 to the security group or the Caddyfile.
 

@@ -140,6 +140,42 @@ db.exec(`
     user_id INTEGER,
     detail  TEXT
   );
+
+  -- Gifts and deductions from the admin page. The player sees each one once, on a menu page (seen_at), and can
+  -- report a deduction as a mistake (report_*); the admin then refunds or dismisses it (resolved_*).
+  CREATE TABLE IF NOT EXISTS notices (
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    at          INTEGER NOT NULL,
+    coins       INTEGER NOT NULL DEFAULT 0,  -- applied amounts: positive = gift, negative = deduction
+    xp          INTEGER NOT NULL DEFAULT 0,
+    reason      TEXT,
+    seen_at     INTEGER,
+    report_text TEXT,
+    report_at   INTEGER,
+    resolved_at INTEGER,
+    resolution  TEXT                         -- 'refunded' | 'dismissed'
+  );
+  CREATE INDEX IF NOT EXISTS idx_notices_user ON notices(user_id, seen_at);
+
+  -- Statistics for the admin page's charts. Unlike games and daily_xp these are never cleaned up, and they hold no
+  -- personal data beyond which user was active on which day.
+  CREATE TABLE IF NOT EXISTS active_days (
+    day     TEXT    NOT NULL,                -- YYYY-MM-DD in the players' time zone
+    user_id INTEGER NOT NULL,                -- not a foreign key: the day still counts after the user is deleted
+    PRIMARY KEY (day, user_id)
+  );
+  CREATE TABLE IF NOT EXISTS daily_counts (
+    day TEXT NOT NULL,
+    key TEXT NOT NULL,                       -- signup_guest | signup_account | game_quiz | game_cards | ...
+    n   INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, key)
+  );
+  -- Players with the app open, sampled every 5 minutes (kept 30 days).
+  CREATE TABLE IF NOT EXISTS online_samples (
+    at INTEGER PRIMARY KEY,
+    n  INTEGER NOT NULL
+  );
 `);
 
 // Columns added after the first release: add them to an existing database.

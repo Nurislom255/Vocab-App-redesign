@@ -7,6 +7,8 @@
   import Nav from "./components/Nav.svelte";
   import Toasts from "./components/Toasts.svelte";
   import Search from "./components/Search.svelte";
+  import NoticeSheet from "./components/NoticeSheet.svelte";
+  import { notices } from "./lib/notices.svelte.js";
   import Welcome from "./pages/Welcome.svelte";
   import Starter from "./pages/Starter.svelte";
   import Home from "./pages/Home.svelte";
@@ -38,7 +40,7 @@
   <div class="shell" class:focus={focusMode}>
     {#if !focusMode}<Nav /><Search />{/if}
     <main class="main">
-      {#key route.name + "/" + route.args.join("/")}
+      {#key route.name + "/" + route.args.join("/") + "/" + notices.version}
         <div in:fly={{ y: 12, duration: 320, easing: cubicOut }}>
           <Page args={route.args} />
         </div>
@@ -46,6 +48,7 @@
     </main>
   </div>
 {/if}
+<NoticeSheet />
 <Toasts />
 
 <style>

@@ -20,11 +20,44 @@
   </section>
 
   <nav class="tabs" aria-label="Sections">
-    <button data-view="users" class="on">Users</button>
+    <button data-view="dash" class="on">Dashboard</button>
+    <button data-view="users">Users</button>
+    <button data-view="reports">Reports <span id="reports-badge" class="badge" hidden></span></button>
     <button data-view="log">Admin log</button>
   </nav>
 
-  <main id="users-view">
+  <main id="dash-view" class="charts">
+    <section class="chart-card wide">
+      <div class="chart-head">
+        <div><h3>Players online</h3><p class="muted" id="online-sub">Players with the app open, every 5 minutes</p></div>
+        <div class="seg small" role="radiogroup" aria-label="Range">
+          <button data-range="24h" class="on" role="radio" aria-checked="true">24 hours</button>
+          <button data-range="7d" role="radio" aria-checked="false">7 days</button>
+        </div>
+      </div>
+      <div class="chart" id="ch-online"></div>
+    </section>
+    <section class="chart-card">
+      <div class="chart-head"><div><h3>Daily active players</h3><p class="muted">Players who used the app each day, last 30 days</p></div></div>
+      <div class="chart" id="ch-active"></div>
+    </section>
+    <section class="chart-card">
+      <div class="chart-head"><div><h3>Monthly active players</h3><p class="muted">Different players each month</p></div></div>
+      <div class="chart" id="ch-monthly"></div>
+    </section>
+    <section class="chart-card">
+      <div class="chart-head"><div><h3>Games per day</h3><p class="muted">Finished games by game, last 30 days</p></div></div>
+      <div class="legend" id="lg-games"></div>
+      <div class="chart" id="ch-games"></div>
+    </section>
+    <section class="chart-card">
+      <div class="chart-head"><div><h3>Sign-ups per day</h3><p class="muted">New guests and new accounts, last 30 days</p></div></div>
+      <div class="legend" id="lg-signups"></div>
+      <div class="chart" id="ch-signups"></div>
+    </section>
+  </main>
+
+  <main id="users-view" hidden>
     <div class="tools">
       <div class="seg" role="radiogroup" aria-label="Show">
         <button data-kind="accounts" class="on" role="radio" aria-checked="true">Accounts</button>
@@ -46,9 +79,40 @@
     </div>
   </main>
 
+  <main id="reports-view" hidden>
+    <p class="muted intro">Players can report a deduction as a mistake. Refunding gives back what was taken and tells them.</p>
+    <div class="table-wrap">
+      <table id="reports"><thead><tr><th>Reported</th><th>Player</th><th>Taken</th><th>Your message</th><th>Their report</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </main>
+
   <main id="log-view" hidden>
     <table id="log"><thead><tr><th>When</th><th>Action</th><th>User id</th><th>Details</th></tr></thead><tbody></tbody></table>
   </main>
+
+  <dialog id="adj">
+    <form id="adj-form">
+      <h3 id="adj-title">Gift or deduct</h3>
+      <div class="seg" role="radiogroup" aria-label="Gift or deduct">
+        <button type="button" data-dir="1" class="on" role="radio" aria-checked="true">Gift</button>
+        <button type="button" data-dir="-1" role="radio" aria-checked="false">Deduct</button>
+      </div>
+      <div class="row two">
+        <label>Coins <input id="adj-coins" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="0"></label>
+        <label>XP <input id="adj-xp" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="0"></label>
+      </div>
+      <label>Message to the player (optional) <input id="adj-reason" maxlength="200" autocomplete="off" placeholder="For example: Winner of Friday's tournament"></label>
+      <p class="muted small">XP changes their all-time total only, not this week's or today's ranks.</p>
+      <p class="preview" id="adj-preview"></p>
+      <p id="adj-error" class="error" role="alert"></p>
+      <div class="row end">
+        <button type="button" id="adj-cancel" class="btn">Cancel</button>
+        <button id="adj-ok" type="submit" class="btn primary">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="tip" class="tip" role="status" hidden></div>
 
   <dialog id="dlg">
     <form id="dlg-form">

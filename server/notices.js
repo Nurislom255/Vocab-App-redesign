@@ -1,0 +1,74 @@
+// notices.js - gifts and deductions of coins and XP from the admin page, and the player's side of them.
+// The player sees each one once, on a menu page (the app never interrupts a game or a lesson). A deduction can be
+// reported as a mistake; the admin then refunds it or dismisses the report.
+// XP changes only the all-time total: weekly and daily ranks stay as they were earned by playing.
+// Drafted with help from Claude (AI); reviewed and modified by the team.
+"use strict";
+
+const { one, all, run, transaction } = require("./db");
+const { UserError } = require("./players");
+
+const LIMIT = 100000;
+const int = (v) => {
+  const n = Number(v || 0);
+  if (!Number.isInteger(n) || Math.abs(n) > LIMIT) throw new UserError("Amounts are whole numbers up to " + LIMIT + ".");
+  return n;
+};
+
+// Gives (positive) or takes (negative) coins and XP. Never takes more than the player has.
+// Returns the notice with the amounts actually applied.
+function adjust(userId, coinsIn, xpIn, reasonIn) {
+  const coins = int(coinsIn), xp = int(xpIn);
+  if (!coins && !xp) throw new UserError("Enter an amount of coins or XP.");
+  if (coins * xp < 0) throw new UserError("Give both or take both. Do a gift and a deduction separately.");
+  const reason = String(reasonIn || "").trim().slice(0, 200) || null;
+  return transaction(() => {
+    const u = one("SELECT coins, total_xp FROM users WHERE id = ?", userId);
+    if (!u) throw new UserError("That user no longer exists.");
+    const c = coins < 0 ? -Math.min(-coins, u.coins) : coins;
+    const x = xp < 0 ? -Math.min(-xp, u.total_xp) : xp;
+    if (!c && !x) throw new UserError("They have nothing to take: 0 coins and 0 XP.");
+    run("UPDATE users SET coins = coins + ?, total_xp = total_xp + ? WHERE id = ?", c, x, userId);
+    const id = run("INSERT INTO notices (user_id, at, coins, xp, reason) VALUES (?, ?, ?, ?, ?)", userId, Date.now(), c, x, reason).lastInsertRowid;
+    return { id: Number(id), coins: c, xp: x, reason };
+  });
+}
+
+// The player's notices not seen yet, oldest first.
+function unseen(userId) {
+  return all("SELECT id, at, coins, xp, reason FROM notices WHERE user_id = ? AND seen_at IS NULL ORDER BY at, id LIMIT 20", userId)
+    .map((n) => ({ ...n, deduction: n.coins < 0 || n.xp < 0 }));
+}
+function markSeen(userId, id) {
+  run("UPDATE notices SET seen_at = ? WHERE id = ? AND user_id = ? AND seen_at IS NULL", Date.now(), Number(id), userId);
+}
+function report(userId, id, textIn) {
+  const n = one("SELECT * FROM notices WHERE id = ? AND user_id = ?", Number(id), userId);
+  if (!n || !(n.coins < 0 || n.xp < 0)) throw new UserError("There's nothing to report here.");
+  if (n.report_at) throw new UserError("You already reported this.");
+  const text = String(textIn || "").trim().slice(0, 300);
+  const now = Date.now();
+  run("UPDATE notices SET report_text = ?, report_at = ?, seen_at = COALESCE(seen_at, ?) WHERE id = ?", text, now, now, n.id);
+}
+
+// Admin page: reports, open ones first.
+function reports() {
+  return all(`SELECT n.id, n.user_id, n.at, n.coins, n.xp, n.reason, n.report_text, n.report_at, n.resolved_at, n.resolution,
+        u.name, u.username FROM notices n JOIN users u ON u.id = n.user_id
+      WHERE n.report_at IS NOT NULL ORDER BY (n.resolved_at IS NOT NULL), n.report_at DESC LIMIT 200`);
+}
+function openReports() {
+  return one("SELECT COUNT(*) AS n FROM notices WHERE report_at IS NOT NULL AND resolved_at IS NULL").n;
+}
+// Refund gives back what was taken (as a new gift the player is told about); dismiss only closes the report.
+function resolve(id, refund) {
+  const n = one("SELECT * FROM notices WHERE id = ? AND report_at IS NOT NULL", Number(id));
+  if (!n) throw new UserError("That report no longer exists.");
+  if (n.resolved_at) throw new UserError("That report is already closed.");
+  let gift = null;
+  if (refund) gift = adjust(n.user_id, -n.coins, -n.xp, "We checked your report and gave back what was taken. Sorry about that.");
+  run("UPDATE notices SET resolved_at = ?, resolution = ? WHERE id = ?", Date.now(), refund ? "refunded" : "dismissed", n.id);
+  return { notice: n, gift };
+}
+
+module.exports = { adjust, unseen, markSeen, report, reports, openReports, resolve };

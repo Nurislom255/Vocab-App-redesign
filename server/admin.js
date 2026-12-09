@@ -17,6 +17,8 @@ const crypto = require("crypto");
 const { one, all, run } = require("./db");
 const P = require("./players");
 const live = require("./live");
+const stats = require("./stats");
+const Notices = require("./notices");
 
 const PORT = Number(process.env.ADMIN_PORT) || 3001;
 const HOST = "127.0.0.1";                    // fixed on purpose: never 0.0.0.0
@@ -65,6 +67,8 @@ function tempPassword() {
   return Array.from(crypto.randomBytes(12), (b) => abc[b % abc.length]).join("").replace(/(.{4})(?!$)/g, "$1-");
 }
 
+const isOnline = (id) => stats.isOnline(id) || live.isOnline(id);
+const amounts = (coins, xp) => [coins ? Math.abs(coins) + " coins" : "", xp ? Math.abs(xp) + " XP" : ""].filter(Boolean).join(" and ");
 const LAST_ACTIVE = "(SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id = u.id)";
 
 function overview() {
@@ -75,7 +79,8 @@ function overview() {
     guests: count("SELECT COUNT(*) AS n FROM users WHERE is_guest = 1"),
     newAccounts7d: count("SELECT COUNT(*) AS n FROM users WHERE is_guest = 0 AND created_at >= ?", now - 7 * DAY),
     active24h: count("SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE created_at >= ?", now - DAY),
-    online: live.onlineCount(),
+    online: stats.onlineCount(),
+    openReports: Notices.openReports(),
     games24h: count("SELECT COUNT(*) AS n FROM games WHERE played_at >= ?", now - DAY),
     games7d: count("SELECT COUNT(*) AS n FROM games WHERE played_at >= ?", now - 7 * DAY),
     lessonsPassed: count("SELECT COUNT(*) AS n FROM lesson_tests WHERE passed_at IS NOT NULL"),
@@ -102,7 +107,7 @@ function users(url) {
   return {
     total, offset,
     rows: rows.map((r) => ({ id: r.id, name: r.name, username: r.username, guest: !!r.is_guest, createdAt: r.created_at,
-      lastActive: r.last_active, devices: r.devices, xp: r.total_xp, coins: r.coins, games: r.games_played, online: live.isOnline(r.id) })),
+      lastActive: r.last_active, devices: r.devices, xp: r.total_xp, coins: r.coins, games: r.games_played, online: isOnline(r.id) })),
   };
 }
 
@@ -112,7 +117,7 @@ function user(url) {
   return {
     id: u.id, name: u.name, username: u.username, guest: !!u.is_guest, createdAt: u.created_at, major: u.major,
     xp: u.total_xp, coins: u.coins, rating: u.rating, games: u.games_played, streak: u.streak, lastDay: u.last_day,
-    online: live.isOnline(u.id),
+    online: isOnline(u.id),
     mastered: n("SELECT COUNT(*) AS n FROM word_stats WHERE user_id = ? AND mastered = 1"),
     lessonsPassed: n("SELECT COUNT(*) AS n FROM lesson_tests WHERE user_id = ? AND passed_at IS NOT NULL"),
     savedWords: n("SELECT COUNT(*) AS n FROM saved_words s JOIN folders f ON f.id = s.folder_id WHERE f.user_id = ?"),
@@ -121,6 +126,7 @@ function user(url) {
     devices: all("SELECT created_at FROM sessions WHERE user_id = ? ORDER BY created_at DESC", u.id).map((s) => s.created_at),
     recent: all("SELECT mode, opponents, score, place, players, xp, played_at FROM games WHERE user_id = ? ORDER BY played_at DESC LIMIT 10", u.id),
     log: all("SELECT at, action, detail FROM admin_log WHERE user_id = ? ORDER BY at DESC LIMIT 20", u.id),
+    notices: all("SELECT at, coins, xp, reason, seen_at, report_at, resolution FROM notices WHERE user_id = ? ORDER BY at DESC LIMIT 10", u.id),
   };
 }
 
@@ -139,6 +145,20 @@ function start({ removeFromGames }) {
       P.setPassword(u.id, password);
       logAction("reset password", u.id, "@" + u.username + " · signed out everywhere");   // the password itself is never logged
       return { ok: true, password };
+    },
+    "/api/adjust": (b) => {
+      const u = userOr404(b.id);
+      const n = Notices.adjust(u.id, b.coins, b.xp, b.reason);
+      const name = u.username ? "@" + u.username : "guest " + u.name;
+      logAction(n.coins > 0 || n.xp > 0 ? "gift" : "deduction", u.id,
+        (n.coins > 0 || n.xp > 0 ? "+" : "−") + amounts(n.coins, n.xp) + " · " + name + (n.reason ? " · " + n.reason : ""));
+      return { ok: true, ...n };
+    },
+    "/api/report/resolve": (b) => {
+      const { notice, gift } = Notices.resolve(b.id, !!b.refund);
+      logAction(gift ? "report refunded" : "report dismissed", notice.user_id,
+        "report #" + notice.id + (gift ? " · +" + amounts(gift.coins, gift.xp) : ""));
+      return { ok: true };
     },
     "/api/delete": (b) => {
       const u = userOr404(b.id);
@@ -164,6 +184,8 @@ function start({ removeFromGames }) {
       if (req.method === "GET" && url.pathname === "/api/overview") return sendJson(res, 200, overview());
       if (req.method === "GET" && url.pathname === "/api/users") return sendJson(res, 200, users(url));
       if (req.method === "GET" && url.pathname === "/api/user") return sendJson(res, 200, user(url));
+      if (req.method === "GET" && url.pathname === "/api/charts") return sendJson(res, 200, stats.charts());
+      if (req.method === "GET" && url.pathname === "/api/reports") return sendJson(res, 200, Notices.reports());
       if (req.method === "GET" && url.pathname === "/api/log") {
         return sendJson(res, 200, all("SELECT at, action, user_id, detail FROM admin_log ORDER BY at DESC LIMIT 100"));
       }

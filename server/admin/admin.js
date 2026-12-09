@@ -40,6 +40,7 @@ function ago(ms) {
   return fmtDate(ms);
 }
 const who = (u) => u.username ? "@" + u.username : "guest";
+const amounts = (n) => [n.coins ? Math.abs(n.coins) + " coins" : "", n.xp ? Math.abs(n.xp) + " XP" : ""].filter(Boolean).join(" and ");
 
 // ---------------------------------------------------------------------------
 // Overview
@@ -48,8 +49,185 @@ async function loadOverview() {
   const o = await get("/api/overview");
   const items = [["Accounts", o.accounts], ["Guests", o.guests], ["New accounts, 7 days", o.newAccounts7d],
     ["Active, 24 h", o.active24h], ["Online now", o.online], ["Games, 24 h", o.games24h], ["Games, 7 days", o.games7d],
-    ["Lessons passed", o.lessonsPassed]];
+    ["Lessons passed", o.lessonsPassed], ["Open reports", o.openReports]];
   $("#overview").replaceChildren(...items.map(([k, v]) => h("div", {}, h("dt", { text: k }), h("dd", { text: v }))));
+  $("#reports-badge").textContent = o.openReports;
+  $("#reports-badge").hidden = !o.openReports;
+}
+
+// ---------------------------------------------------------------------------
+// Charts: plain SVG, drawn to the card's width. Hover shows the values (tooltip #tip).
+// ---------------------------------------------------------------------------
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs = {}, ...kids) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
+  for (const kid of kids.flat(Infinity)) if (kid) el.append(kid);
+  return el;
+}
+function niceMax(v) {
+  if (v <= 4) return 4;
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 2, 2.5, 5, 10].find((m) => m * p >= v) * p;
+}
+// A bar whose top corners are rounded (the end that shows the value); the bottom sits square on the baseline.
+function topRounded(x, y, w, hgt, r) {
+  r = Math.max(0, Math.min(r, w / 2, hgt));
+  return `M${x},${y + hgt}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt}Z`;
+}
+const tip = () => $("#tip");
+function showTip(e, title, rows) {
+  const t = tip();
+  t.replaceChildren(h("b", { text: title }), ...rows.map(([name, cls, v]) =>
+    h("div", { class: "r" }, h("span", {}, cls ? h("i", { class: cls }) : null, name), h("em", { text: v }))));
+  t.hidden = false;
+  const r = t.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY - r.height - 10;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y < 8) y = e.clientY + 16;
+  t.style.left = x + "px";
+  t.style.top = y + "px";
+}
+function hideTip() { tip().hidden = true; }
+function legend(el, series) {
+  el.replaceChildren(...series.map((sr) => h("span", {}, h("i", { class: sr.cls }), sr.name)));
+}
+function frame(el) {
+  const W = Math.max(280, el.clientWidth), H = el.clientHeight;
+  return { W, H, L: 34, R: 8, T: 10, B: 24 };
+}
+function yAxis(g, f, max) {
+  const out = [];
+  for (const v of [0, max / 2, max]) {
+    const y = f.T + (f.H - f.T - f.B) * (1 - v / max);
+    out.push(svg("line", { class: v ? "gridline" : "base", x1: f.L, x2: f.W - f.R, y1: y, y2: y }));
+    out.push(svg("text", { x: f.L - 6, y: y + 4, "text-anchor": "end" }, document.createTextNode(String(v))));
+  }
+  return out;
+}
+function emptyNote(f, text) {
+  return svg("text", { class: "empty", x: (f.L + f.W - f.R) / 2, y: (f.T + f.H - f.B) / 2, "text-anchor": "middle" }, document.createTextNode(text));
+}
+
+// Bars per label, stacked by series. rows: [{label, tipTitle, [series.key]: n}]
+function barChart(el, rows, series, labelEvery = 1) {
+  const f = frame(el);
+  const totals = rows.map((r) => series.reduce((a, sr) => a + (r[sr.key] || 0), 0));
+  const max = niceMax(Math.max(0, ...totals));
+  const plotH = f.H - f.T - f.B, band = (f.W - f.L - f.R) / rows.length;
+  const bw = Math.max(3, Math.min(22, band * 0.62));
+  const kids = yAxis(null, f, max);
+  rows.forEach((r, i) => {
+    const x0 = f.L + i * band, x = x0 + (band - bw) / 2;
+    const hl = svg("rect", { class: "band", x: x0, y: f.T, width: band, height: plotH });
+    kids.push(hl);
+    let y = f.T + plotH;
+    const parts = series.filter((sr) => r[sr.key] > 0);
+    parts.forEach((sr, j) => {
+      const full = (r[sr.key] / max) * plotH;
+      const gap = j > 0 ? 2 : 0;                       // a 2px surface gap between stacked segments
+      const hgt = Math.max(1, full - gap);
+      y -= full;
+      kids.push(j === parts.length - 1
+        ? svg("path", { class: sr.cls, d: topRounded(x, y, bw, hgt, 4) })
+        : svg("rect", { class: sr.cls, x, y: y + gap, width: bw, height: hgt }));
+    });
+    if (i % labelEvery === 0 || i === rows.length - 1) {
+      kids.push(svg("text", { x: x0 + band / 2, y: f.H - 6, "text-anchor": "middle" }, document.createTextNode(r.label)));
+    }
+    const hit = svg("rect", { class: "hit", x: x0, y: f.T, width: band, height: plotH + f.B });
+    hit.addEventListener("mousemove", (e) => {
+      hl.classList.add("on");
+      const vals = series.map((sr) => [sr.name, sr.cls, r[sr.key] || 0]);
+      showTip(e, r.tipTitle || r.label, series.length > 1 ? vals.concat([["Total", null, totals[i]]]) : vals);
+    });
+    hit.addEventListener("mouseleave", () => { hl.classList.remove("on"); hideTip(); });
+    kids.push(hit);
+  });
+  if (!totals.some(Boolean)) kids.push(emptyNote(f, "Nothing yet"));
+  el.replaceChildren(svg("svg", { viewBox: `0 0 ${f.W} ${f.H}`, role: "img", "aria-label": el.getAttribute("aria-label") || "" }, kids));
+}
+
+// A line with a soft area under it. points: [{at, n}], from/to: time range (ms).
+function lineChart(el, points, from, to, fmtTick, fmtTip, ticks) {
+  const f = frame(el);
+  const max = niceMax(Math.max(0, ...points.map((p) => p.n)));
+  const plotH = f.H - f.T - f.B, plotW = f.W - f.L - f.R;
+  const X = (t) => f.L + ((t - from) / (to - from)) * plotW, Y = (n) => f.T + plotH * (1 - n / max);
+  const kids = yAxis(null, f, max);
+  for (const t of ticks) kids.push(svg("text", { x: X(t), y: f.H - 6, "text-anchor": "middle" }, document.createTextNode(fmtTick(t))));
+  if (points.length < 2) {
+    kids.push(emptyNote(f, "Collecting data: a point is added every 5 minutes"));
+    el.replaceChildren(svg("svg", { viewBox: `0 0 ${f.W} ${f.H}` }, kids));
+    return;
+  }
+  const d = points.map((p, i) => (i ? "L" : "M") + X(p.at).toFixed(1) + "," + Y(p.n).toFixed(1)).join("");
+  kids.push(svg("path", { class: "area", d: d + `L${X(points.at(-1).at).toFixed(1)},${Y(0)}L${X(points[0].at).toFixed(1)},${Y(0)}Z` }));
+  kids.push(svg("path", { class: "line", d }));
+  const cross = svg("line", { class: "cross", y1: f.T, y2: f.T + plotH, visibility: "hidden" });
+  const dot = svg("circle", { class: "dot", r: 4.5, visibility: "hidden" });
+  const hit = svg("rect", { class: "hit", x: f.L, y: f.T, width: plotW, height: plotH });
+  const root = svg("svg", { viewBox: `0 0 ${f.W} ${f.H}` }, kids, cross, dot, hit);
+  hit.addEventListener("mousemove", (e) => {
+    const box = root.getBoundingClientRect();
+    const t = from + ((e.clientX - box.left) * (f.W / box.width) - f.L) / plotW * (to - from);
+    let best = points[0];
+    for (const p of points) if (Math.abs(p.at - t) < Math.abs(best.at - t)) best = p;
+    for (const [k, v] of [["x1", X(best.at)], ["x2", X(best.at)]]) cross.setAttribute(k, v);
+    dot.setAttribute("cx", X(best.at)); dot.setAttribute("cy", Y(best.n));
+    cross.setAttribute("visibility", "visible"); dot.setAttribute("visibility", "visible");
+    showTip(e, fmtTip(best.at), [[best.label || "Online", "s1", best.n]]);
+  });
+  hit.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); });
+  el.replaceChildren(root);
+}
+
+const GAMES = [{ key: "quiz", name: "Quiz", cls: "s1" }, { key: "cards", name: "Card challenge", cls: "s2" },
+  { key: "matching", name: "Matching", cls: "s3" }, { key: "mnemonics", name: "Mnemonics", cls: "s4" }];
+const SIGNUPS = [{ key: "accounts", name: "Accounts", cls: "s1" }, { key: "guests", name: "Guests", cls: "s2" }];
+const dayLabel = (day, opts) => new Date(day + "T12:00:00").toLocaleDateString([], opts);
+let chartData = null, onlineRange = "24h";
+
+async function loadCharts() {
+  chartData = await get("/api/charts");
+  drawCharts();
+}
+function drawCharts() {
+  if (!chartData || $("#dash-view").hidden) return;
+  const c = chartData;
+  const days = c.days.map((d) => ({ ...d, label: dayLabel(d.day, { day: "numeric", month: "short" }),
+    tipTitle: dayLabel(d.day, { weekday: "short", day: "numeric", month: "short" }) }));
+  barChart($("#ch-active"), days, [{ key: "active", name: "Active players", cls: "s1" }], 5);
+  barChart($("#ch-games"), days, GAMES, 5);
+  barChart($("#ch-signups"), days, SIGNUPS, 5);
+  legend($("#lg-games"), GAMES);
+  legend($("#lg-signups"), SIGNUPS);
+  const months = c.months.length ? c.months : [{ month: new Date().toISOString().slice(0, 7), n: 0 }];
+  barChart($("#ch-monthly"), months.map((m) => ({ label: new Date(m.month + "-15").toLocaleDateString([], { month: "short", year: "numeric" }),
+    tipTitle: new Date(m.month + "-15").toLocaleDateString([], { month: "long", year: "numeric" }), active: m.n })),
+    [{ key: "active", name: "Active players", cls: "s1" }]);
+
+  const now = Date.now(), HOUR = 3600000;
+  if (onlineRange === "24h") {
+    const from = now - 24 * HOUR;
+    const pts = c.online.filter((p) => p.at >= from);
+    const ticks = []; for (let t = Math.ceil(from / (4 * HOUR)) * 4 * HOUR; t <= now; t += 4 * HOUR) ticks.push(t);
+    lineChart($("#ch-online"), pts, from, now, (t) => new Date(t).toLocaleTimeString([], { hour: "numeric" }),
+      (t) => new Date(t).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }), ticks);
+    $("#online-sub").textContent = "Players with the app open, every 5 minutes · now " + c.onlineNow;
+  } else {
+    // 7 days: the busiest moment of each hour.
+    const from = now - 7 * 24 * HOUR, byHour = new Map();
+    for (const p of c.online) {
+      const hr = Math.floor(p.at / HOUR) * HOUR;
+      byHour.set(hr, Math.max(byHour.get(hr) ?? 0, p.n));
+    }
+    const pts = [...byHour].map(([at, n]) => ({ at: at + HOUR / 2, n, label: "Peak online" })).sort((a, b) => a.at - b.at);
+    const ticks = []; for (let i = 6; i >= 0; i--) { const d = new Date(now - i * 24 * HOUR); d.setHours(0, 0, 0, 0); if (d.getTime() >= from) ticks.push(d.getTime()); }
+    lineChart($("#ch-online"), pts, from, now, (t) => new Date(t).toLocaleDateString([], { weekday: "short", day: "numeric" }),
+      (t) => new Date(t - HOUR / 2).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), ticks);
+    $("#online-sub").textContent = "Busiest moment of each hour · now " + c.onlineNow;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -96,6 +274,7 @@ async function openUser(id) {
     ["Libraries", u.libraries.length ? u.libraries.join(", ") : "none yet"]];
 
   const actions = h("div", { class: "actions" },
+    h("button", { class: "btn primary", onclick: () => adjust(u) }, "Gift or deduct"),
     h("button", { class: "btn", onclick: () => signOut(u), disabled: !u.devices.length }, "Sign out everywhere"),
     u.guest ? null : h("button", { class: "btn", onclick: () => resetPassword(u) }, "Reset password"),
     h("button", { class: "btn danger", onclick: () => deleteUser(u) }, u.guest ? "Delete guest" : "Delete account"));
@@ -112,6 +291,9 @@ async function openUser(id) {
         h("td", { text: g.mode }), h("td", { text: g.opponents }), h("td", { class: "n", text: g.place ? "#" + g.place + "/" + g.players : "" }),
         h("td", { class: "n", text: g.xp + " XP" }), h("td", { class: "muted", text: ago(g.played_at) })))))
         : h("p", { class: "muted", text: "None." })),
+    u.notices.length ? h("div", {}, h("h3", { text: "Coins and XP changes" }), h("ul", { class: "changes" }, u.notices.map((n) => h("li", {},
+      h("span", { class: n.coins > 0 || n.xp > 0 ? "plus" : "minus", text: (n.coins > 0 || n.xp > 0 ? "+" : "−") + amounts(n) }),
+      " · " + ago(n.at) + " · " + (n.report_at ? "reported" + (n.resolution ? ", " + n.resolution : ", open") : n.seen_at ? "seen" : "not seen yet"))))) : null,
     u.log.length ? h("div", {}, h("h3", { text: "Admin actions" }), h("ul", {}, u.log.map((l) => h("li", { text: ago(l.at) + ": " + l.action })))) : null,
     h("div", { class: "result" }),
     actions].filter(Boolean));
@@ -179,6 +361,74 @@ async function deleteUser(u) {
   catch (e) { showResult(h("p", { class: "error", text: e.message })); }
 }
 
+// Gift or deduct coins / XP. The player is told the next time they're on a menu page of the app.
+function adjust(u) {
+  const dlg = $("#adj"), coins = $("#adj-coins"), xp = $("#adj-xp"), reason = $("#adj-reason"), ok = $("#adj-ok");
+  let dir = 1;
+  $("#adj-title").textContent = "Gift or deduct · " + (u.username ? "@" + u.username : u.name);
+  coins.value = xp.value = reason.value = "";
+  $("#adj-error").textContent = "";
+  const segs = dlg.querySelectorAll(".seg button");
+  const update = () => {
+    segs.forEach((b) => { const on = Number(b.dataset.dir) === dir; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    const n = { coins: Math.max(0, Math.floor(Number(coins.value) || 0)), xp: Math.max(0, Math.floor(Number(xp.value) || 0)) };
+    ok.disabled = !n.coins && !n.xp;
+    ok.textContent = dir > 0 ? "Send gift" : "Deduct";
+    ok.className = "btn " + (dir > 0 ? "primary" : "danger solid");
+    $("#adj-preview").textContent = ok.disabled ? "" : "They'll see: " + (dir > 0 ? "You received " + amounts(n) + " as a gift."
+      : "The administrators subtracted " + amounts(n) + ".") + (reason.value.trim() ? " Message: \u201c" + reason.value.trim() + "\u201d" : "")
+      + (dir < 0 ? " (They can report it as a mistake.)" : "");
+    return n;
+  };
+  segs.forEach((b) => { b.onclick = () => { dir = Number(b.dataset.dir); update(); }; });
+  coins.oninput = xp.oninput = reason.oninput = update;
+  update();
+  const close = () => dlg.close();
+  $("#adj-cancel").onclick = close;
+  dlg.oncancel = (e) => { e.preventDefault(); close(); };
+  $("#adj-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const n = update();
+    if (ok.disabled) return;
+    ok.disabled = true;
+    try {
+      const r = await post("/api/adjust", { id: u.id, coins: dir * n.coins, xp: dir * n.xp, reason: reason.value });
+      close();
+      await openUser(u.id); refreshAll();
+      const partial = Math.abs(r.coins) !== n.coins || Math.abs(r.xp) !== n.xp;
+      showResult(h("p", { text: (r.coins > 0 || r.xp > 0 ? "Sent " : "Deducted ") + amounts(r) + "." +
+        (partial ? " They didn't have that much, so only what they had was taken." : "") + " They'll see it next time they're on a menu page." }));
+    } catch (err) { $("#adj-error").textContent = err.message; ok.disabled = false; }
+  };
+  dlg.showModal();
+  coins.focus();
+}
+
+// ---------------------------------------------------------------------------
+// Reports: deductions players say were a mistake
+// ---------------------------------------------------------------------------
+async function loadReports() {
+  const rows = await get("/api/reports");
+  const body = $("#reports tbody");
+  body.replaceChildren(...rows.map((r) => h("tr", {},
+    h("td", { text: ago(r.report_at) }),
+    h("td", {}, h("b", { text: r.name }), h("span", { class: "handle", text: r.username ? "@" + r.username : "guest" })),
+    h("td", { class: "minus", text: "−" + amounts(r) }),
+    h("td", { class: "wrap", text: r.reason || "—" }),
+    h("td", { class: "wrap", text: r.report_text || "(no message)" }),
+    h("td", {}, r.resolved_at ? h("span", { class: "status", text: r.resolution === "refunded" ? "Refunded" : "Dismissed" }) : h("div", { class: "row" },
+      h("button", { class: "btn primary", onclick: () => resolveReport(r, true) }, "Refund"),
+      h("button", { class: "btn", onclick: () => resolveReport(r, false) }, "Dismiss"))))));
+  if (!rows.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "muted", text: "No reports." })));
+}
+async function resolveReport(r, refund) {
+  const sure = await ask({ title: refund ? "Refund " + amounts(r) + " to " + r.name + "?" : "Dismiss " + r.name + "'s report?",
+    text: refund ? "They get it back and are told so." : "Nothing is given back. The report is closed.", okLabel: refund ? "Refund" : "Dismiss" });
+  if (sure === null) return;
+  try { await post("/api/report/resolve", { id: r.id, refund }); } catch (e) { alert(e.message); }
+  loadReports(); loadOverview();
+}
+
 // ---------------------------------------------------------------------------
 // Admin log
 // ---------------------------------------------------------------------------
@@ -195,11 +445,19 @@ async function loadLog() {
 // ---------------------------------------------------------------------------
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  $("#users-view").hidden = b.dataset.view !== "users";
-  $("#log-view").hidden = b.dataset.view !== "log";
+  for (const v of ["dash", "users", "reports", "log"]) $("#" + v + "-view").hidden = b.dataset.view !== v;
   if (b.dataset.view === "log") loadLog();
+  if (b.dataset.view === "reports") loadReports();
+  if (b.dataset.view === "dash") loadCharts();
 }));
-document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll("#dash-view .seg button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#dash-view .seg button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+  onlineRange = b.dataset.range;
+  drawCharts();
+}));
+let resizeTimer = 0;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawCharts, 120); });
+document.querySelectorAll("#users-view .seg button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".seg button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
   state.kind = b.dataset.kind;
   loadUsers();
@@ -211,5 +469,5 @@ $("#q").addEventListener("input", (e) => {
 $("#more").addEventListener("click", () => loadUsers(true));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.selected && !$("#dlg").open) closeUser(); });
 
-refreshAll().catch((e) => document.body.prepend(h("p", { class: "error", text: e.message })));
-setInterval(() => loadOverview().catch(() => {}), 30000);
+Promise.all([refreshAll(), loadCharts()]).catch((e) => document.body.prepend(h("p", { class: "error", text: e.message })));
+setInterval(() => { loadOverview().catch(() => {}); if (!$("#dash-view").hidden) loadCharts().catch(() => {}); }, 60000);

@@ -5,6 +5,7 @@
 const crypto = require("crypto");
 const { one, all, run, transaction } = require("./db");
 const W = require("./words");
+const stats = require("./stats");
 
 // ---- Settings (starting values; tune after play-testing) ----
 const STARTER_PICKS = 2;          // free first-year libraries for a new player
@@ -55,6 +56,7 @@ function createGuest(name) {
   const clean = cleanName(name);
   if (clean.length < 2) throw new UserError("Choose a name with at least 2 characters.");
   const info = run("INSERT INTO users (name, is_guest, created_at) VALUES (?, 1, ?)", clean, Date.now());
+  stats.bump("signup_guest");
   const id = Number(info.lastInsertRowid);
   return { token: newSession(id), user: getUser(id) };
 }
@@ -85,6 +87,7 @@ function register(user, username, password, name) {
   const display = cleanName(name) || user.name;
   run("UPDATE users SET username = ?, pass_hash = ?, salt = ?, is_guest = 0, name = ? WHERE id = ?",
     uname, hashPassword(String(password), salt), salt, display, user.id);
+  stats.bump("signup_account");
   return getUser(user.id);
 }
 
@@ -449,6 +452,7 @@ function recordGame(userId, g) {
     userId, g.mode, g.opponents, g.score, g.place ?? null, g.players ?? null, g.correct || 0,
     g.coins || 0, g.xp || 0, g.ratingChange || 0, Date.now());
   run("UPDATE users SET games_played = games_played + 1 WHERE id = ?", userId);
+  stats.bump("game_" + g.mode);
   addCoins(userId, g.coins || 0);
   addXP(userId, g.xp || 0);
   if (g.ratingChange) run("UPDATE users SET rating = MAX(100, rating + ?) WHERE id = ?", g.ratingChange, userId);
