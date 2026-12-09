@@ -181,7 +181,7 @@ topic step, because cards come from words you studied recently (3.4b). Built as 
 Changed on 2026-12-08 after review (now Decided, see 3.4a, 3.4d, 3.4g, 3.4o):
 - Right answers get 30/20/10 by order plus 5 / 10 / 15 on A / B / C cards. When nobody knows a card, the thrower
   gets 10 / 20 / 30. Words without a level count as B.
-- Powers stay small, so knowledge decides the game: Duel ±10, Steal takes 10 from the leader, Safe throw +5.
+- Powers stay small, so knowledge decides the game: Duel ±10, Steal takes 20 from each player who misses (changed from "10 from the leader"), Safe throw +5.
 - Blitz is 4 words in total.
 - XP = score + 40 / 30 / 20 / 10 for places 1–4.
 - 3.4i was removed; Classic follows 3.4f2.
@@ -338,7 +338,7 @@ lesson tests, so it can't be used to look up answers.
 | 3.4p | Replays: if a pick has fewer unmastered words than one game needs (12 in Classic, 4 in Blitz), the game can be played but gives no coins or XP, so known words can't be farmed. Setup, the friends room and the results say so | Decided |
 | 3.4q | Bots and friends setup has only the word source and topics/courses (no difficulty or part-of-speech filters); difficulty stays mixed because A/B/C levels matter for scoring | Decided |
 | 3.4c | Power cards: the power is printed on some word cards themselves (no separate power to pick, no second card choice). Not Double, Shield or Peek | Decided |
-| 3.4d | Powers, kept small so knowledge decides the game: Twin (throw 2 cards at once), Duel (pick one opponent; only they answer; miss → thrower +10, right → they +10), Lightning (half answer time, 6 s), Steal (nobody knows it → thrower also takes 10 from the leader), Safe throw (thrower gets +5 even if someone knows it) | Decided |
+| 3.4d | Powers, kept small so knowledge decides the game: Twin (throw 2 cards at once), Duel (pick one opponent; only they answer; miss → thrower +10, right → they +10), Lightning (half answer time, 6 s), Steal (thrower takes 20 from each player who misses the word, on top of the usual points; nobody drops below 0; was "10 from the leader"), Safe throw (thrower gets +5 even if someone knows it) | Decided |
 | 3.4e | Power cards are rare, so the game stays fair and balanced | Decided |
 | 3.4f | Classic has 3 rounds; every player gets 1 power card per round (4 players × 3 rounds = 12 power cards) | Decided |
 | 3.4f2 | Each round, every player is dealt a new hand of 4 cards (3 regular + 1 power) and throws 3 of them; the 4th is discarded. 3 rounds → 9 throws per player (36 questions with 4 players) | Decided |

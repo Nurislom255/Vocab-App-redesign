@@ -74,7 +74,7 @@ Add it to cron to run every night: `crontab -e` → `0 3 * * * /home/ec2-user/vo
 | Game | Rule |
 |---|---|
 | Quiz | 10 questions. 10 / 20 / 30 XP for A / B / C words, +5 for answering within 12 s. Wrong = 0. "Remove an option" costs 10 XP, at most 2 per question. A quiz never takes XP away. |
-| Card challenge, Classic | 3 rounds; each round every player gets 3 word cards and 1 power card and throws 3. Others answer in 12 s: first right 30, second 20, third 10, plus 5 / 10 / 15 on A / B / C cards. Nobody right → the thrower gets 10 / 20 / 30. Powers: Twin, Duel, Lightning, Steal, Safe throw. |
+| Card challenge, Classic | 3 rounds; each round every player gets 3 word cards and 1 power card and throws 3. Others answer in 12 s: first right 30, second 20, third 10, plus 5 / 10 / 15 on A / B / C cards. Nobody right → the thrower gets 10 / 20 / 30. Powers: Twin, Duel, Lightning, Steal (20 from each player who misses), Safe throw. |
 | Card challenge, Blitz | Nobody throws: everyone answers the same 4 words, 10 s each; first right 30, second 20, third 10. |
 | Matching | 10 pairs in 90 s. 10 / 20 / 30 per pair by level; a wrong try costs nothing but locks that word. Time bonus: seconds left, only with at least 7 of 10 matched. |
 | Mnemonics | Standard (10 words, 45 s to study, 4 choices) or Advanced (13 words, 60 s, 5 choices). Then pick the word for each meaning, 12 s each: 10 / 20 / 30 by level, +10 under 4 s, +5 under 8 s. Most right answers wins; ties go to the lower total time. |

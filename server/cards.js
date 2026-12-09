@@ -29,13 +29,14 @@ const ROUND_PAUSE_MS = 2600;
 const ORDER_POINTS = [30, 20, 10];             // first, second and third right answer
 const RISK_BONUS = { A: 5, B: 10, C: 15 };     // a harder card gives the people who know it more...
 const STUMP_POINTS = { A: 10, B: 20, C: 30 };  // ...and the thrower more when nobody knows it
-const DUEL_POINTS = 10, STEAL_POINTS = 10, SAFE_POINTS = 5;   // powers stay small, so knowing words decides games
+const DUEL_POINTS = 10, SAFE_POINTS = 5;      // small powers, so knowing words decides games
+const STEAL_POINTS = 20;                       // Steal: from each player who misses the word (wrong or no answer)
 
 const POWERS = {
   twin: { name: "Twin", text: "Throw this card and one more at once." },
   duel: { name: "Duel", text: "Pick one opponent. Only they answer: a miss gives you +10, a right answer gives them +10." },
   lightning: { name: "Lightning", text: "Half the answer time (6 s)." },
-  steal: { name: "Steal", text: "If nobody knows it, you also take 10 from the leader." },
+  steal: { name: "Steal", text: "Take 20 from each player who misses it." },
   safe: { name: "Safe throw", text: "You get +5 even if someone knows it." },
 };
 const MODES = {
@@ -339,16 +340,16 @@ function finishQuestion(room) {
   } else {
     add(thrower.id, STUMP_POINTS[g]);
     q.summary = "Nobody knew it.";
-    if (q.power === "steal") {
-      const others = room.players.filter((x) => x !== thrower);
-      const leader = others.sort((a, b) => b.score - a.score)[0];
-      const take = leader ? Math.min(STEAL_POINTS, Math.max(0, leader.score)) : 0;
-      if (take) {
-        add(leader.id, -take);
-        add(thrower.id, take);
-        q.summary += " " + thrower.name + " steals " + take + " from " + leader.name + ".";
-      }
+  }
+  // Steal: the thrower gets 20 for each player who missed (a wrong answer or none), on top of the usual points.
+  // The player who missed loses 20, but never goes below 0. Players who left the game don't count.
+  if (thrower && q.power === "steal") {
+    const missed = q.answerers.map((id) => byId(room, id)).filter((x) => !x.left && !right.includes(x.id));
+    for (const x of missed) {
+      add(x.id, -Math.min(STEAL_POINTS, Math.max(0, x.score)));
+      add(thrower.id, STEAL_POINTS);
     }
+    if (missed.length) q.summary += " " + thrower.name + " steals " + STEAL_POINTS + " from " + (missed.length === 1 ? missed[0].name : missed.length === 2 ? missed[0].name + " and " + missed[1].name : "everyone") + ".";
   }
   log(room, q.summary);
   room.phase = "reveal";

@@ -76,7 +76,7 @@
         <li><b>Twin:</b> throw this card and one more at once.</li>
         <li><b>Duel:</b> pick one opponent; only they answer. A miss gives you +10, a right answer gives them +10.</li>
         <li><b>Lightning:</b> half the answer time (6 s).</li>
-        <li><b>Steal:</b> if nobody knows it, you also take 10 from the leader.</li>
+        <li><b>Steal:</b> take 20 from each player who misses it (+60 if all three miss), on top of the usual points. Nobody drops below 0.</li>
         <li><b>Safe throw:</b> you get +5 even if someone knows it.</li>
       </ul>
       <h3>Blitz</h3>
