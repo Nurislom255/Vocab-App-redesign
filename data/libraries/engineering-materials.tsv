@@ -1,0 +1,61 @@
+# Engineering Materials (IE year 2, semester 1).
+# Words from the syllabus weeks: classes of materials, bonding, crystal structures, imperfections, diffusion, mechanical properties, strengthening, failure, phase diagrams, the iron-carbon system, heat treatment, non-ferrous alloys, polymers, ceramics and composites, selection and corrosion.
+# word	part of speech	definition	example
+materials science	noun	The study of how the inner structure of substances controls their properties and how processing changes them.	Materials science explains why a sword is both hard and tough.
+metal	noun	A shiny, ductile element or alloy held together by a sea of free electrons, conducting heat and electricity well.	Copper is the metal of choice for wiring.
+ceramic	noun	A hard, brittle, heat-resistant inorganic solid such as alumina or porcelain.	The spark plug insulator is a ceramic.
+composite	noun	A material made of two or more distinct constituents that work together, such as fibres in a resin.	Carbon-fibre composite makes the bicycle frame light and stiff.
+crystal structure	noun	The regular repeating 3D arrangement of atoms in a solid.	Iron changes its crystal structure when heated above 912 °C.
+unit cell	noun	The smallest repeating box of atoms that builds up a whole crystal.	The FCC unit cell has atoms at its corners and face centres.
+BCC	noun	Body-centred cubic: a cubic arrangement with an atom at each corner and one in the middle.	Iron at room temperature is BCC.
+FCC	noun	Face-centred cubic: a cubic arrangement with atoms at the corners and the centre of each face.	Aluminium and copper are FCC, which makes them ductile.
+HCP	noun	Hexagonal close-packed: a dense six-sided stacking of atoms.	Titanium and zinc are HCP at room temperature.
+Miller indices	noun	Three numbers in brackets, such as (111), that name a plane or direction in a crystal.	Slip in FCC metals happens on planes with Miller indices (111).
+X-ray diffraction	noun	Identifying crystal structures from the angles at which a beam of short-wave radiation is scattered.	X-ray diffraction confirmed the powder was pure alumina.
+vacancy	noun	A missing atom at a site in a crystal where one should be.	Vacancies let atoms move by diffusion.
+dislocation	noun	A line defect in a crystal whose movement allows metals to deform plastically.	Cold working multiplies dislocations and hardens the metal.
+grain	noun	A single crystal region in a polycrystalline solid, separated from its neighbours by boundaries.	Etching reveals each grain under the microscope.
+grain boundary	noun	The interface where crystals of different orientation meet.	Corrosion often attacks along a grain boundary.
+diffusion	noun	The movement of atoms through a solid, faster at higher temperatures.	Carbon enters the surface of the gear by diffusion.
+Fick's first law	noun	The flux of atoms is proportional to the concentration gradient.	Fick's first law predicts faster carburising with a steeper carbon gradient.
+case hardening	noun	Making only the surface layer of a steel part wear-resistant, often by adding carbon, leaving a tough core.	Case hardening gives gear teeth a wear-resistant skin.
+hardness	noun	Resistance of a surface to indentation or scratching.	Rockwell testing measured a hardness of 60 HRC.
+toughness	noun	The energy a material absorbs before it breaks.	Toughness matters more than hardness for a hammer handle.
+Charpy test	noun	An impact check where a swinging pendulum breaks a notched bar and the absorbed energy is measured.	The Charpy test showed the steel turns brittle below −20 °C.
+ductile-to-brittle transition	noun	The temperature range where some steels change from absorbing a lot of energy to snapping.	The Titanic's hull steel was below its ductile-to-brittle transition in icy water.
+strengthening mechanism	noun	A way of making metals stronger by blocking the movement of dislocations.	Each strengthening mechanism trades some ductility for strength.
+grain refinement	noun	Making crystals smaller so their many boundaries block dislocations and raise strength.	Grain refinement strengthens steel and improves its toughness.
+solid solution	noun	A single crystalline phase in which atoms of one element are dissolved among another's.	Brass is a solid solution of zinc in copper.
+work hardening	noun	Making a metal stronger by deforming it plastically at room temperature.	Bending a copper pipe back and forth causes work hardening.
+recrystallisation	noun	The formation of new strain-free grains when a cold-worked metal is heated.	Annealing above 400 °C causes recrystallisation in brass.
+phase	noun	A region of a material with uniform structure and composition.	Steel at room temperature contains two phases: ferrite and cementite.
+phase diagram	noun	A map showing which states (liquid, or which kinds of crystal) are stable at each temperature and composition.	The phase diagram tells us solder melts at 183 °C.
+lever rule	noun	A calculation from a phase diagram that gives the fraction of each phase in a two-phase region.	The lever rule shows the alloy is 40% liquid at that temperature.
+eutectic	noun	The composition and temperature at which a liquid turns directly into two solids at once.	Tin-lead solder is used at the eutectic because it melts at the lowest temperature.
+alloy	noun	A metal made by mixing a metal with other elements.	Bronze is an alloy of copper and tin.
+steel	noun	An iron-based alloy with up to about 2% carbon.	Mild steel has about 0.2% carbon.
+cast iron	noun	A ferrous alloy with more than 2% carbon, easy to pour into moulds but brittle.	Engine blocks were made of cast iron.
+ferrite	noun	The soft, body-centred cubic form of iron with very little carbon.	Low-carbon steel is mostly ferrite.
+austenite	noun	The face-centred cubic form of iron that is stable at high temperature.	Steel is heated to austenite before quenching.
+cementite	noun	Iron carbide, Fe₃C: a hard, brittle compound in steel.	Cementite plates give pearlite its strength.
+pearlite	noun	A layered microstructure of ferrite and cementite formed when steel cools slowly.	Rail steel is mostly fine pearlite.
+martensite	noun	A very hard, brittle needle-like structure formed when steel is cooled very fast.	Quenching turns the blade's edge to martensite.
+metallography	noun	Preparing, etching and examining polished alloy samples under a microscope to see their microstructure.	Metallography revealed coarse grains in the failed bolt.
+heat treatment	noun	Controlled warming and cooling to change a metal's microstructure and properties.	Heat treatment raised the spring's strength.
+annealing	noun	Heating a metal and cooling it slowly to soften it and relieve internal stresses.	Annealing made the brass easy to bend again.
+quenching	noun	Cooling a hot metal very quickly, usually in water or oil, to harden it.	Quenching in oil hardened the chisel.
+tempering	noun	Reheating hardened steel to about 150–650 °C to make it tougher and less brittle.	Tempering at 200 °C keeps the knife hard but not brittle.
+TTT diagram	noun	Time-temperature-transformation chart showing how fast steel's structure changes at each temperature.	The TTT diagram shows how fast to cool to avoid pearlite.
+non-ferrous	adjective	Not containing iron as the main element.	Aluminium and copper are non-ferrous metals.
+aluminium alloy	noun	A light metal mixed with elements such as copper or magnesium for strength.	The aircraft skin is a 2024 aluminium alloy.
+titanium alloy	noun	A strong, light, corrosion-resistant metal mix used in aircraft and implants.	Ti-6Al-4V is the most used titanium alloy.
+thermoplastic	noun	A polymer that softens when heated and can be remoulded many times.	PET bottles are a thermoplastic that can be recycled.
+thermoset	noun	A polymer that sets permanently when cured and does not soften on reheating.	Epoxy glue is a thermoset.
+glass transition temperature	noun	The point, in °C, above which an amorphous polymer changes from rigid and brittle to soft and rubbery.	Polystyrene's glass transition temperature is about 100 °C.
+fibre-reinforced polymer	noun	A composite of strong strands, such as glass or carbon, in a plastic matrix.	The boat hull is a fibre-reinforced polymer.
+matrix	noun	The continuous material in a composite that holds the reinforcing fibres or particles.	In carbon-fibre parts the matrix is epoxy.
+Ashby chart	noun	A plot of one material property against another, used to compare and select materials.	An Ashby chart of stiffness against density points to carbon fibre.
+material selection	noun	Choosing the best substance for a part from its required properties, cost and processing.	Material selection for the bike frame weighed weight against cost.
+corrosion	noun	The gradual destruction of a metal by chemical reaction with its environment.	Salt water speeds up corrosion of the ship's hull.
+galvanising	noun	Coating steel with zinc to protect it from rusting.	Galvanising keeps the fence posts rust-free for decades.
+stainless steel	noun	An iron alloy with at least 10.5% chromium that forms a protective oxide film and resists rust.	Surgical tools are made of stainless steel.
