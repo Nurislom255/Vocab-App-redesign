@@ -237,6 +237,17 @@ then who to play with (alone, random players, friends, bots), then "Words from".
 Defaults used in Mnemonics (easy to change): the speed-bonus steps above; a 3 s countdown before study; bots start
 recalling after 55–100% of the study time and answer in 1.8–9.5 s.
 
+**Biomedical and Industrial Engineering libraries (2026-12-09), to review:** all 20 courses of the two majors
+that Computer Science doesn't share now have a word library (5.9), so the games, Quiz and search work for every
+major: 1,160 words in total, 54–62 per course, each with a part of speech, a definition and an example, taken from
+the syllabus weeks. They live in data/libraries/<course>.tsv (one tab-separated row per word) and load next to
+data/words.json, with ids that stay the same when files change. `corepack pnpm check:libraries` checks every file:
+size, duplicates, part of speech, definitions that give the word away (the same stem test the Quiz uses),
+examples that use the word, and that the course is in data/subjects.txt and data/curricula.txt. Sign-up asks for
+the major after the name (3.13) and offers that major's first-year courses; Learn shows "Your courses", then
+"Unlock more" for your major by year and semester (electives marked), then the other majors' courses collapsed
+(5.9a). Lessons for these courses come next, course by course.
+
 **Look (2026-12-09): liquid glass removed.** The sidebar, tab bar, game top bars, start bars, menus, dialogs and
 toasts are plain solid panels; the color wash behind the page and the lens effect are gone. Cards (Play's games,
 Settings' appearance options, Home, Learn, lessons) only lift on hover, with no sheen. Glass stays only on small

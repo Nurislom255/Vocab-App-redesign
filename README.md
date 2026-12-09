@@ -1,8 +1,10 @@
 # VocabApp Online
 
-A web app for 1st and 2nd year CS students to learn the vocabulary of their courses.
+A web app for 1st and 2nd year Computer Science, Biomedical Engineering and Industrial Engineering students
+to learn the vocabulary of their courses.
 Team Atlas, CAU Computer Programming final project. This is the "future improvement" of the
-C++ console version: same 15 subject libraries (852 words), plus the 30,000-word dictionary.
+C++ console version: same 15 Computer Science libraries (852 words), plus 20 Biomedical and Industrial
+Engineering libraries (1,160 words) and the 30,000-word dictionary.
 
 - **Home:** Play now (a 10-word Quiz with no setup), the daily goal with Review for words due again, streak,
   words mastered and coins. Search any word with Ctrl/⌘ K (72,000+ words, typo-tolerant).
@@ -14,7 +16,8 @@ C++ console version: same 15 subject libraries (852 words), plus the 30,000-word
   - **Mnemonics:** study 10 or 13 words against the clock, then recall them from their meanings.
   - The last three can be played against bots, random players at your level (bots fill empty seats after 10 s)
     or friends with a room code; Matching and Mnemonics also alone.
-- **Learn:** your courses by syllabus week, with lessons (reading, math and code, then a final test with new
+- **Learn:** your major's courses first (picked at sign-up, changeable in Settings), then other majors' courses;
+  each course by syllabus week, with lessons (reading, math and code, then a final test with new
   numbers on every attempt) and a course Quiz. Saved words in folders. Unlock more courses with coins
   (2 free at the start, then 100, +50 each time).
 - **Ranks:** XP today, this week, all time, and the longest streaks.
@@ -85,7 +88,8 @@ it, and every 4 s it measures the player's ping. If the device time fits inside 
 
 ```
 server.js               HTTP routes, static files, live event stream
-server/words.js         loads the dictionary and the 15 course libraries, search (exact + similar with typo distance)
+server/words.js         loads the dictionary and the course libraries, which major takes which course, search
+server/libraries.js     reads the course libraries in data/libraries/ (stable word ids)
 server/db.js            SQLite tables and helpers
 server/players.js       guests and accounts, coins, libraries, saved-word folders, spaced repetition, dashboard, ranks
 server/vocab.js         how well a player knows each word level; words picked at their level
@@ -106,7 +110,10 @@ web/src/lib/            API and live state per game, Lucide icon wrapper, Markdo
 content/lessons/        the lessons, one Markdown file each, by course
 data/words.json         30,852 words with levels (dictionary + course words); the ones games use
 data/oewn-extra.json    42,605 more Open English WordNet 2025 words, search only (scripts/import-oewn.js)
-data/subjects.txt       the 15 courses
+data/subjects.txt       all 35 courses (name, year, semester, elective)
+data/curricula.txt      which major takes which course, in which year and semester
+data/libraries/         one word library per Biomedical / Industrial course (word, part of speech, definition, example)
+scripts/check-libraries.js  checks those libraries (corepack pnpm check:libraries)
 deploy/                 systemd services, Caddyfile, backup script
 ```
 
