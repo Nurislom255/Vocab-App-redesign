@@ -162,7 +162,7 @@
       <button class="close" onclick={leave} aria-label="Leave the room"><Icon name="x" size={20} stroke={2.2} /></button>
       <p class="muted small">Room code</p>
       <h1 class="code">{room.code}</h1>
-      <p class="muted">Friends join from Play → Matching → Friends with this code.</p>
+      <p class="muted">Friends enter this code in Play → Join friends.</p>
       <div class="seats">
         {#each Array(4) as _, i}
           {@const p = room.players[i]}

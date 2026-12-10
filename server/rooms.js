@@ -404,7 +404,7 @@ function createHub(game) {
   }, 60000).unref();
 
   const hub = {
-    gameName: game.name, rooms, release,
+    gameId: game.id, gameName: game.name, rooms, release,
     // for the game
     humans, active, byId, log, clearTimers, after, botAfter, broadcast, myRoom, finish,
     // for the routes
@@ -415,4 +415,14 @@ function createHub(game) {
   return hub;
 }
 
-module.exports = { createHub, wait, between, rand, group, now, SEATS, SPEED };
+// Play → Join friends: which game a friends room code belongs to (codes are unique across games, see makeCode).
+// The player then joins through that game's own join, which checks that the game hasn't started.
+function findRoom(codeIn) {
+  const code = String(codeIn || "").trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) throw new UserError("Room codes are 4 letters.");
+  const hub = hubs.find((h) => h.rooms.has(code) && h.rooms.get(code).kind === "friends");
+  if (!hub) throw new UserError("No room with that code. Check the four letters.");
+  return { game: hub.gameId, gameName: hub.gameName, code };
+}
+
+module.exports = { createHub, findRoom, wait, between, rand, group, now, SEATS, SPEED };

@@ -387,7 +387,7 @@ lesson tests, so it can't be used to look up answers.
 | 3.18a | Where it lives (Learn or Play), whether the player picks the count (up to 10), test format, rewards | Open |
 | 3.17 | All game scores use bigger numbers: steps of 10 (10, 20, 30), with 5s and similar for powers, bonuses and penalties. Card challenge and Blitz become 30 / 20 / 10 | Decided |
 
-### 3P. Play area redesign (agreed 2026-12-10, not built yet)
+### 3P. Play area redesign (agreed 2026-12-10; step 1 in progress)
 
 **Why.** The setup pages ask every question before every game: Card challenge alone shows 2 game types × 3 kinds
 of opponents, then words. A new player meets six unfamiliar options before playing once, and few read the rules.
@@ -411,17 +411,17 @@ Play
 |---|---|---|
 | 3P.1 | The Play page lists the games, each with one **Play** button and a one-line summary of its saved preferences ("Classic · General words"). Play starts at once with those preferences: matchmaking for Card challenge, Matching and Mnemonics, the Quiz for the Quiz. A new player plays without choosing anything | Decided |
 | 3P.2 | **Preferences** (a gear next to Play, opens a sheet): the choices a player changes rarely — game type (Classic / Blitz, Standard / Advanced), where words come from (general words or their courses, for rooms and practice; random players always get general words), and **Bots fill empty seats** (on/off). Saved per game on the device and shown in the summary. These sheets replace today's step-by-step setup pages | Decided |
-| 3P.3 | **Join friends** at the top of Play: one box that takes a code from any game and opens that game's room. Room codes become unique across all games (one list of codes on the server) | Decided |
+| 3P.3 | **Join friends** at the top of Play: one box that takes a code from any game and opens that game's room. Room codes become unique across all games (one list of codes on the server) | Done (2026-12-10) |
 | 3P.4 | **Create a room** is a small entry low on the Play page (used less often). In the room, the host picks the game, game type, words and **Bots fill empty seats**, and can change them while friends join. The room shows the code with a copy button, the seats (empty seats say whether a bot will take them) and "Start · N players" | Decided |
 | 3P.5 | **Practice with bots** is its own quiet entry for playing alone or against bots, so bots never join a Play game unless the player allowed them | Decided |
 | 3P.6 | **Finding players** (after Play): the countdown starts only once a second real player is found (not after 10 s alone), and then any player can **Start now**; more can still join until it runs out. The screen shows the seats, how many players are searching, and Cancel. Bots take empty seats only if the player allowed them in Preferences. Replaces 3.4l and 3.4m (bots after 10 s, Skip) | Decided |
 | 3P.7 | Results: **Play again** uses the same settings (friends go back to their room, where the host can change them), and **Back to Play** | Decided |
 | 3P.8 | No list of open public rooms for now: with few players online it would usually be empty. Matchmaking does the same job; a lobby list can come later if the app grows | Decided |
 | 3P.9 | Unchanged: game rules and scoring, skill-based matchmaking (3.4k), rating only with random players, fairer games between levels, replay rule (3.4p), 4 seats at most | Decided |
-| 3P.10 | Default preferences for a new player. Suggested: Classic / Standard, general words, bots fill empty seats **on** (so a first game never waits for long) | Open |
-| 3P.11 | Bots off and nobody else searching: how long to wait before suggesting "Play with bots instead" (suggested: after 30 s, as a button; the search keeps going) | Open |
-| 3P.12 | Quiz on the same list with the same Play + gear pattern (suggested: yes; its gear holds topics, difficulty and parts of speech) | Open |
-| 3P.13 | Practice with bots: one screen where the player picks the game, or a Practice button inside each game's Preferences (suggested: one screen) | Open |
+| 3P.10 | Default preferences for a new player: Classic / Standard, general words, bots fill empty seats **on** (so a first game never waits for long) | Decided |
+| 3P.11 | Bots off and nobody else searching: after 30 s the screen offers "Play with bots instead" as a button; the search keeps going | Decided |
+| 3P.12 | Quiz is on the same list with the same Play + gear pattern; its gear holds topics, difficulty and parts of speech | Decided |
+| 3P.13 | Practice with bots is one screen where the player picks the game | Decided |
 
 **Build order** (each step usable on its own): (1) unique room codes across games and the Join friends box;
 (2) Preferences sheets and the new Play page with Play buttons; (3) matchmaking that waits for a second real player,

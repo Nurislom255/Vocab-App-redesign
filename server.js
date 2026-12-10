@@ -16,6 +16,7 @@ const L = require("./server/lessons");
 const C = require("./server/cards");
 const M = require("./server/matching");
 const N = require("./server/mnemonics");
+const R = require("./server/rooms");
 const stats = require("./server/stats");
 const Notices = require("./server/notices");
 
@@ -163,6 +164,7 @@ const routes = [
   ["POST", "/api/cards/queue", true, (u, b) => C.joinQueue(u, b.mode)],
   ["POST", "/api/cards/skip", true, (u) => C.skipQueue(u)],
   ["POST", "/api/cards/create", true, (u, b) => ({ room: C.createRoom(u, b.mode, b.words) })],
+  ["GET", "/api/rooms/find", true, (u, b, url) => R.findRoom(url.searchParams.get("code"))],
   ["POST", "/api/cards/join", true, (u, b) => ({ room: C.joinRoom(u, b.code) })],
   ["POST", "/api/cards/mode", true, (u, b) => { C.setMode(u, b.mode); return { ok: true }; }],
   ["POST", "/api/cards/start", true, (u) => { C.startRoom(u); return { ok: true }; }],
