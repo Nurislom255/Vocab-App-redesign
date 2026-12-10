@@ -16,6 +16,19 @@ export function saveQuizPrefs() {
   try { localStorage.setItem("va-quiz", JSON.stringify(quizPrefs)); } catch { /* private mode */ }
 }
 
+// One line for the Quiz's settings ("General words · Hard · nouns"). courseName turns a course id into its name.
+export function quizSummary(courseName = () => null) {
+  const general = quizPrefs.from !== "courses";
+  const picked = general ? quizPrefs.themes : quizPrefs.courses;
+  const parts = [];
+  if (picked.length === 1) parts.push(general ? picked[0] : courseName(picked[0]) || "1 course");
+  else if (picked.length) parts.push(picked.length + (general ? " topics" : " courses"));
+  else parts.push(general ? "General words" : "All your courses");
+  if (quizPrefs.difficulty) parts.push(quizPrefs.difficulty[0].toUpperCase() + quizPrefs.difficulty.slice(1));
+  if (quizPrefs.pos.length) parts.push(quizPrefs.pos.map((p) => p + "s").join(", "));
+  return parts.join(" · ");
+}
+
 // Where the Quiz was opened from, so its back link and "leave" return there (a course page, or Play).
 export const quizOrigin = $state({ hash: "#/play", label: "Play" });
 export function quizFrom(hash = "#/play", label = "Play") { quizOrigin.hash = hash; quizOrigin.label = label; }

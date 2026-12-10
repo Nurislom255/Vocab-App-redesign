@@ -6,7 +6,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import RulesInfo from "../components/RulesInfo.svelte";
+  import GameRules from "../components/GameRules.svelte";
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
   import { startMnemonics, joinMnemonics } from "../lib/mnemonics.svelte.js";
@@ -61,34 +61,7 @@
 <div class="page narrow">
   <a class="back" href="#/play"><Icon name="back" size={20} />Play</a>
   <header class="page-head">
-    <h1>Mnemonics <RulesInfo id="mnemonics" title="How Mnemonics works" firstVisit>
-      <p><b>Study</b> a set of words against the clock, then <b>recall</b> them: each question shows a meaning, and you pick its word.</p>
-      <h3>Modes</h3>
-      <ul>
-        <li><b>Standard:</b> 10 words, 45 seconds to study, 4 choices. Mostly A2 to C1 words.</li>
-        <li><b>Advanced:</b> 13 words, 60 seconds to study, 5 choices. Mostly B1 to C1, more C2.</li>
-        <li>While studying, move between the words freely. Ready early? Start recalling right away.</li>
-        <li>Each question has <b>12 seconds</b>. No answer counts as wrong.</li>
-      </ul>
-      <h3>Points</h3>
-      <ul>
-        <li><b>10 · 20 · 30</b> for each A, B or C word you get right.</li>
-        <li><b>Speed bonus:</b> +10 if you answer in under 4 seconds, +5 under 8 seconds.</li>
-      </ul>
-      <h3>With others</h3>
-      <ul>
-        <li>Everyone studies the <b>same words</b>, then recalls at their own pace. <b>Most right answers wins</b>; on a tie, the lower total answer time.</li>
-        <li><b>Random players</b> always get general words and play the mode you picked. With <b>friends</b>, the host picks. Bots fill empty seats.</li>
-        <li>Your <b>rating</b> only changes in games with <b>random players</b>.</li>
-        <li><b>Different levels?</b> Most words come from the less advanced player's level, points depend on how hard a word is for you (×0.5 well below your level, up to ×1.5 above it), and <b>most points</b> wins instead of most right answers.</li>
-      </ul>
-      <h3>Rewards</h3>
-      <ul>
-        <li><b>XP</b> = your points (with others, plus 40 · 30 · 20 · 10 for places 1–4). <b>Coins</b> = XP ÷ 10.</li>
-        <li>Beat your own best score in this mode: <b>+20 XP</b>.</li>
-        <li>If you've mastered almost all of the words you picked, the game gives <b>no coins or XP</b>. Leaving before the end gives nothing.</li>
-      </ul>
-    </RulesInfo></h1>
+    <h1>Mnemonics <GameRules game="mnemonics" firstVisit /></h1>
     <p class="muted">Study the words, then recall them from their meanings.</p>
   </header>
 

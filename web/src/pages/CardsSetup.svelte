@@ -8,7 +8,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import RulesInfo from "../components/RulesInfo.svelte";
+  import GameRules from "../components/GameRules.svelte";
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
   import { startGame, joinRoom } from "../lib/cards.svelte.js";
@@ -62,41 +62,7 @@
 <div class="page narrow">
   <a class="back" href="#/play"><Icon name="back" size={20} />Play</a>
   <header class="page-head">
-    <h1>Card challenge <RulesInfo id="cards" title="How Card challenge works" firstVisit>
-      <p>Four players at a table. Know the word, win the points.</p>
-      <h3>Classic</h3>
-      <ul>
-        <li><b>3 rounds.</b> Each round you get 3 word cards and 1 power card, and you throw 3 of them. If you don't pick within 15 s, a card is thrown for you.</li>
-        <li>When you throw a word card, you see the word; everyone else sees its meaning and picks the word, in <b>12 seconds</b>.</li>
-        <li><b>30 · 20 · 10</b> for the 1st, 2nd and 3rd right answer, plus <b>5 · 10 · 15</b> on A, B or C cards.</li>
-        <li>If nobody knows it, the thrower gets <b>10 · 20 · 30</b> for an A, B or C card.</li>
-      </ul>
-      <h3>Power cards</h3>
-      <ul>
-        <li><b>Twin:</b> throw this card and one more at once.</li>
-        <li><b>Duel:</b> pick one opponent; only they answer. A miss gives you +10, a right answer gives them +10.</li>
-        <li><b>Lightning:</b> half the answer time (6 s).</li>
-        <li><b>Steal:</b> take 20 from each player who misses it (+60 if all three miss), on top of the usual points. Nobody drops below 0.</li>
-        <li><b>Safe throw:</b> you get +5 even if someone knows it.</li>
-      </ul>
-      <h3>Blitz</h3>
-      <ul>
-        <li>Nobody throws. Everyone gets the same <b>4 words</b>, 10 seconds each. <b>30 · 20 · 10</b> for the fastest three right answers.</li>
-      </ul>
-      <h3>Players</h3>
-      <ul>
-        <li><b>Random players</b> always get general words and are matched by skill; bots fill empty seats after 10 seconds. With <b>friends</b>, the host picks the words.</li>
-        <li>Your <b>rating</b> only changes in games with <b>random players</b>. Games with friends don't change it.</li>
-        <li><b>Different levels?</b> Most words come from the less advanced player's level, and points depend on how hard a word is for you: ×0.5 well below your level, up to ×1.5 above it.</li>
-      </ul>
-    <h3>Rewards</h3>
-    <ul>
-      <li><b>XP</b> = your score plus 40 · 30 · 20 · 10 for places 1–4. <b>Coins</b> = XP ÷ 10.</li>
-      <li>Beat your own best score in this game type: <b>+20 XP</b>.</li>
-      <li>If you've mastered almost all of the words you picked, you can still play, but the game gives <b>no coins or XP</b>. Setup tells you before you start.</li>
-      <li>Leaving before the end gives nothing for that game.</li>
-    </ul>
-    </RulesInfo></h1>
+    <h1>Card challenge <GameRules game="cards" firstVisit /></h1>
     <p class="muted">Four players, a hand of word cards each. Know the word, win the points.</p>
   </header>
 

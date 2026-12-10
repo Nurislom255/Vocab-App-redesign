@@ -6,7 +6,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import RulesInfo from "../components/RulesInfo.svelte";
+  import GameRules from "../components/GameRules.svelte";
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
   import { startMatching, joinMatching } from "../lib/matching.svelte.js";
@@ -56,29 +56,7 @@
 <div class="page narrow">
   <a class="back" href="#/play"><Icon name="back" size={20} />Play</a>
   <header class="page-head">
-    <h1>Matching <RulesInfo id="matching" title="How Matching works" firstVisit>
-      <p>Match 10 words to their 10 meanings in <b>90 seconds</b>. Pick a word, then its meaning (or the meaning first).</p>
-      <h3>Points</h3>
-      <ul>
-        <li><b>10 · 20 · 30</b> for each A, B or C word you match. Words without a level count as B.</li>
-        <li>A <b>wrong try</b> costs no points, but that word is <b>locked</b>: it can't score any more. Only the word locks; the meaning stays on the board.</li>
-        <li><b>Time bonus:</b> +1 for every second left when you finish, but only if you matched <b>at least 7 of 10</b>.</li>
-      </ul>
-      <h3>With others</h3>
-      <ul>
-        <li>Everyone gets the <b>same 10 pairs</b> on their own board and sees the others' progress live. Most points wins; on a tie, whoever finished first.</li>
-        <li><b>Random players</b> always get general words, so anyone can be matched. With <b>friends</b>, the host picks the words. Bots fill empty seats.</li>
-        <li>Your <b>rating</b> only changes in games with <b>random players</b>.</li>
-        <li><b>Different levels?</b> Most words come from the less advanced player's level, and points depend on how hard a word is for you: ×0.5 well below your level, up to ×1.5 above it.</li>
-      </ul>
-    <h3>Rewards</h3>
-    <ul>
-      <li><b>XP</b> = your score (with others, plus 40 · 30 · 20 · 10 for places 1–4). <b>Coins</b> = XP ÷ 10.</li>
-      <li>Beat your own best score: <b>+20 XP</b>.</li>
-      <li>If you've mastered almost all of the words you picked, you can still play, but the game gives <b>no coins or XP</b>. Setup tells you before you start.</li>
-      <li>Leaving before the end gives nothing for that game.</li>
-    </ul>
-    </RulesInfo></h1>
+    <h1>Matching <GameRules game="matching" firstVisit /></h1>
     <p class="muted">10 words, 10 meanings, 90 seconds.</p>
   </header>
 

@@ -22,7 +22,8 @@
   }
   async function show() { open = true; await Promise.resolve(); okBtn?.focus(); }
   function close() { open = false; markSeen(); }
-  function onKey(e) { if (open && e.key === "Escape") close(); }
+  // preventDefault tells a sheet underneath (Preferences) that this Escape was used.
+  function onKey(e) { if (open && e.key === "Escape") { e.preventDefault(); close(); } }
   // The sheet is moved to <body>, so no page layer (or the phone tab bar) can sit on top of it.
   function portal(node) {
     document.body.appendChild(node);

@@ -6,10 +6,10 @@
   import { fly, scale } from "svelte/transition";
   import { cubicOut, backOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import RulesInfo from "../components/RulesInfo.svelte";
+  import GameRules from "../components/GameRules.svelte";
   import MultiSelect from "../components/MultiSelect.svelte";
   import { resource } from "../lib/app.svelte.js";
-  import { quizPrefs, saveQuizPrefs, quizOrigin } from "../lib/quizPrefs.svelte.js";
+  import { quizPrefs, saveQuizPrefs, quizOrigin, quizSummary } from "../lib/quizPrefs.svelte.js";
 
   const opts = resource("/api/quiz/options");
   const DIFF = [[null, "Any"], ["easy", "Easy · A1–B1"], ["medium", "Medium · B1–C1"], ["hard", "Hard · B2–C2"]];
@@ -28,16 +28,7 @@
     }
   });
 
-  const summary = $derived.by(() => {
-    const parts = [];
-    const picked = general ? quizPrefs.themes : quizPrefs.courses;
-    if (picked.length === 1) parts.push(general ? picked[0] : courseItems.find((c) => c.id === picked[0])?.label || "1 course");
-    else if (picked.length) parts.push(picked.length + (general ? " topics" : " courses"));
-    else parts.push(general ? "General words" : "All your courses");
-    if (quizPrefs.difficulty) parts.push(quizPrefs.difficulty[0].toUpperCase() + quizPrefs.difficulty.slice(1));
-    if (quizPrefs.pos.length) parts.push(quizPrefs.pos.map((p) => p + "s").join(", "));
-    return parts.join(" · ");
-  });
+  const summary = $derived(quizSummary((id) => courseItems.find((c) => c.id === id)?.label));
 
   function set(k, v) { quizPrefs[k] = v; saveQuizPrefs(); }
   function togglePos(p) { set("pos", quizPrefs.pos.includes(p) ? quizPrefs.pos.filter((x) => x !== p) : [...quizPrefs.pos, p]); }
@@ -46,21 +37,7 @@
 <div class="page narrow">
   <a class="back" href={quizOrigin.hash}><Icon name="back" size={20} />{quizOrigin.label}</a>
   <header class="page-head">
-    <h1>Quiz <RulesInfo id="quiz" title="How the Quiz works" firstVisit>
-      <p><b>10 words</b>, asked both ways: sometimes you get the word and pick its meaning, sometimes the other way round.</p>
-      <h3>XP</h3>
-      <ul>
-        <li><b>10 · 20 · 30 XP</b> for a right answer on an A, B or C level word.</li>
-        <li><b>+5 XP</b> for answering within 12 seconds. A ring around the timer shows the bonus time.</li>
-        <li><b>Remove an option:</b> takes away one wrong option for <b>−10 XP</b> at once, up to twice per question.</li>
-        <li>If removed options cost more than you won, the quiz gives no XP (never less than 0).</li>
-      </ul>
-      <h3>Rewards</h3>
-      <ul>
-        <li><b>Coins</b> = XP ÷ 10. Leaving before the end gives nothing.</li>
-        <li>Every answer counts toward your daily goal. A word you answer right counts as <b>mastered</b>.</li>
-      </ul>
-    </RulesInfo></h1>
+    <h1>Quiz <GameRules game="quiz" firstVisit /></h1>
     <p class="muted">10 words, asked both ways.</p>
   </header>
 

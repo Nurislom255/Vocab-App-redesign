@@ -1,5 +1,7 @@
-<!-- Play.svelte - the list of games. Each game opens its own setup with only the options it needs.
-     #/play            -> game list
+<!-- Play.svelte - Play (REDESIGN 3P): Join friends with any game's code, then the games, each with one Play button
+     that starts at once with the saved preferences (random players for the multiplayer games, the saved settings
+     for the Quiz) and a gear for Preferences. Rooms and practice open the games' setup pages for now (3P.4, 3P.5).
+     #/play            -> Play
      #/play/quiz       -> Quiz setup
      #/play/quiz/go    -> Quiz with the last (or default) settings
      #/play/cards      -> Card challenge setup
@@ -19,21 +21,56 @@
   import MatchingBoard from "./MatchingBoard.svelte";
   import MnemonicsSetup from "./MnemonicsSetup.svelte";
   import MnemonicsGame from "./MnemonicsGame.svelte";
+  import PrefsSheet from "../components/PrefsSheet.svelte";
+  import GameRules from "../components/GameRules.svelte";
 
-  import { quizFrom } from "../lib/quizPrefs.svelte.js";
-  import { api, go } from "../lib/app.svelte.js";
-  import { joinRoom as joinCards } from "../lib/cards.svelte.js";
-  import { joinMatching } from "../lib/matching.svelte.js";
-  import { joinMnemonics } from "../lib/mnemonics.svelte.js";
+  import { quizFrom, quizSummary } from "../lib/quizPrefs.svelte.js";
+  import { api, go, resource } from "../lib/app.svelte.js";
+  import { joinRoom as joinCards, startGame } from "../lib/cards.svelte.js";
+  import { joinMatching, startMatching } from "../lib/matching.svelte.js";
+  import { joinMnemonics, startMnemonics } from "../lib/mnemonics.svelte.js";
+  import { playPrefs, MODES, setMode, modeName, reloadPrefs } from "../lib/playPrefs.svelte.js";
 
   let { args = [] } = $props();
   if (!args[0]) quizFrom();     // a Quiz opened from here (or from Home) returns to Play
-  const games = [
-    { id: "quiz", name: "Quiz", icon: "quiz", tint: "blue", who: "Solo", text: "10 words, multiple choice. Harder words are worth more.", ready: true },
-    { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", who: "4 players", text: "Throw word cards at each other. Classic or Blitz.", ready: true },
-    { id: "matching", name: "Matching", icon: "match", tint: "green", who: "Solo or 4 players", text: "Match 10 words to their meanings in 90 seconds.", ready: true },
-    { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", who: "Solo or 4 players", text: "Study 10 or 13 words against the clock, then recall them.", ready: true },
+  if (!args[0]) reloadPrefs();  // the setup pages may have changed a game type
+
+  const GAMES = [
+    { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", text: "Throw word cards at each other." },
+    { id: "matching", name: "Matching", icon: "match", tint: "green", text: "Match 10 words to their meanings in 90 seconds." },
+    { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", text: "Study words against the clock, then recall them." },
+    { id: "quiz", name: "Quiz", icon: "quiz", tint: "blue", text: "10 words on your own, asked both ways." },
   ];
+  const quizOpts = args[0] ? null : resource("/api/quiz/options");     // course names for the Quiz's summary
+  const courseName = (id) => quizOpts?.data?.courses.find((c) => c.id === id)?.name;
+  // What Play will do, in one line under the game's name.
+  function summary(id) {
+    if (id === "quiz") return quizSummary(courseName);
+    if (id === "matching") return "10 pairs · 90 s";
+    return modeName(id);
+  }
+
+  // Play: starts at once with the saved preferences (3P.1).
+  let starting = $state(null);
+  const START = {
+    cards: async () => (await startGame(playPrefs.cards.mode, "random")) && go("#/play/cards/table"),
+    matching: async () => (await startMatching("random")) && go("#/play/matching/board"),
+    mnemonics: async () => (await startMnemonics("random", playPrefs.mnemonics.mode)) && go("#/play/mnemonics/go"),
+    quiz: async () => go("#/play/quiz/go"),
+  };
+  async function play(id) {
+    if (starting) return;
+    starting = id;
+    try { await START[id](); } finally { starting = null; }
+  }
+
+  // Preferences (3P.2). The Quiz's are a page of their own (topics, difficulty, parts of speech).
+  let prefsFor = $state(null), prefsOpen = $state(false);
+  function openPrefs(id) {
+    if (id === "quiz") return go("#/play/quiz");
+    prefsFor = id; prefsOpen = true;
+  }
+  const prefsGame = $derived(GAMES.find((g) => g.id === prefsFor));
 
   // Join friends (REDESIGN 3P.3): one box for any game's room code. The server says which game the code is for,
   // then that game's own join runs (it checks the room is still open) and the player lands at its table.
@@ -88,19 +125,46 @@
     </form>
     {#if joinError}<p id="join-error" class="join-error small" role="alert">{joinError}</p>{/if}
     <div class="group">
-      {#each games as g (g.id)}
-        <svelte:element this={g.ready ? "a" : "div"} href={g.ready ? "#/play/" + g.id : undefined} class="g-row game" class:soon={!g.ready}>
+      {#each GAMES as g (g.id)}
+        <div class="g-row game">
           <span class="tile lg t-{g.tint}"><Icon name={g.icon} size={26} /></span>
           <div class="g-text">
             <h3>{g.name}</h3>
             <p class="muted small">{g.text}</p>
+            <p class="sum small">{summary(g.id)}</p>
           </div>
-          <span class="g-who muted small">{g.ready ? g.who : "Next build"}</span>
-          {#if g.ready}<span class="g-go"><Icon name="chevron" size={20} /></span>{/if}
-        </svelte:element>
+          <button class="gear" onclick={() => openPrefs(g.id)} aria-label="{g.name} preferences" title="Preferences">
+            <Icon name="gear" size={20} />
+          </button>
+          <button class="btn primary play" onclick={() => play(g.id)} disabled={!!starting} aria-label="Play {g.name}">
+            {starting === g.id ? "Starting…" : "Play"}
+          </button>
+        </div>
       {/each}
     </div>
+
+    <p class="more small muted">Create a room for friends, or play alone or with bots:
+      <a href="#/play/cards">Card challenge</a> · <a href="#/play/matching">Matching</a> · <a href="#/play/mnemonics">Mnemonics</a></p>
   </div>
+
+  <PrefsSheet bind:open={prefsOpen} title={prefsGame?.name || ""}
+    note={prefsFor === "matching" ? "Always 10 pairs in 90 seconds. Play matches you with random players on general words." : "Saved for next time. Play matches you with random players on general words."}>
+    {#snippet rules()}<GameRules game={prefsFor} />{/snippet}
+    {#if MODES[prefsFor]?.length}
+      <div>
+        <h3 class="section-title first">Game type</h3>
+        <div class="group" role="radiogroup" aria-label="Game type">
+          {#each MODES[prefsFor] as m (m.id)}
+            <button class="g-row choice" class:on={playPrefs[prefsFor].mode === m.id} role="radio" aria-checked={playPrefs[prefsFor].mode === m.id}
+              onclick={() => setMode(prefsFor, m.id)}>
+              <span class="c-text"><b>{m.name}</b><span class="muted small">{m.text} {m.meta}.</span></span>
+              <span class="radio" aria-hidden="true"></span>
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+  </PrefsSheet>
 {/if}
 
 <style>
@@ -109,11 +173,27 @@
   .code { width: 6.5rem; font-family: var(--display); font-size: 1.1rem; font-weight: 650; letter-spacing: 0.25em; text-align: center; }
   @media (max-width: 520px) { .code { flex: 1; } }
   .join-error { color: var(--bad-ink); margin: -0.5rem 0 1rem 0.4rem; }
-  .game { gap: 1rem; padding: 1rem 1.2rem; }
-  .game.soon { opacity: 0.62; }
-  .g-text { flex: 1; display: grid; gap: 0.2rem; min-width: 0; }
-  .g-who { white-space: nowrap; }
-  @media (max-width: 520px) { .g-who { display: none; } }
-  .g-go { color: var(--text-3); transition: transform 0.4s var(--spring); }
-  .game:hover .g-go { transform: translateX(3px); }
+  .game { gap: 0.9rem; padding: 1rem 1rem 1rem 1.2rem; }
+  .g-text { flex: 1; display: grid; gap: 0.15rem; min-width: 0; }
+  .sum { color: var(--text-2); font-weight: 560; }
+  .sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 520px) {
+    .game { gap: 0.7rem; padding: 0.85rem 0.8rem 0.85rem 0.9rem; }
+    .g-text > .muted { display: none; }
+    .game .tile { width: 42px; height: 42px; border-radius: 12px; }
+    .play { min-width: 0; padding: 0.5rem 0.95rem; }
+  }
+  .gear { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%;
+    background: var(--fill); color: var(--text-2); cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.3s var(--spring); }
+  .gear:hover { color: var(--accent); background: var(--accent-soft); }
+  .gear:active { transform: scale(0.9); }
+  .play { flex: none; padding: 0.55rem 1.15rem; min-width: 4.6rem; justify-content: center; }
+  .more { margin: 1rem 0.4rem 0; line-height: 1.7; }
+  .more a { color: var(--accent); font-weight: 560; }
+  .first { margin-top: 0; }
+  .choice { gap: 0.9rem; }
+  .c-text { flex: 1; display: grid; gap: 0.15rem; min-width: 0; }
+  .c-text b { font-weight: 620; }
+  .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; transition: border 0.2s var(--spring); }
+  .choice.on .radio { border: 7px solid var(--accent); }
 </style>
