@@ -10,7 +10,7 @@ const path = require("path");
 const W = require("./server/words");
 const P = require("./server/players");
 const V = require("./server/vocab");
-const G = require("./server/games");
+const Q = require("./server/quiz");
 const live = require("./server/live");
 const L = require("./server/lessons");
 const C = require("./server/cards");
@@ -42,7 +42,7 @@ function readBody(req) {
   return new Promise((resolve) => {
     let raw = "", tooBig = false;
     req.on("data", (c) => { if (tooBig) return; raw += c; if (raw.length > 20000) { tooBig = true; raw = ""; } });
-    req.on("end", () => { if (tooBig) return resolve(null); try { resolve(JSON.parse(raw || "{}")); } catch { resolve({}); } });
+    req.on("end", () => { if (tooBig) return resolve(null); try { const v = JSON.parse(raw || "{}"); resolve(v && typeof v === "object" ? v : {}); } catch { resolve({}); } });
     req.on("error", () => resolve(null));
   });
 }
@@ -53,21 +53,47 @@ function tokenOf(req, url) {
   return url.searchParams.get("token");
 }
 
+// Limits on actions that cost the server work or can be abused: guessing passwords (each check takes the server
+// about 50 ms, during which games wait) and making guest accounts. Counted per address (Caddy passes the visitor's
+// address in X-Forwarded-For) and kept in memory: a restart forgets them, which is fine. The limits per address
+// are generous, since a whole class may share one school connection; per username they are strict.
+const hits = new Map();   // "kind|key" -> times
+function clientIp(req) {
+  const direct = req.socket.remoteAddress || "";
+  const fwd = String(req.headers["x-forwarded-for"] || "").split(",").pop().trim();   // the entry Caddy added
+  return (direct === "127.0.0.1" || direct === "::1" || direct === "::ffff:127.0.0.1") && fwd ? fwd : direct;
+}
+function limit(kind, key, max, windowMs, message) {
+  const k = kind + "|" + key, t = Date.now();
+  const list = (hits.get(k) || []).filter((x) => t - x < windowMs);
+  if (list.length >= max) throw new P.UserError(message);
+  list.push(t);
+  hits.set(k, list);
+}
+setInterval(() => {
+  const t = Date.now();
+  for (const [k, list] of hits) if (!list.some((x) => t - x < 60 * 60 * 1000)) hits.delete(k);
+}, 10 * 60 * 1000).unref();
+const TRY_LATER = "Too many tries. Wait a few minutes and try again.";
+
 // Each route: [method, path, needsUser, handler(user, body, url, req, res)]
 const mnemoMode = (b) => (b && b.mode === "advanced" ? "advanced" : "standard");
 
 // Takes a player out of every queue and live game (before their account is deleted), so the game's end doesn't
 // try to save results for someone who no longer exists.
 function removeFromGames(user) {
-  for (const m of [G, C, M, N]) { try { m.leave(user); } catch (err) { console.error("leave failed:", err); } }
+  for (const m of [C, M, N]) { try { m.leave(user); } catch (err) { console.error("leave failed:", err); } }
 }
 
 const routes = [
-  ["POST", "/api/guest", false, (u, b) => {
+  ["POST", "/api/guest", false, (u, b, url, req) => {
+    limit("guest", clientIp(req), 100, 60 * 60 * 1000, "Too many new players from this connection. Try again later.");
     const { token, user } = P.createGuest(b.name);
     return { token, user: P.publicUser(user) };
   }],
-  ["POST", "/api/login", false, (u, b) => {
+  ["POST", "/api/login", false, (u, b, url, req) => {
+    limit("login", clientIp(req), 100, 15 * 60 * 1000, TRY_LATER);
+    limit("login-name", String(b.username || "").trim().toLowerCase(), 10, 15 * 60 * 1000, TRY_LATER);
     const { token, user } = P.login(b.username, b.password);
     return { token, user: P.publicUser(user) };
   }],
@@ -81,9 +107,9 @@ const routes = [
   ["GET", "/api/devices", true, (u, b, url, req) => ({ devices: P.devices(u.id, tokenOf(req, url)) })],
   ["POST", "/api/devices/signout", true, (u, b, url, req) => { P.signOutDevice(u.id, tokenOf(req, url), b.id); return { devices: P.devices(u.id, tokenOf(req, url)) }; }],
   ["POST", "/api/devices/signout-others", true, (u, b, url, req) => { const n = P.signOutOthers(u.id, tokenOf(req, url)); return { signedOut: n, devices: P.devices(u.id, tokenOf(req, url)) }; }],
-  ["POST", "/api/account/password", true, (u, b, url, req) => ({ ok: true, signedOut: P.changePassword(u, tokenOf(req, url), b.current, b.next) })],
-  ["POST", "/api/account/clear", true, (u, b) => ({ user: P.publicUser(P.clearData(u, b)) })],
-  ["POST", "/api/account/delete", true, (u, b) => { removeFromGames(u); P.deleteAccount(u, b); return { ok: true }; }],
+  ["POST", "/api/account/password", true, (u, b, url, req) => (limit("password", u.id, 10, 15 * 60 * 1000, TRY_LATER), { ok: true, signedOut: P.changePassword(u, tokenOf(req, url), b.current, b.next) })],
+  ["POST", "/api/account/clear", true, (u, b) => (limit("password", u.id, 10, 15 * 60 * 1000, TRY_LATER), { user: P.publicUser(P.clearData(u, b)) })],
+  ["POST", "/api/account/delete", true, (u, b) => { limit("password", u.id, 10, 15 * 60 * 1000, TRY_LATER); removeFromGames(u); P.deleteAccount(u, b); return { ok: true }; }],
   ["GET", "/api/username-check", true, (u, b, url) => P.checkUsername(url.searchParams.get("u"))],
   ["GET", "/api/vocab", true, (u) => V.saved(u)],
   ["POST", "/api/vocab/update", true, (u) => V.update(u)],
@@ -103,11 +129,6 @@ const routes = [
   ["POST", "/api/unlock", true, (u, b) => ({ user: P.publicUser(P.buyLibrary(u, b.subject)) })],
 
   ["GET", "/api/search", true, (u, b, url) => P.searchWords(u.id, url.searchParams.get("q"))],
-  ["GET", "/api/word", true, (u, b, url) => {
-    const card = P.wordCard(u.id, url.searchParams.get("id"));
-    if (!card) throw new P.UserError("That word doesn't exist.");
-    return card;
-  }],
   ["GET", "/api/saved", true, (u) => P.folders(u.id)],
   ["GET", "/api/saved/folder", true, (u, b, url) => P.folderWords(u.id, url.searchParams.get("id"))],
   ["GET", "/api/saved/word", true, (u, b, url) => ({ saved: P.savedIn(u.id, url.searchParams.get("id")) })],
@@ -138,30 +159,18 @@ const routes = [
     return t;
   }],
   ["POST", "/api/lesson/test/submit", true, (u, b) => L.submitTest(u.id, b.id, b.choices, P, u.major)],
-  ["GET", "/api/learn", true, (u, b, url) => P.learnCards(u, url.searchParams.get("subject"))],
-  ["POST", "/api/learn/review", true, (u, b) => P.reviewCard(u, b.id, b.knew)],
-  ["GET", "/api/quiz/options", true, (u) => G.quizOptions(u)],
-  ["POST", "/api/quiz/start", true, (u, b) => G.quizStart(u, b)],
-  ["POST", "/api/quiz/next", true, (u) => G.quizNext(u)],
-  ["POST", "/api/quiz/hint", true, (u, b) => G.quizHint(u)],
-  ["POST", "/api/quiz/answer", true, (u, b) => G.quizAnswer(u, b.choice, b.ms)],
+  ["GET", "/api/quiz/options", true, (u) => Q.quizOptions(u)],
+  ["POST", "/api/quiz/start", true, (u, b) => Q.quizStart(u, b)],
+  ["POST", "/api/quiz/next", true, (u) => Q.quizNext(u)],
+  ["POST", "/api/quiz/hint", true, (u, b) => Q.quizHint(u)],
+  ["POST", "/api/quiz/answer", true, (u, b) => Q.quizAnswer(u, b.choice, b.ms)],
 
   ["POST", "/api/pong", true, (u, b) => { live.pong(u.id, b.id); return { ok: true }; }],
-  ["GET", "/api/room", true, (u) => ({ room: G.current(u) })],
-  ["POST", "/api/play/bots", true, (u, b) => ({ code: G.playBots(u, b.mode, b.topics) })],
-  ["POST", "/api/play/queue", true, (u, b) => G.joinQueue(u, b.mode, b.topics)],
-  ["POST", "/api/play/cancel", true, (u) => { G.leaveQueue(u.id); return { ok: true }; }],
-  ["POST", "/api/room/create", true, (u, b) => ({ code: G.createLobby(u, b.mode, b.topics) })],
-  ["POST", "/api/room/join", true, (u, b) => ({ code: G.joinLobby(u, b.code) })],
-  ["POST", "/api/room/settings", true, (u, b) => { G.lobbySettings(u, b); return { ok: true }; }],
-  ["POST", "/api/room/start", true, (u) => { G.startLobby(u); return { ok: true }; }],
-  ["POST", "/api/room/again", true, (u) => { G.backToLobby(u); return { ok: true }; }],
-  ["POST", "/api/room/leave", true, (u) => { G.leave(u); return { ok: true }; }],
   // Card challenge
   ["GET", "/api/cards", true, (u) => ({ room: C.current(u), queue: C.queueStatus(u.id), modes: C.MODES, powers: C.POWERS })],
   ["GET", "/api/cards/sources", true, (u) => C.sources(u)],
   ["POST", "/api/cards/bots", true, (u, b) => ({ room: C.playBots(u, b.mode, b.words) })],
-  ["POST", "/api/cards/queue", true, (u, b) => C.joinQueue(u, b.mode)],
+  ["POST", "/api/cards/queue", true, (u, b) => C.joinQueue(u, b.mode, b.bots !== false)],
   ["POST", "/api/cards/skip", true, (u) => C.skipQueue(u)],
   ["POST", "/api/cards/create", true, (u, b) => ({ room: C.createRoom(u, b.mode, b.words) })],
   ["GET", "/api/rooms/find", true, (u, b, url) => R.findRoom(url.searchParams.get("code"))],
@@ -171,25 +180,25 @@ const routes = [
   ["POST", "/api/cards/again", true, (u) => { C.again(u); return { ok: true }; }],
   ["POST", "/api/cards/leave", true, (u) => { C.leave(u); return { ok: true }; }],
   ["POST", "/api/cards/throw", true, (u, b) => C.throwCard(u, b)],
-  ["POST", "/api/cards/answer", true, (u, b) => C.answer(u, String(b.choice || ""), b.ms, G.fairTime)],
+  ["POST", "/api/cards/answer", true, (u, b) => C.answer(u, String(b.choice || ""), b.ms, Q.fairTime)],
   ["GET", "/api/matching", true, (u) => ({ room: M.current(u), queue: M.queueStatus(u.id) })],
   ["GET", "/api/matching/sources", true, (u) => M.sources(u)],
   ["POST", "/api/matching/solo", true, (u, b) => ({ room: M.playSolo(u, "standard", b.words) })],
   ["POST", "/api/matching/bots", true, (u, b) => ({ room: M.playBots(u, "standard", b.words) })],
-  ["POST", "/api/matching/queue", true, (u) => M.joinQueue(u, "standard")],
+  ["POST", "/api/matching/queue", true, (u, b) => M.joinQueue(u, "standard", b.bots !== false)],
   ["POST", "/api/matching/skip", true, (u) => M.skipQueue(u)],
   ["POST", "/api/matching/create", true, (u, b) => ({ room: M.createRoom(u, "standard", b.words) })],
   ["POST", "/api/matching/join", true, (u, b) => ({ room: M.joinRoom(u, b.code) })],
   ["POST", "/api/matching/start", true, (u) => { M.startRoom(u); return { ok: true }; }],
   ["POST", "/api/matching/again", true, (u) => { M.again(u); return { ok: true }; }],
   ["POST", "/api/matching/leave", true, (u) => { M.leave(u); return { ok: true }; }],
-  ["POST", "/api/matching/try", true, (u, b) => M.tryPair(u, b, G.fairTime)],
+  ["POST", "/api/matching/try", true, (u, b) => M.tryPair(u, b, Q.fairTime)],
   // Mnemonics: two modes (standard | advanced), matchmaking keeps them apart.
   ["GET", "/api/mnemonics", true, (u) => ({ room: N.current(u), queue: N.queueStatus(u.id) })],
   ["GET", "/api/mnemonics/sources", true, (u) => N.sources(u)],
   ["POST", "/api/mnemonics/solo", true, (u, b) => ({ room: N.playSolo(u, mnemoMode(b), b.words) })],
   ["POST", "/api/mnemonics/bots", true, (u, b) => ({ room: N.playBots(u, mnemoMode(b), b.words) })],
-  ["POST", "/api/mnemonics/queue", true, (u, b) => N.joinQueue(u, mnemoMode(b))],
+  ["POST", "/api/mnemonics/queue", true, (u, b) => N.joinQueue(u, mnemoMode(b), b.bots !== false)],
   ["POST", "/api/mnemonics/skip", true, (u) => N.skipQueue(u)],
   ["POST", "/api/mnemonics/create", true, (u, b) => ({ room: N.createRoom(u, mnemoMode(b), b.words) })],
   ["POST", "/api/mnemonics/join", true, (u, b) => ({ room: N.joinRoom(u, b.code) })],
@@ -197,13 +206,9 @@ const routes = [
   ["POST", "/api/mnemonics/again", true, (u) => { N.again(u); return { ok: true }; }],
   ["POST", "/api/mnemonics/leave", true, (u) => { N.leave(u); return { ok: true }; }],
   ["POST", "/api/mnemonics/ready", true, (u) => N.ready(u)],
-  ["POST", "/api/mnemonics/answer", true, (u, b) => N.answerQuestion(u, b, G.fairTime)],
-  ["POST", "/api/game/answer", true, (u, b) => G.answer(u, b.choice, b.ms)],
-  ["POST", "/api/game/card", true, (u, b) => { G.chooseCard(u, b.id); return { ok: true }; }],
-  ["POST", "/api/game/match", true, (u, b) => G.matchAttempt(u, b.word, b.def, b.ms)],
+  ["POST", "/api/mnemonics/answer", true, (u, b) => N.answerQuestion(u, b, Q.fairTime)],
   ["GET", "/api/subjects", false, () => ({
     subjects: W.SUBJECTS.map((s) => ({ id: s.id, name: s.name, year: s.year, semester: s.semester, elective: s.elective, words: s.words.length })),
-    modes: G.MODES,
   })],
 ];
 
@@ -213,8 +218,6 @@ async function handleApi(req, res, url) {
     if (!user) return sendJson(res, 401, { error: "Please sign in again." });
     stats.seen(user.id);
     live.open(user.id, req, res);
-    const room = G.current(user);
-    if (room) live.send(user.id, "room", room);
     const cards = C.current(user);
     if (cards) live.send(user.id, "cards", cards);
     const matching = M.current(user);
@@ -244,10 +247,11 @@ async function handleApi(req, res, url) {
 }
 
 function serveStatic(req, res, url) {
-  let file = decodeURIComponent(url.pathname);
+  let file;
+  try { file = decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end("Bad request"); }
   if (file === "/" || !path.extname(file)) file = "/index.html";      // the app handles its own pages
   const full = path.join(PUBLIC, file);
-  if (!full.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
+  if (!full.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
     // Files in /assets have a content hash in their name, so browsers may keep them for a year.
@@ -270,11 +274,17 @@ setInterval(runCleanup, 6 * 60 * 60 * 1000).unref();
 // The admin page: only on 127.0.0.1 inside the server, reached over an SSH tunnel (see DEPLOY.md). Never public.
 require("./server/admin").start({ removeFromGames });
 
+// One bad request must never stop the server (and every game running on it).
 http.createServer((req, res) => {
-  const url = new URL(req.url, "http://localhost");
-  if (url.pathname.startsWith("/api/")) {
-    handleApi(req, res, url).catch((err) => { console.error(err); sendJson(res, 500, { error: "Server error." }); });
-  } else serveStatic(req, res, url);
+  try {
+    const url = new URL(req.url, "http://localhost");
+    if (url.pathname.startsWith("/api/")) {
+      handleApi(req, res, url).catch((err) => { console.error(err); sendJson(res, 500, { error: "Server error." }); });
+    } else serveStatic(req, res, url);
+  } catch (err) {
+    console.error("bad request:", req.method, String(req.url).slice(0, 200), err.message);
+    if (!res.headersSent) { res.writeHead(400); res.end("Bad request"); }
+  }
 }).listen(PORT, HOST, () => {
   console.log("VocabApp Online is running on http://localhost:" + PORT);
   console.log("Loaded " + W.WORDS.size + " dictionary words and " + W.SUBJECTS.length + " course libraries.");

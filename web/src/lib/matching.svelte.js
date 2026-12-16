@@ -1,6 +1,7 @@
 // matching.svelte.js - Matching state on the device: the live stream from the server (room updates and
 // matchmaking status) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
+import { playPrefs } from "./playPrefs.svelte.js";
 import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
 
 export const matching = $state({
@@ -45,10 +46,11 @@ export function disconnect() {
 }
 
 // opponents: "solo" | "bots" | "random" | "friends". words: { from, ids } (random players always get general words).
-export async function startMatching(opponents, words = null) {
-  matching.lastSetup = { opponents, words };
+// bots: whether bots may take empty seats in a game with random players (Preferences, REDESIGN 3P.6).
+export async function startMatching(opponents, words = null, bots = playPrefs.matching.bots) {
+  matching.lastSetup = { opponents, words, bots };
   if (opponents === "random") {
-    const r = await attempt("/api/matching/queue", {});
+    const r = await attempt("/api/matching/queue", { bots });
     if (r && !r.started) { matching.room = null; matching.queue = r; }
     if (r) rememberGame("matching");
   return !!r;

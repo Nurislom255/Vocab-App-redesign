@@ -14,13 +14,9 @@
 <script>
   import Icon from "../lib/Icon.svelte";
   import QuizSetup from "./QuizSetup.svelte";
-  import Quiz from "./Quiz.svelte";
   import CardsSetup from "./CardsSetup.svelte";
-  import CardTable from "./CardTable.svelte";
   import MatchingSetup from "./MatchingSetup.svelte";
-  import MatchingBoard from "./MatchingBoard.svelte";
   import MnemonicsSetup from "./MnemonicsSetup.svelte";
-  import MnemonicsGame from "./MnemonicsGame.svelte";
   import PrefsSheet from "../components/PrefsSheet.svelte";
   import GameRules from "../components/GameRules.svelte";
 
@@ -29,9 +25,27 @@
   import { joinRoom as joinCards, startGame } from "../lib/cards.svelte.js";
   import { joinMatching, startMatching } from "../lib/matching.svelte.js";
   import { joinMnemonics, startMnemonics } from "../lib/mnemonics.svelte.js";
-  import { playPrefs, MODES, setMode, modeName, reloadPrefs } from "../lib/playPrefs.svelte.js";
+  import { playPrefs, MODES, setMode, setBots, modeName, reloadPrefs } from "../lib/playPrefs.svelte.js";
 
   let { args = [] } = $props();
+
+  // The game screens are about half of the app's code, so they load when a game opens. Once Play has shown, they
+  // are fetched quietly in the background, so pressing Play doesn't wait for them.
+  const SCREENS = {
+    quiz: () => import("./Quiz.svelte"),
+    cards: () => import("./CardTable.svelte"),
+    matching: () => import("./MatchingBoard.svelte"),
+    mnemonics: () => import("./MnemonicsGame.svelte"),
+  };
+  const screen = $derived(
+    (args[0] === "quiz" && args[1] === "go") || (args[0] === "cards" && args[1] === "table")
+      || (args[0] === "matching" && args[1] === "board") || (args[0] === "mnemonics" && args[1] === "go") ? SCREENS[args[0]]() : null);
+  $effect(() => {
+    if (args[0]) return;
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+    const id = idle(() => Object.values(SCREENS).forEach((load) => load().catch(() => {})));
+    return () => (window.cancelIdleCallback || clearTimeout)(id);
+  });
   if (!args[0]) quizFrom();     // a Quiz opened from here (or from Home) returns to Play
   if (!args[0]) reloadPrefs();  // the setup pages may have changed a game type
 
@@ -46,8 +60,9 @@
   // What Play will do, in one line under the game's name.
   function summary(id) {
     if (id === "quiz") return quizSummary(courseName);
-    if (id === "matching") return "10 pairs · 90 s";
-    return modeName(id);
+    const noBots = playPrefs[id].bots ? "" : " · No bots";
+    if (id === "matching") return "10 pairs" + noBots;
+    return modeName(id) + noBots;
   }
 
   // Play: starts at once with the saved preferences (3P.1).
@@ -94,20 +109,20 @@
   }
 </script>
 
-{#if args[0] === "quiz" && args[1] === "go"}
-  <Quiz useDefaults={args[2] === "now"} review={args[2] === "review"} />
+{#if screen}
+  {#await screen}
+    <div class="loading" aria-busy="true"><span class="spinner"></span></div>
+  {:then m}
+    <m.default useDefaults={args[2] === "now"} review={args[2] === "review"} />
+  {:catch}
+    <div class="page narrow"><p class="muted">Couldn't load the game. Check your connection and <button class="link" onclick={() => location.reload()}>try again</button>.</p></div>
+  {/await}
 {:else if args[0] === "quiz"}
   <QuizSetup />
-{:else if args[0] === "cards" && args[1] === "table"}
-  <CardTable />
 {:else if args[0] === "cards"}
   <CardsSetup />
-{:else if args[0] === "matching" && args[1] === "board"}
-  <MatchingBoard />
 {:else if args[0] === "matching"}
   <MatchingSetup />
-{:else if args[0] === "mnemonics" && args[1] === "go"}
-  <MnemonicsGame />
 {:else if args[0] === "mnemonics"}
   <MnemonicsSetup />
 {:else}
@@ -148,7 +163,7 @@
   </div>
 
   <PrefsSheet bind:open={prefsOpen} title={prefsGame?.name || ""}
-    note={prefsFor === "matching" ? "Always 10 pairs in 90 seconds. Play matches you with random players on general words." : "Saved for next time. Play matches you with random players on general words."}>
+    note={(prefsFor === "matching" ? "Always 10 pairs in 90 seconds. " : "") + "Play matches you with random players on general words. Saved for next time."}>
     {#snippet rules()}<GameRules game={prefsFor} />{/snippet}
     {#if MODES[prefsFor]?.length}
       <div>
@@ -164,10 +179,31 @@
         </div>
       </div>
     {/if}
+    {#if prefsFor}
+      <div>
+        <h3 class="section-title" class:first={!MODES[prefsFor]?.length}>Players</h3>
+        <div class="group">
+          <button class="g-row choice" role="switch" aria-checked={playPrefs[prefsFor].bots} onclick={() => setBots(prefsFor, !playPrefs[prefsFor].bots)}>
+            <span class="c-text"><b>Bots fill empty seats</b>
+              <span class="muted small">{playPrefs[prefsFor].bots
+                ? "Alone for 10 s, you play against bots. With others, bots take the empty seats if everyone allows them."
+                : "Only real players. If nobody turns up, you can still choose bots after 30 s."}</span></span>
+            <span class="switch" class:on={playPrefs[prefsFor].bots} aria-hidden="true"><i></i></span>
+          </button>
+        </div>
+      </div>
+    {/if}
   </PrefsSheet>
 {/if}
 
 <style>
+  /* Shown only if a game's code takes a moment to arrive (it fades in late, so a quick load shows nothing). */
+  .loading { min-height: 60dvh; display: grid; place-items: center; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fill); border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite, appear 0.2s 0.3s both; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes appear { from { opacity: 0; } }
+  .link { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
   .join { display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 0.9rem 0.8rem 1.1rem; margin-bottom: 1rem; flex-wrap: wrap; }
   .j-text { flex: 1 1 12rem; display: grid; gap: 0.15rem; min-width: 0; }
   .code { width: 6.5rem; font-family: var(--display); font-size: 1.1rem; font-weight: 650; letter-spacing: 0.25em; text-align: center; }
@@ -196,4 +232,9 @@
   .c-text b { font-weight: 620; }
   .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; transition: border 0.2s var(--spring); }
   .choice.on .radio { border: 7px solid var(--accent); }
+  .switch { flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--line-2); position: relative; transition: background 0.25s; }
+  .switch i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: translate 0.3s var(--spring); }
+  .switch.on { background: var(--accent); }
+  .switch.on i { translate: 18px 0; }
 </style>

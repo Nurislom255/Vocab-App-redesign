@@ -11,6 +11,7 @@
   import GameRules from "../components/GameRules.svelte";
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
+  import { saveSetup } from "../lib/playPrefs.svelte.js";
   import { startGame, joinRoom } from "../lib/cards.svelte.js";
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem("va-cards") || "{}"); } catch { return {}; } })();
@@ -34,12 +35,12 @@
     { id: "blitz", name: "Blitz", icon: "bolt", text: "Nobody throws. Everyone gets the same 4 words at once; the fastest right answer wins most.", meta: "Under a minute · 4 words, 10 s each" },
   ];
   const OPPONENTS = [
-    { id: "random", name: "Random players", icon: "globe", text: "Players at your level. Bots fill empty seats after 10 seconds." },
+    { id: "random", name: "Random players", icon: "globe", text: "Players at your level. Bots take empty seats only if you allow them (gear on Play)." },
     { id: "friends", name: "Friends", icon: "users", text: "Create a room and share its code, or join a friend's room." },
     { id: "bots", name: "Bots", icon: "bot", text: "Three bots that play at your level. Starts right away." },
   ];
 
-  function remember() { localStorage.setItem("va-cards", JSON.stringify({ mode, opponents, ...choice })); }
+  function remember() { saveSetup("cards", { mode, opponents, ...choice }); }
 
   async function start() {
     if (busy) return;

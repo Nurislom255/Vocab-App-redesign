@@ -282,11 +282,6 @@ function buyLibrary(user, subjectId) {
   return getUser(user.id);
 }
 
-function spendCoins(userId, amount) {
-  const res = run("UPDATE users SET coins = coins - ? WHERE id = ? AND coins >= ?", amount, userId, amount);
-  return res.changes === 1;
-}
-
 function addCoins(userId, amount) {
   if (amount) run("UPDATE users SET coins = coins + ? WHERE id = ?", amount, userId);
 }
@@ -324,15 +319,6 @@ function library(user) {
 function isLockedFor(userId, uuid) {
   const w = W.WORDS.get(uuid);
   return !!(w && w.subject && !unlockedIds(userId).includes(w.subject));
-}
-
-function wordCard(userId, uuid) {
-  const locked = isLockedFor(userId, uuid);
-  const c = W.card(uuid, { locked });
-  if (!c) return null;
-  c.saved = savedIn(userId, uuid);
-  c.subjectName = c.subject ? W.SUBJECT_BY_ID.get(c.subject).name : null;
-  return c;
 }
 
 function searchWords(userId, q) {
@@ -462,29 +448,6 @@ function recordAnswer(userId, uuid, correct) {
     streak, today, today, todayCount, userId);
 }
 
-// Flashcards: words that are due first (lowest box first), then words never seen.
-function learnCards(user, subjectId, count = 20) {
-  if (!unlockedIds(user.id).includes(subjectId)) throw new UserError("Unlock this library first.");
-  const subject = W.SUBJECT_BY_ID.get(subjectId);
-  const now = Date.now();
-  const seen = new Map(all("SELECT word_uuid, due_at, box FROM word_stats WHERE user_id = ? AND subject_id = ? AND correct + wrong > 0",
-    user.id, subjectId).map((r) => [r.word_uuid, r]));
-  const due = subject.words.filter((u) => seen.has(u) && seen.get(u).due_at <= now)
-    .sort((a, b) => seen.get(a).box - seen.get(b).box);
-  const fresh = W.shuffle(subject.words.filter((u) => !seen.has(u)));
-  const cards = due.concat(fresh).slice(0, count).map((uuid) => ({ ...W.card(uuid), box: seen.get(uuid)?.box || 0 }));
-  const later = subject.words.filter((u) => seen.has(u) && seen.get(u).due_at > now).length;
-  return { subject: { id: subject.id, name: subject.name }, cards, dueCount: due.length, newCount: fresh.length, laterCount: later };
-}
-
-function reviewCard(user, uuid, knew) {
-  const w = W.WORDS.get(uuid);
-  if (!w || !w.subject || !unlockedIds(user.id).includes(w.subject)) throw new UserError("That card isn't in your libraries.");
-  recordAnswer(user.id, uuid, !!knew);
-  addXP(user.id, knew ? 2 : 1);
-  return one("SELECT box, in_a_row, mastered FROM word_stats WHERE user_id = ? AND word_uuid = ?", user.id, uuid);
-}
-
 // ---------------------------------------------------------------------------
 // Games: results, rating
 // ---------------------------------------------------------------------------
@@ -602,15 +565,6 @@ function leaderboard(tab, userId, limit = 50) {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Card challenge helpers
-// ---------------------------------------------------------------------------
-// Words the player met most recently (Quiz, lessons' words, flashcards, games), newest first.
-function recentWords(userId, limit = 60) {
-  return all("SELECT word_uuid FROM word_stats WHERE user_id = ? AND correct + wrong > 0 ORDER BY last_seen DESC LIMIT ?", userId, limit)
-    .map((r) => r.word_uuid).filter((u) => W.WORDS.has(u));
-}
-
 // Words due for review: answered before, never answered right yet, and their review day has come. Oldest first.
 function dueWords(userId, limit = 10) {
   return all(`SELECT word_uuid FROM word_stats WHERE user_id = ? AND mastered = 0 AND correct + wrong > 0 AND due_at <= ?
@@ -675,7 +629,7 @@ function accuracy(userId) {
 
 module.exports = {
   UserError, cleanName, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
-  unlockedIds, nextPrice, chooseStarter, buyLibrary, spendCoins, addCoins, addXP, library,
-  wordCard, searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer, learnCards, reviewCard,
-  recordGame, personalBest, ratingChanges, recentWords, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
+  unlockedIds, nextPrice, chooseStarter, buyLibrary, addCoins, addXP, library,
+  searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer,
+  recordGame, personalBest, ratingChanges, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
 };

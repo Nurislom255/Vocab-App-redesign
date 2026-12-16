@@ -10,6 +10,7 @@
   import { fly, fade, scale } from "svelte/transition";
   import { backOut, cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import FindingPlayers from "../components/FindingPlayers.svelte";
   import PencilCursor from "../components/PencilCursor.svelte";
   import { go } from "../lib/app.svelte.js";
   import {
@@ -30,9 +31,6 @@
   const tick = () => { now = performance.now(); raf = requestAnimationFrame(tick); };
   const timeLeft = $derived(Math.max(0, matching.deadline - now));
   const secondsLeft = $derived(Math.ceil(timeLeft / 1000));
-  let queueAt = $state(performance.now());
-  $effect(() => { if (matching.queue) queueAt = performance.now(); });
-  const waitLeft = $derived(matching.queue ? Math.max(0, Math.ceil((matching.queue.startsInMs - (now - queueAt)) / 1000)) : 0);
 
   // ---- Picking ----
   let word = $state(null);          // picked word id
@@ -111,7 +109,7 @@
   async function playAgain() {
     const s = setup;
     await leaveMatching();
-    await startMatching(s.opponents, s.opponents === "random" ? null : s.words || room?.words);
+    await startMatching(s.opponents, s.opponents === "random" ? null : s.words || room?.words, s.bots);
   }
   const ordinal = (n) => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
   const tone = (l) => (l ? "lv " + l[0].toLowerCase() : "lv");
@@ -134,20 +132,9 @@
     <div class="center-screen"><div class="spinner"></div></div>
 
   {:else if !room && matching.queue}
-    <!-- Matchmaking -->
-    <div class="center-screen" in:fade>
-      <span class="big-icon"><Icon name="match" size={34} /></span>
-      <h1>Finding players</h1>
-      <p class="muted">Looking for players at your level. The range widens the longer you wait.</p>
-      <div class="found" aria-label="{matching.queue.found} of 4 players">
-        {#each Array(4) as _, i}<span class:on={i < matching.queue.found}>{#if i < matching.queue.found}<Icon name="user" size={16} />{/if}</span>{/each}
-      </div>
-      <p class="muted small">{matching.queue.found} of 4 found · bots fill the empty seats in {waitLeft}s</p>
-      <div class="actions">
-        <button class="btn primary big" onclick={skipWaiting}>Skip<small>{matching.queue.found > 1 ? "start with who's here" : "play against bots"}</small></button>
-        <button class="btn big" onclick={leave}>Cancel</button>
-      </div>
-    </div>
+    <FindingPlayers queue={matching.queue} onstart={skipWaiting} oncancel={leave}>
+      {#snippet art()}<span class="big-icon"><Icon name="match" size={34} /></span>{/snippet}
+    </FindingPlayers>
 
   {:else if !room}
     <div class="center-screen" in:fade>
@@ -339,9 +326,6 @@
   .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fill); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .big-icon { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: color-mix(in srgb, var(--c-green) 15%, transparent); color: var(--c-green); }
-  .found { display: flex; gap: 0.5rem; }
-  .found span { width: 38px; height: 38px; border-radius: 50%; border: 2px dashed var(--line-2); display: grid; place-items: center; transition: all 0.4s var(--spring); }
-  .found span.on { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); transform: scale(1.06); }
 
   /* Friends room */
   .replay-note { max-width: 30rem; padding: 0.55rem 0.9rem; border-radius: 12px; background: var(--fill); color: var(--text-2); text-align: center; }

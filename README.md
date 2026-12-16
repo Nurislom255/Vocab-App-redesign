@@ -14,7 +14,7 @@ Engineering libraries (1,160 words) and the 30,000-word dictionary.
   - **Card challenge:** 4 seats, Classic (throw word cards at each other, with rare power cards) or Blitz.
   - **Matching:** match 10 words to their meanings in 90 s.
   - **Mnemonics:** study 10 or 13 words against the clock, then recall them from their meanings.
-  - The last three can be played against bots, random players at your level (bots fill empty seats after 10 s)
+  - The last three can be played against bots, random players at your level (once a second player is found, a 10 s countdown; bots take empty seats only if every player allows them in Preferences)
     or friends with a room code; Matching and Mnemonics also alone.
 - **Learn:** your major's courses first (picked at sign-up, changeable in Settings), then other majors' courses;
   each course by syllabus week, with lessons (reading, math and code, then a final test with new
@@ -98,7 +98,7 @@ server/db.js            SQLite tables and helpers
 server/players.js       guests and accounts, coins, libraries, saved-word folders, spaced repetition, dashboard, ranks
 server/vocab.js         how well a player knows each word level; words picked at their level
 server/live.js          Server-Sent Events per player and ping measurement
-server/games.js         the Quiz, fair timing
+server/quiz.js          the Quiz, fair timing
 server/rooms.js         what the multiplayer games share: rooms, matchmaking, bots, friends' room codes, rewards
 server/wordsource.js    where a multiplayer game's words come from (general topics or courses)
 server/cards.js         Card challenge (Classic and Blitz)

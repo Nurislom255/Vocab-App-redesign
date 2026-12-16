@@ -9,6 +9,7 @@
   import GameRules from "../components/GameRules.svelte";
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
+  import { saveSetup } from "../lib/playPrefs.svelte.js";
   import { startMnemonics, joinMnemonics } from "../lib/mnemonics.svelte.js";
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem("va-mnemonics") || "{}"); } catch { return {}; } })();
@@ -33,12 +34,12 @@
   ];
   const OPPONENTS = [
     { id: "solo", name: "Alone", icon: "user", text: "Just you and the clock." },
-    { id: "random", name: "Random players", icon: "globe", text: "Players at your level in the same mode. Bots fill empty seats after 10 seconds." },
+    { id: "random", name: "Random players", icon: "globe", text: "Players at your level in the same mode. Bots take empty seats only if you allow them (gear on Play)." },
     { id: "friends", name: "Friends", icon: "users", text: "Create a room and share its code, or join a friend's room." },
     { id: "bots", name: "Bots", icon: "bot", text: "Three bots that play at your level. Starts right away." },
   ];
 
-  function remember() { localStorage.setItem("va-mnemonics", JSON.stringify({ mode, opponents, ...choice })); }
+  function remember() { saveSetup("mnemonics", { mode, opponents, ...choice }); }
 
   async function start() {
     if (busy) return;

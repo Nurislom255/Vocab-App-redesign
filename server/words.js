@@ -113,7 +113,22 @@ function fairDefinition(uuid) {
 //   from: "general" (themes = general-word topics) or "courses" (courses = course ids; the caller checks ownership)
 //   An empty themes/courses list means all of them. pos: a list of parts of speech; empty means all.
 // Words whose every definition gives the word away are left out.
-function quizPool({ from, themes = [], courses = [], difficulty, pos = [] }) {
+// Pools are cached by their filters (the words never change while the server runs), so starting a quiz doesn't
+// re-filter 25,000 words each time and open quizzes share one copy. Callers must not change the returned list.
+const POOLS = new Map();
+function quizPool(filters) {
+  const { from, themes = [], courses = [], difficulty = null, pos = [] } = filters;
+  const key = JSON.stringify([from, [...themes].sort(), [...courses].sort(), difficulty, [...pos].sort()]);
+  let pool = POOLS.get(key);
+  if (!pool) {
+    pool = Object.freeze(filterPool({ from, themes, courses, difficulty, pos }));
+    if (POOLS.size >= 200) POOLS.delete(POOLS.keys().next().value);   // forget the oldest
+    POOLS.set(key, pool);
+  }
+  return pool;
+}
+
+function filterPool({ from, themes, courses, difficulty, pos }) {
   let pool;
   if (from === "courses") pool = courses.flatMap((id) => (SUBJECT_BY_ID.get(id) || { words: [] }).words);
   else pool = themes.length ? themes.flatMap((t) => THEMES.get(t) || []) : GENERAL;
@@ -235,26 +250,6 @@ function search(query, limit = 30) {
   return { exact, similar };
 }
 
-// A multiple-choice question: the word plus wrong options from the same library.
-function makeQuestion(uuid, optionCount = 4) {
-  const answer = WORDS.get(uuid);
-  const pool = answer.subject ? SUBJECT_BY_ID.get(answer.subject).words : [];
-  const seen = new Set([answer.lower, (answer.definitions[0] || "").toLowerCase()]);
-  const options = [uuid];
-  for (const other of shuffle(pool.slice())) {
-    if (options.length >= optionCount) break;
-    const w = WORDS.get(other);
-    if (!seen.has(w.lower)) { seen.add(w.lower); options.push(other); }
-  }
-  return {
-    id: crypto.randomBytes(6).toString("hex"),
-    answer: uuid,
-    definition: answer.definitions[0],
-    subject: answer.subject,
-    options: shuffle(options),
-  };
-}
-
 // Words from the chosen libraries, shuffled, without repeating a word text.
 function pickWords(subjectIds, count) {
   const ids = subjectIds && subjectIds.length ? subjectIds : SUBJECTS.map((s) => s.id);
@@ -281,6 +276,6 @@ function card(uuid, opts = {}) {
 
 module.exports = {
   CURRICULA, placement, majorsOf,
-  SUBJECTS, SUBJECT_BY_ID, WORDS, THEMES, DIFFICULTY, POS, search, makeQuestion, pickWords, card, shuffle, randomInt,
+  SUBJECTS, SUBJECT_BY_ID, WORDS, THEMES, DIFFICULTY, POS, search, pickWords, card, shuffle, randomInt,
   quizPool, questionFrom, fairDefinition,
 };

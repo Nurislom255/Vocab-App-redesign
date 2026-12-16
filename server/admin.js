@@ -201,7 +201,8 @@ function start({ removeFromGames }) {
   const server = http.createServer(async (req, res) => {
     // Only requests addressed to localhost (the SSH tunnel's end) are answered.
     if (!LOCAL.has(hostname(req.headers.host || ""))) { res.writeHead(421, HEADERS); return res.end("Misdirected request"); }
-    const url = new URL(req.url, "http://localhost");
+    let url;
+    try { url = new URL(req.url, "http://localhost"); } catch { res.writeHead(400, HEADERS); return res.end("Bad request"); }
     try {
       if (req.method === "GET" && FILES[url.pathname]) {
         const [file, type] = FILES[url.pathname];

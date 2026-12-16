@@ -1,6 +1,7 @@
 // rooms.js - what every multiplayer game shares (REDESIGN 3.4k-n, 3.5d):
 //   rooms with 4 seats and bots in the empty ones (bots play at the humans' level),
-//   random players (skill-based matchmaking, widening while you wait; bots after 10 s; Skip),
+//   random players (skill-based matchmaking, widening while you wait; REDESIGN 3P.6: a 10 s countdown once a second
+//   player is found, Start now; bots only for players who allow them),
 //   friends (a 4-letter room code; the host picks the words and starts), playing alone,
 //   leaving, closed tabs and forgotten rooms.
 // Each game (cards.js, matching.js) makes a hub with createHub(game) and supplies the game itself:
@@ -23,7 +24,8 @@ const { UserError } = P;
 const SPEED = Math.max(1, Number(process.env.GAME_SPEED) || 1);   // tests run the clocks faster
 const wait = (ms) => Math.round(ms / SPEED);
 const SEATS = 4;
-const QUEUE_WAIT_MS = 10000;                     // then empty seats get bots
+const ALONE_WAIT_MS = 10000;                     // alone with bots allowed: then play against bots (3P.10)
+const COUNTDOWN_MS = 10000;                      // a second player found: more can join until this runs out (3P.6)
 const RANGE_START = 100, RANGE_PER_SECOND = 40;  // matchmaking skill window, widening while you wait
 const PLACE_XP = [40, 30, 20, 10];               // place bonus for games with others
 const BEST_XP = 20;                              // beating your own best score in this game and type
@@ -135,7 +137,7 @@ function createHub(game) {
   // whether it's a replay for them.
   function begin(room) {
     clearTimers(room);
-    if (room.kind !== "solo") addBots(room);
+    if (room.kind !== "solo" && room.bots !== false) addBots(room);
     // Players of different levels: words mostly from the weaker player's range, and points by how hard a word is
     // for whoever answers it (vocab.js). Rooms of one level, and bot or solo games, stay as they were.
     const people = humans(room);
@@ -223,9 +225,11 @@ function createHub(game) {
     return view(room, user.id);
   }
 
-  // ---- Matchmaking (3.4k-m) ----
-  // Skill = rating, nudged by how often the player answers right. The window starts narrow and widens
-  // while they wait; after 10 s the game starts with whoever was found, and bots take the empty seats.
+  // ---- Matchmaking (3.4k, 3P.6, 3P.10, 3P.11) ----
+  // Skill = rating, nudged by how often the player answers right. The window starts narrow and widens while they
+  // wait. Once a second real player is found, a 10 s countdown starts (anyone can Start now) and more can still
+  // join. Alone, a player who allows bots plays against bots after 10 s; one who doesn't keeps waiting (the screen
+  // offers bots after 30 s). Bots take the empty seats only if every player in the game allows them.
   function skillOf(user) {
     return user.rating + Math.round(300 * (P.accuracy(user.id).all - 0.7));
   }
@@ -237,10 +241,10 @@ function createHub(game) {
       .slice(0, SEATS);
   }
 
-  function joinQueue(user, mode) {
+  function joinQueue(user, mode, bots = true) {
     checkMode(mode);
     assertFree(user);
-    queues[mode].push({ id: user.id, name: user.name, skill: skillOf(user), joinedAt: now() });
+    queues[mode].push({ id: user.id, name: user.name, skill: skillOf(user), joinedAt: now(), bots: bots !== false, pairedAt: 0 });
     matchTick(mode);
     return queueStatus(user.id) || { started: true };
   }
@@ -251,16 +255,23 @@ function createHub(game) {
       const e = q.find((x) => x.id === userId);
       if (e) {
         const t = now();
-        return { mode, found: compatible(q, e, t).length, waitedMs: t - e.joinedAt, startsInMs: Math.max(0, e.joinedAt + wait(QUEUE_WAIT_MS) - t) };
+        const found = compatible(q, e, t);
+        const startsAt = found.length >= 2 ? e.pairedAt + wait(COUNTDOWN_MS) : e.bots ? e.joinedAt + wait(ALONE_WAIT_MS) : 0;
+        return {
+          mode, found: found.length, searching: q.length, waitedMs: t - e.joinedAt, bots: e.bots,
+          botSeats: found.every((x) => x.bots),          // whether bots would take the empty seats
+          startsInMs: startsAt ? Math.max(0, startsAt - t) : null,   // null: waiting for a second player
+        };
       }
     }
     return null;
   }
 
-  function startFromQueue(mode, members) {
+  function startFromQueue(mode, members, bots = members.every((m) => m.bots)) {
     const q = queues[mode];
     for (const m of members) q.splice(q.indexOf(m), 1);
     const room = newRoom("random", mode, members[0].id);
+    room.bots = bots;
     for (const m of members) addHuman(room, P.getUser(m.id));
     begin(room);
   }
@@ -271,17 +282,29 @@ function createHub(game) {
     for (const e of [...q].sort((a, b) => a.joinedAt - b.joinedAt)) {
       if (!q.includes(e)) continue;
       const found = compatible(q, e, t);
-      if (found.length >= SEATS || t - e.joinedAt >= wait(QUEUE_WAIT_MS)) startFromQueue(mode, found);
+      if (found.length >= 2) {
+        // The countdown belongs to the group: it started when the first two of them met.
+        const since = Math.min(...found.map((x) => x.pairedAt || t));
+        for (const x of found) x.pairedAt = since;
+        if (found.length >= SEATS || t - since >= wait(COUNTDOWN_MS)) startFromQueue(mode, found);
+      } else {
+        e.pairedAt = 0;                                  // their match left: back to waiting
+        if (e.bots && t - e.joinedAt >= wait(ALONE_WAIT_MS)) startFromQueue(mode, found);
+      }
     }
     for (const e of q) live.send(e.id, game.queueEvent, queueStatus(e.id));
   }
   setInterval(() => { for (const mode of Object.keys(queues)) if (queues[mode].length) matchTick(mode); }, 500).unref();
 
-  // "Skip": start now with whoever was found; with nobody found, against 3 bots.
+  // "Start now" with the players found (bots only if they all allow them), or, alone, "Play with bots instead"
+  // (the player asked for bots, so they come whatever the preference).
   function skipQueue(user) {
     for (const mode of Object.keys(queues)) {
       const e = queues[mode].find((x) => x.id === user.id);
-      if (e) { startFromQueue(mode, compatible(queues[mode], e, now())); return { ok: true }; }
+      if (!e) continue;
+      const found = compatible(queues[mode], e, now());
+      startFromQueue(mode, found, found.length === 1 ? true : undefined);
+      return { ok: true };
     }
     throw new UserError("You're not waiting for a game.");
   }

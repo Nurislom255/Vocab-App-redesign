@@ -1,6 +1,7 @@
 // cards.svelte.js - Card challenge state on the device: the live stream from the server (room updates,
 // matchmaking status, connection pings) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
+import { playPrefs } from "./playPrefs.svelte.js";
 import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
 
 export const cards = $state({
@@ -46,8 +47,9 @@ export function disconnect() {
 
 // Starting a game. opponents: "bots" | "random" | "friends"
 // words: { from: "general" | "courses", ids } for bots and friends; random players always get general words.
-export async function startGame(mode, opponents, words = null) {
-  cards.lastSetup = { mode, opponents, words };
+// bots: whether bots may take empty seats in a game with random players (Preferences, REDESIGN 3P.6).
+export async function startGame(mode, opponents, words = null, bots = playPrefs.cards.bots) {
+  cards.lastSetup = { mode, opponents, words, bots };
   if (opponents === "bots") {
     const r = await attempt("/api/cards/bots", { mode, words });
     if (r) { cards.queue = null; apply(r.room); }
@@ -55,7 +57,7 @@ export async function startGame(mode, opponents, words = null) {
   return !!r;
   }
   if (opponents === "random") {
-    const r = await attempt("/api/cards/queue", { mode });
+    const r = await attempt("/api/cards/queue", { mode, bots });
     if (r && !r.started) { cards.room = null; cards.queue = r; }
     if (r) rememberGame("cards");
   return !!r;

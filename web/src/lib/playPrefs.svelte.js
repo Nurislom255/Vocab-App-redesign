@@ -1,5 +1,6 @@
-// playPrefs.svelte.js - what Play uses for each multiplayer game (REDESIGN 3P.1, 3P.2): the game type, changed in
-// the game's Preferences sheet and remembered on this device. Play always matches with random players on general
+// playPrefs.svelte.js - what Play uses for each multiplayer game (REDESIGN 3P.1, 3P.2, 3P.10): the game type and
+// whether bots may take empty seats (on for a new player), changed in the game's Preferences sheet and remembered
+// on this device. Play always matches with random players on general
 // words, so word choices are not here (they belong to rooms and practice).
 // Stored in the same keys as the setup pages (va-cards, va-mnemonics), so both always agree.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
@@ -23,7 +24,7 @@ export const MODES = {
 function load(game) {
   const s = read(KEYS[game]);
   const modes = MODES[game];
-  return { mode: modes.length ? (modes.some((m) => m.id === s.mode) ? s.mode : modes[0].id) : null };
+  return { mode: modes.length ? (modes.some((m) => m.id === s.mode) ? s.mode : modes[0].id) : null, bots: s.bots !== false };
 }
 
 export const playPrefs = $state({ cards: load("cards"), matching: load("matching"), mnemonics: load("mnemonics") });
@@ -31,9 +32,16 @@ export const playPrefs = $state({ cards: load("cards"), matching: load("matching
 // The setup pages (rooms and practice) also save the game type: Play reads it again when it opens.
 export function reloadPrefs() { for (const g of Object.keys(KEYS)) playPrefs[g] = load(g); }
 
-export function setMode(game, mode) {
-  playPrefs[game].mode = mode;
-  try { localStorage.setItem(KEYS[game], JSON.stringify({ ...read(KEYS[game]), mode })); } catch { /* private mode */ }
+function save(game, change) {
+  Object.assign(playPrefs[game], change);
+  try { localStorage.setItem(KEYS[game], JSON.stringify({ ...read(KEYS[game]), ...change })); } catch { /* private mode */ }
+}
+export const setMode = (game, mode) => save(game, { mode });
+export const setBots = (game, bots) => save(game, { bots });
+
+// The setup pages save their own choices under the same key: this keeps what they don't know about.
+export function saveSetup(game, values) {
+  try { localStorage.setItem(KEYS[game], JSON.stringify({ ...read(KEYS[game]), ...values })); } catch { /* private mode */ }
 }
 
 export const modeName = (game) => (MODES[game].find((m) => m.id === playPrefs[game].mode) || {}).name || "";
