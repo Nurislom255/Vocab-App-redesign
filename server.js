@@ -20,6 +20,7 @@ const R = require("./server/rooms");
 const stats = require("./server/stats");
 const Notices = require("./server/notices");
 const Feedback = require("./server/feedback");
+const Flash = require("./server/flashcards");
 
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -178,6 +179,12 @@ const routes = [
   }],
   ["POST", "/api/lesson/test/submit", true, (u, b) => L.submitTest(u.id, b.id, b.choices, P, u.major)],
   ["GET", "/api/quiz/options", true, (u) => Q.quizOptions(u)],
+  // Flashcards (REDESIGN 5.4): 10 words of a course or a Saved folder; a flip gives a little XP.
+  ["POST", "/api/flashcards", true, (u, b) => Flash.deal(u, { course: b.course, folder: b.folder }, b.skip)],
+  ["POST", "/api/flashcards/flip", true, (u, b) => {
+    limit("flip", u.id, 120, 60 * 1000, "Slow down a little.");
+    return Flash.flip(u, b.uuid);
+  }],
   ["POST", "/api/quiz/start", true, (u, b) => Q.quizStart(u, b)],
   ["POST", "/api/quiz/next", true, (u) => Q.quizNext(u)],
   ["POST", "/api/quiz/hint", true, (u, b) => Q.quizHint(u)],

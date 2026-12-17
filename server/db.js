@@ -180,6 +180,14 @@ db.exec(`
   );
   -- Bug reports and suggestions from the app (server/feedback.js). The sender's name is copied, so a report stays
   -- readable after the player is deleted (user_id becomes NULL then).
+  -- Flashcards: which words already gave their small XP today (flashcards.js); older days are cleared.
+  CREATE TABLE IF NOT EXISTS flashcard_xp (
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_uuid TEXT    NOT NULL,
+    day       TEXT    NOT NULL,
+    PRIMARY KEY (user_id, word_uuid, day)
+  );
+
   CREATE TABLE IF NOT EXISTS feedback (
     id       INTEGER PRIMARY KEY,
     user_id  INTEGER REFERENCES users(id) ON DELETE SET NULL,

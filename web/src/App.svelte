@@ -22,16 +22,18 @@
   import Settings from "./pages/Settings.svelte";
   import Profile from "./pages/Profile.svelte";
   import Saved from "./pages/Saved.svelte";
+  import Flashcards from "./pages/Flashcards.svelte";
 
   boot();
-  const pages = { "": Home, play: Play, learn: Learn, ranks: Ranks, settings: Settings, profile: Profile, saved: Saved };
+  const pages = { "": Home, play: Play, learn: Learn, ranks: Ranks, settings: Settings, profile: Profile, saved: Saved, flashcards: Flashcards };
   const Page = $derived(pages[route.name] || Home);
   // While a quiz is running the navigation steps aside, so nothing competes with the question.
   const focusMode = $derived((route.name === "play" && route.args[0] === "quiz" && route.args[1] === "go")
     || (route.name === "learn" && route.args[2] === "test")
     || (route.name === "play" && route.args[0] === "cards" && route.args[1] === "table")
     || (route.name === "play" && route.args[0] === "matching" && route.args[1] === "board")
-    || (route.name === "play" && route.args[0] === "mnemonics" && route.args[1] === "go"));
+    || (route.name === "play" && route.args[0] === "mnemonics" && route.args[1] === "go")
+    || route.name === "flashcards");
 </script>
 
 {#if !session.ready}

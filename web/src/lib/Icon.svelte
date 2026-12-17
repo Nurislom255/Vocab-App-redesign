@@ -8,7 +8,7 @@
     PlayingCardsFan, Puzzle, Link, Brain, Flame, Star, Target, Eye, EyeOff, Lock, Check, X, ArrowRight, ChevronLeft,
     ChevronRight, Search, Sun, Moon, Monitor, Type, Contrast, LogOut, Sparkles, Globe, Bookmark, Folder, Plus, Pencil,
     Trash2, ChevronDown, WandSparkles, Ellipsis, Clock, Gift, CircleAlert, Smartphone, Copy, KeyRound,
-    MessageSquareWarning, Bug, Send,
+    MessageSquareWarning, Bug, Send, Layers,
   } from "lucide";
 
   let { name, size = 20, stroke = 2 } = $props();
@@ -22,7 +22,7 @@
     sun: Sun, moon: Moon, monitor: Monitor, letter: Type, half: Contrast, door: LogOut, sparkle: Sparkles,
     globe: Globe, bookmark: Bookmark, "bookmark-fill": Bookmark, folder: Folder, plus: Plus, pencil: Pencil,
     trash: Trash2, wand: WandSparkles, more: Ellipsis, clock: Clock, gift: Gift, alert: CircleAlert, phone: Smartphone, copy: Copy, key: KeyRound,
-    feedback: MessageSquareWarning, bug: Bug, send: Send,
+    feedback: MessageSquareWarning, bug: Bug, send: Send, layers: Layers,
   };
   const nodes = $derived(ICONS[name] || []);
   // Callers pass strokes tuned for the old icons (1.8 normal, 2.2-3 bold); Lucide reads best at 2, a little heavier when asked.

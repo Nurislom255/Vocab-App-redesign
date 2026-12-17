@@ -129,6 +129,7 @@
         <h1>{folder?.data?.name || saved.folders?.find((f) => f.id === folderId)?.name || " "}</h1>
         <p class="muted">{words.length} {words.length === 1 ? "word" : "words"}{folderId === saved.defaultId ? " · Save puts new words here" : ""}</p>
       </div>
+      {#if words.length}<a class="btn glass-pill" href={"#/flashcards/folder/" + folderId}><Icon name="layers" size={17} />Flashcards</a>{/if}
     </header>
 
     {#if folder?.error}

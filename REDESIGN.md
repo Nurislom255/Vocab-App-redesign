@@ -15,10 +15,9 @@ The Play redesign (3P) is finished. What's left, in the proposed order:
 2. ~~**Finish the lessons (5.9).**~~ Done 2026-12-17. All 20 Biomedical and Industrial Engineering courses have
    lessons, one per syllabus week (midterm and presentation weeks skipped): 13–14 per course, all passing
    `scripts/check-lessons.js`.
-3. **Study mode (3.18).** Learning without a test clock, up to 10 words. Still open (3.18a): where it lives, whether
-   the player picks the count, the test format, rewards.
-4. **Flashcards (5.4).** A theory review next to each course's Quiz. Open: what a card shows, and how it fits with
-   study mode (3.18), which is close to it.
+3. ~~**Study mode (3.18).**~~ Skipped 2026-12-17: the user decided not to build it.
+4. ~~**Flashcards (5.4).**~~ Done 2026-12-17 (replaces study mode, which was skipped). A Flashcards button next to
+   "Quiz this course" on every course page and in every Saved folder.
 5. **Profile, the rest of 3.16 and 3.14.** Level from XP, badges, a profile picture, effects. Open (3.14a): which
    cosmetics exist and their prices.
 
@@ -403,7 +402,7 @@ lesson tests, so it can't be used to look up answers.
 | 3.16 | Profile page: username, email, password reset, profile picture, badges, effects, XP, level, and an estimated vocabulary size / band (e.g. "knows ~5,000 words", beginner / intermediate / advanced) based on past performance | Decided |
 | 3.16a | No email server: password reset uses a recovery code shown once at sign-up (the user saves it) | Done (2026-12-17). Decided with the user: accounts made before codes existed get **Settings → Make a new recovery code** (asks the password; a new code cancels the old one) and a one-time note on Home; using a code ("Forgot password?" on sign-in: username + code + new password) **uses it up**: a new code is shown once and every other device is signed out. Codes are 12 letters and digits (XXXX-XXXX-XXXX, no 0/O or 1/I/L), typed in any case with or without dashes; only a hash is stored. Tries are limited like sign-in |
 | 3.18 | New mode for learning, not testing: study up to 10 words (strict maximum), then test yourself, with no time pressure | Decided |
-| 3.18a | Where it lives (Learn or Play), whether the player picks the count (up to 10), test format, rewards | Open |
+| 3.18a | Where it lives (Learn or Play), whether the player picks the count (up to 10), test format, rewards | Skipped (2026-12-17): the user decided not to build study mode |
 | 3.17 | All game scores use bigger numbers: steps of 10 (10, 20, 30), with 5s and similar for powers, bonuses and penalties. Card challenge and Blitz become 30 / 20 / 10 | Decided |
 
 ### 3P. Play area redesign (agreed 2026-12-10; all steps done 2026-12-17)
@@ -481,7 +480,8 @@ seats" part of 3.4n and 3.5d.
 | 5.3b | Final tests can't be passed by memorizing: problems get new numbers on every attempt (templates with a "Given:" line, 4–8 per lesson, all used every time); theory questions come from a pool at least twice the number drawn. Answers and explanations stay visible after each attempt | Decided |
 | 5.3c | Problem template format (server/template.js): `Given: a = 2..6; b = -5..5 not 0; c = one of 1, 2, 5; d = a*b`, optional `Require:` lines, `[[formula]]` fill-ins in the question, options and Why (`[[+x]]` writes the sign). Formulas use a small safe parser (no code runs from lesson files). `pnpm check:lessons` draws every problem 400 times and fails on equal options, NaN, or math that doesn't render; `--show` prints sample draws | Decided |
 | 5.3d | Fairness: every final-test question (problems and theory) must be answerable from that lesson alone, plus earlier lessons of the same course. Nothing from later topics or other lessons. If a test needs a fact, the lesson must teach it, and only if that fact belongs to the lesson's own syllabus topic; otherwise the question goes | Decided |
-| 5.4 | Also: Quiz (problems) and Flashcards (theory), each with a short description so users know which to pick | Decided |
+| 5.4 | Also: Quiz (problems) and Flashcards (theory), each with a short description so users know which to pick | Done |
+| 5.4a | Flashcards (agreed 2026-12-17): on each course page (next to Quiz this course, with one line telling them apart) and each Saved folder. Rounds of 10 cards (fewer if smaller), words not mastered first, Next 10 brings words not shown yet, then starts over. Front: the word. Back: part of speech, level, meaning, an example, and "Read the lesson" when the course has a lesson for the word. Just flip and browse (tap / Space flips, arrows or a swipe move), no sorting. Small XP: 5 XP the first time a dealt card is flipped, once per word a day, at most 50 XP a day (defaults, easy to change) | Done |
 | 5.5 | Lesson content is written ahead of time by Claude into project files, then reviewed by the team. One course at a time, flexible template, automatic checks. A pilot batch is reviewed before the rest | Decided |
 | 5.5a | Users plugging in their own Google AI Studio key: not now, possible later | Decided (later) |
 | 5.7 | Math notation is written in LaTeX in the lesson files and rendered in the app (KaTeX) | Decided |

@@ -58,7 +58,10 @@
       <div class="card empty">
         <span class="tile t-blue"><Icon name="book" size={22} /></span>
         <p><b>No lessons here yet.</b><br /><span class="muted">Lessons for this course are being written. Meanwhile, practice its words with a Quiz.</span></p>
-        <button class="btn primary" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
+        <div class="practice">
+          <button class="btn primary" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
+          <a class="btn" href={"#/flashcards/course/" + id}><Icon name="layers" size={15} />Flashcards</a>
+        </div>
       </div>
     {:else}
       <p class="muted small how">A lesson is finished when you pass its final test ({all[0].testSize} questions).</p>
@@ -83,7 +86,11 @@
           {/each}
       {/each}
       </div>
-      <button class="btn glass-pill quiz" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
+      <div class="practice quiz">
+        <button class="btn glass-pill" onclick={quiz}><Icon name="quiz" size={15} />Quiz this course</button>
+        <a class="btn glass-pill" href={"#/flashcards/course/" + id}><Icon name="layers" size={15} />Flashcards</a>
+      </div>
+      <p class="muted small how">Quiz tests you on the course's words. Flashcards let you flip through them at your own pace.</p>
     {/if}
   {/if}
 </div>
@@ -105,6 +112,8 @@
   .done { flex: none; font-weight: 600; color: var(--good-ink); margin-right: 0.3rem; }
   .empty { display: grid; justify-items: center; text-align: center; gap: 0.9rem; padding: 2rem 1.4rem; }
   .quiz { margin-top: 1.4rem; }
+  .practice { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .practice + .how { margin-top: 0.6rem; }
   .major { display: grid; gap: 1rem; padding: 1.3rem 1.4rem; }
   .major p { margin: 0; }
   .majors { display: flex; flex-wrap: wrap; gap: 0.6rem; }
