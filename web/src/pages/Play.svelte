@@ -1,6 +1,7 @@
 <!-- Play.svelte - Play (REDESIGN 3P): Join friends with any game's code, then the games, each with one Play button
      that starts at once with the saved preferences (random players for the multiplayer games, the saved settings
-     for the Quiz) and a gear for Preferences. Rooms and practice open the games' setup pages for now (3P.4, 3P.5).
+     for the Quiz) and a gear for Preferences. Create a room asks for the game, then opens the room (3P.4); playing
+     alone or with bots opens the games' setup pages for now (3P.5).
      #/play            -> Play
      #/play/quiz       -> Quiz setup
      #/play/quiz/go    -> Quiz with the last (or default) settings
@@ -26,6 +27,7 @@
   import { joinMatching, startMatching } from "../lib/matching.svelte.js";
   import { joinMnemonics, startMnemonics } from "../lib/mnemonics.svelte.js";
   import { playPrefs, MODES, setMode, setBots, modeName, reloadPrefs } from "../lib/playPrefs.svelte.js";
+  import { ROOM_GAMES, createRoom } from "../lib/friendsRoom.js";
 
   let { args = [] } = $props();
 
@@ -95,6 +97,14 @@
     mnemonics: [joinMnemonics, "#/play/mnemonics/go"],
   };
   let code = $state(""), joining = $state(false), joinError = $state("");
+
+  // Create a room (3P.4): pick the game, then the room opens with no bots; the host changes the rest there.
+  let roomOpen = $state(false), creating = $state(null);
+  async function create(game) {
+    if (creating) return;
+    creating = game;
+    try { await createRoom(game); } finally { creating = null; }
+  }
   async function join(e) {
     e.preventDefault();
     if (joining) return;
@@ -158,9 +168,24 @@
       {/each}
     </div>
 
-    <p class="more small muted">Create a room for friends, or play alone or with bots:
+    <button class="create" onclick={() => (roomOpen = true)}><Icon name="plus" size={18} stroke={2.2} />Create a room</button>
+    <p class="more small muted">Play alone or with bots:
       <a href="#/play/cards">Card challenge</a> · <a href="#/play/matching">Matching</a> · <a href="#/play/mnemonics">Mnemonics</a></p>
   </div>
+
+  <PrefsSheet bind:open={roomOpen} title="Create a room" closeLabel="Cancel"
+    note="Pick a game. Friends join with the room's code, and you can change the game, words and bots in the room.">
+    <div class="group">
+      {#each ROOM_GAMES as g (g.id)}
+        {@const tint = GAMES.find((x) => x.id === g.id).tint}
+        <button class="g-row pick" onclick={() => create(g.id)} disabled={!!creating}>
+          <span class="tile t-{tint}"><Icon name={g.icon} size={22} /></span>
+          <span class="c-text"><b>{g.name}</b><span class="muted small">{g.modes.length ? modeName(g.id) : "10 pairs"}</span></span>
+          {#if creating === g.id}<span class="muted small">Opening…</span>{:else}<span class="go"><Icon name="chevron" size={18} /></span>{/if}
+        </button>
+      {/each}
+    </div>
+  </PrefsSheet>
 
   <PrefsSheet bind:open={prefsOpen} title={prefsGame?.name || ""}
     note={(prefsFor === "matching" ? "Always 10 pairs in 90 seconds. " : "") + "Play matches you with random players on general words. Saved for next time."}>
@@ -224,7 +249,12 @@
   .gear:hover { color: var(--accent); background: var(--accent-soft); }
   .gear:active { transform: scale(0.9); }
   .play { flex: none; padding: 0.55rem 1.15rem; min-width: 4.6rem; justify-content: center; }
-  .more { margin: 1rem 0.4rem 0; line-height: 1.7; }
+  .create { display: inline-flex; align-items: center; gap: 0.45rem; margin: 1.1rem 0.2rem 0; padding: 0.45rem 0.3rem; border: 0;
+    background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .create:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .pick { gap: 0.9rem; }
+  .go { display: grid; color: var(--text-3); }
+  .more { margin: 0.3rem 0.4rem 0; line-height: 1.7; }
   .more a { color: var(--accent); font-weight: 560; }
   .first { margin-top: 0; }
   .choice { gap: 0.9rem; }

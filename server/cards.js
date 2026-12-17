@@ -389,5 +389,5 @@ function answer(user, choice, deviceMs, fairTime) {
 module.exports = {
   MODES, POWERS, sources: hub.sources, playBots: hub.playBots, joinQueue: hub.joinQueue, skipQueue: hub.skipQueue,
   leaveQueue: hub.leaveQueue, queueStatus: hub.queueStatus, createRoom: hub.createRoom, joinRoom: hub.joinRoom,
-  setMode: hub.setMode, startRoom: hub.startRoom, again: hub.again, leave: hub.leave, current: hub.current, throwCard, answer,
+  setRoom: hub.setRoom, startRoom: hub.startRoom, again: hub.again, leave: hub.leave, current: hub.current, throwCard, answer,
 };

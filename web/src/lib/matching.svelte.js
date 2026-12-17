@@ -2,6 +2,7 @@
 // matchmaking status) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 import { playPrefs } from "./playPrefs.svelte.js";
+import { followRoom } from "./friendsRoom.js";
 import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
 
 export const matching = $state({
@@ -29,7 +30,7 @@ function apply(room) {
 export async function connect() {
   if (!stream && session.token) {
     stream = new EventSource("/api/stream?token=" + encodeURIComponent(session.token));
-    stream.addEventListener("matching", (e) => apply(JSON.parse(e.data)));
+    stream.addEventListener("matching", (e) => { const d = JSON.parse(e.data); if (!followRoom(d)) apply(d); });
     stream.addEventListener("matchingQueue", (e) => { matching.queue = JSON.parse(e.data); });
     stream.addEventListener("ping", (e) => { api("/api/pong", { id: JSON.parse(e.data).id }).catch(() => {}); });
   }

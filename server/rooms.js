@@ -2,7 +2,8 @@
 //   rooms with 4 seats and bots in the empty ones (bots play at the humans' level),
 //   random players (skill-based matchmaking, widening while you wait; REDESIGN 3P.6: a 10 s countdown once a second
 //   player is found, Start now; bots only for players who allow them),
-//   friends (a 4-letter room code; the host picks the words and starts), playing alone,
+//   friends (a 4-letter room code; REDESIGN 3P.4: the host picks the game, game type, words and whether bots take
+//   the empty seats, off at first, and starts; switching the game moves the room to that game's hub), playing alone,
 //   leaving, closed tabs and forgotten rooms.
 // Each game (cards.js, matching.js) makes a hub with createHub(game) and supplies the game itself:
 //   game.event / game.queueEvent  stream event names        game.modes          { id: { name } }
@@ -53,9 +54,9 @@ function createHub(game) {
     return code;
   }
 
-  function newRoom(kind, mode, hostId) {
+  function newRoom(kind, mode, hostId, code = makeCode()) {
     const room = {
-      code: makeCode(), kind, mode, hostId, phase: "lobby", seq: 0, players: [], words: S.GENERAL_SOURCE,
+      code, kind, mode, hostId, phase: "lobby", seq: 0, players: [], words: S.GENERAL_SOURCE,
       timer: null, botTimers: [], deadline: 0, timerMs: 0, log: [], results: null, lastActive: now(),
       ...(game.roomFields ? game.roomFields() : {}),
     };
@@ -126,6 +127,8 @@ function createHub(game) {
     const v = game.view(room, viewerId);
     v.words = { from: room.words.from, ids: room.words.ids, label: S.sourceLabel(room.words) };
     v.levelAdjusted = !!room.scaled;
+    v.game = game.id;
+    v.bots = room.kind === "friends" ? room.bots === true : room.bots !== false;
     if (v.replay === undefined) {
       const me = byId(room, viewerId);
       v.replay = room.kind === "random" ? false : room.phase === "lobby" ? S.isReplay(viewerId, room.words, game.need[room.mode]) : !!(me && me.replay);
@@ -317,12 +320,13 @@ function createHub(game) {
   }
 
   // ---- Friends ----
-  function createRoom(user, mode, words) {
+  function createRoom(user, mode, words, bots = false) {
     checkMode(mode);
     const src = S.checkSource(user, words);
     assertFree(user);
     const room = newRoom("friends", mode, user.id);
     room.words = src;
+    room.bots = bots === true;
     addHuman(room, user);
     log(room, user.name + " opened the room.");
     broadcast(room);
@@ -350,17 +354,48 @@ function createHub(game) {
     return room;
   }
 
-  function setMode(user, mode) {
+  function hostRoom(user) {
     const room = myRoom(user);
-    if (room.hostId !== user.id || room.phase !== "lobby") throw new UserError("Only the host can change the game before it starts.");
-    room.mode = checkMode(mode);
+    if (room.kind !== "friends" || room.hostId !== user.id || room.phase !== "lobby") throw new UserError("Only the host can change the room before the game starts.");
+    return room;
+  }
+
+  // The host changes the room while friends join (3P.4): any of game type, words and bots. Checked before anything
+  // changes, so a bad value changes nothing.
+  function setRoom(user, changes = {}) {
+    const room = hostRoom(user);
+    const mode = changes.mode !== undefined ? checkMode(changes.mode) : room.mode;
+    const words = changes.words !== undefined ? S.checkSource(user, changes.words) : room.words;
+    room.mode = mode;
+    room.words = words;
+    if (changes.bots !== undefined) room.bots = changes.bots === true;
     broadcast(room);
+    return view(room, user.id);
+  }
+
+  // Switching the game: the room (code, people, host, words, bots) leaves this hub for the other game's.
+  function detach(user) {
+    const room = hostRoom(user);
+    clearTimers(room);
+    rooms.delete(room.code);
+    for (const p of room.players) if (roomOf.get(p.id) === room.code) roomOf.delete(p.id);
+    return room;
+  }
+  function adopt(old, mode) {
+    const room = newRoom("friends", checkMode(mode), old.hostId, old.code);
+    room.words = old.words;
+    room.bots = old.bots;
+    for (const p of old.players) if (!p.bot) addHuman(room, p);
+    log(room, "Switched to " + game.name + ".");
+    broadcast(room);
+    return room;
   }
 
   function startRoom(user) {
     const room = myRoom(user);
     if (room.hostId !== user.id) throw new UserError("Only the host can start the game.");
     if (room.phase !== "lobby") throw new UserError("The game has already started.");
+    if (room.kind === "friends" && !room.bots && humans(room).length < 2) throw new UserError("Wait for a friend to join, or let bots take the empty seats.");
     begin(room);
   }
 
@@ -427,12 +462,13 @@ function createHub(game) {
   }, 60000).unref();
 
   const hub = {
-    gameId: game.id, gameName: game.name, rooms, release,
+    gameId: game.id, gameName: game.name, event: game.event, modes: Object.keys(game.modes), rooms, release,
     // for the game
     humans, active, byId, log, clearTimers, after, botAfter, broadcast, myRoom, finish,
     // for the routes
     sources: (user) => S.sources(user, game.need),
-    playBots, playSolo, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setMode, startRoom, again, leave, current,
+    playBots, playSolo, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setRoom, startRoom, again, leave, current,
+    detach, adopt, view,
   };
   hubs.push(hub);
   return hub;
@@ -448,4 +484,18 @@ function findRoom(codeIn) {
   return { game: hub.gameId, gameName: hub.gameName, code };
 }
 
-module.exports = { createHub, findRoom, wait, between, rand, group, now, SEATS, SPEED };
+// The host of a friends room switches it to another game (3P.4). Everyone in it is told where the room went (each
+// game's screen follows it there), then the other game's hub broadcasts the room as usual.
+function moveRoom(user, fromGame, toGame, mode) {
+  const from = hubs.find((h) => h.gameId === fromGame);
+  const to = hubs.find((h) => h.gameId === toGame);
+  if (!from || !to) throw new UserError("Pick one of the games.");
+  if (!to.modes.includes(mode)) mode = to.modes[0];    // the host's game type for that game, else its first
+  if (from === to) return from.setRoom(user, { mode });
+  const old = from.detach(user);
+  const room = to.adopt(old, mode);
+  for (const p of old.players) if (!p.bot) live.send(p.id, from.event, { movedTo: to.gameId, code: room.code });
+  return to.view(room, user.id);
+}
+
+module.exports = { createHub, findRoom, moveRoom, wait, between, rand, group, now, SEATS, SPEED };

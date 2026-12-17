@@ -281,7 +281,7 @@ function answerQuestion(user, body, fairTime) {
 
 module.exports = {
   MODES, sources: hub.sources, playSolo: hub.playSolo, playBots: hub.playBots, joinQueue: hub.joinQueue,
-  skipQueue: hub.skipQueue, leaveQueue: hub.leaveQueue, queueStatus: hub.queueStatus, createRoom: hub.createRoom,
+  skipQueue: hub.skipQueue, leaveQueue: hub.leaveQueue, queueStatus: hub.queueStatus, createRoom: hub.createRoom, setRoom: hub.setRoom,
   joinRoom: hub.joinRoom, startRoom: hub.startRoom, again: hub.again, leave: hub.leave, current: hub.current,
   ready, answerQuestion,
 };

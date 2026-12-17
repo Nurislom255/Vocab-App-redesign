@@ -1,5 +1,5 @@
 <!-- PrefsSheet.svelte - a game's Preferences on Play (REDESIGN 3P.2): the choices a player changes rarely, saved
-     as soon as they're picked. A sheet from the bottom on phones, a panel in the middle on wider screens (like the
+     as soon as they're picked. Also the game picker of Create a room (3P.4). A sheet from the bottom on phones, a panel in the middle on wider screens (like the
      rules sheet). Closes with Done, Escape or a tap outside it; focus goes back to the button that opened it.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
@@ -7,7 +7,7 @@
   import { fade, fly } from "svelte/transition";
   import { backOut, cubicOut } from "svelte/easing";
 
-  let { open = $bindable(false), title, note = "", rules, children } = $props();
+  let { open = $bindable(false), title, note = "", closeLabel = "Done", rules, children } = $props();
   let narrow = $state(false);
   let sheet = $state();
   let opener = null;
@@ -49,7 +49,7 @@
     <div class="head">
       <h2 id="prefs-title">{title}</h2>
       {#if rules}{@render rules()}{/if}
-      <button class="done" onclick={close}>Done</button>
+      <button class="done" onclick={close}>{closeLabel}</button>
     </div>
     {#if note}<p class="muted small note">{note}</p>{/if}
     <div class="body">{@render children()}</div>

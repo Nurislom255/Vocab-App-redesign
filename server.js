@@ -172,10 +172,18 @@ const routes = [
   ["POST", "/api/cards/bots", true, (u, b) => ({ room: C.playBots(u, b.mode, b.words) })],
   ["POST", "/api/cards/queue", true, (u, b) => C.joinQueue(u, b.mode, b.bots !== false)],
   ["POST", "/api/cards/skip", true, (u) => C.skipQueue(u)],
-  ["POST", "/api/cards/create", true, (u, b) => ({ room: C.createRoom(u, b.mode, b.words) })],
+  ["POST", "/api/cards/create", true, (u, b) => ({ room: C.createRoom(u, b.mode, b.words, b.bots === true) })],
   ["GET", "/api/rooms/find", true, (u, b, url) => R.findRoom(url.searchParams.get("code"))],
+  // The host changes their friends room (3P.4): { game, mode, words, bots }, any of them. A new game moves the room.
+  ["POST", "/api/rooms/settings", true, (u, b) => {
+    const at = [["cards", C], ["matching", M], ["mnemonics", N]].find(([, g]) => g.current(u));
+    if (!at) throw new P.UserError("You're not in a room.");
+    if (b.game && b.game !== at[0]) return { room: R.moveRoom(u, at[0], String(b.game), b.mode) };
+    const changes = {};
+    for (const k of ["mode", "words", "bots"]) if (b[k] !== undefined) changes[k] = b[k];
+    return { room: at[1].setRoom(u, changes) };
+  }],
   ["POST", "/api/cards/join", true, (u, b) => ({ room: C.joinRoom(u, b.code) })],
-  ["POST", "/api/cards/mode", true, (u, b) => { C.setMode(u, b.mode); return { ok: true }; }],
   ["POST", "/api/cards/start", true, (u) => { C.startRoom(u); return { ok: true }; }],
   ["POST", "/api/cards/again", true, (u) => { C.again(u); return { ok: true }; }],
   ["POST", "/api/cards/leave", true, (u) => { C.leave(u); return { ok: true }; }],
@@ -187,7 +195,7 @@ const routes = [
   ["POST", "/api/matching/bots", true, (u, b) => ({ room: M.playBots(u, "standard", b.words) })],
   ["POST", "/api/matching/queue", true, (u, b) => M.joinQueue(u, "standard", b.bots !== false)],
   ["POST", "/api/matching/skip", true, (u) => M.skipQueue(u)],
-  ["POST", "/api/matching/create", true, (u, b) => ({ room: M.createRoom(u, "standard", b.words) })],
+  ["POST", "/api/matching/create", true, (u, b) => ({ room: M.createRoom(u, "standard", b.words, b.bots === true) })],
   ["POST", "/api/matching/join", true, (u, b) => ({ room: M.joinRoom(u, b.code) })],
   ["POST", "/api/matching/start", true, (u) => { M.startRoom(u); return { ok: true }; }],
   ["POST", "/api/matching/again", true, (u) => { M.again(u); return { ok: true }; }],
@@ -200,7 +208,7 @@ const routes = [
   ["POST", "/api/mnemonics/bots", true, (u, b) => ({ room: N.playBots(u, mnemoMode(b), b.words) })],
   ["POST", "/api/mnemonics/queue", true, (u, b) => N.joinQueue(u, mnemoMode(b), b.bots !== false)],
   ["POST", "/api/mnemonics/skip", true, (u) => N.skipQueue(u)],
-  ["POST", "/api/mnemonics/create", true, (u, b) => ({ room: N.createRoom(u, mnemoMode(b), b.words) })],
+  ["POST", "/api/mnemonics/create", true, (u, b) => ({ room: N.createRoom(u, mnemoMode(b), b.words, b.bots === true) })],
   ["POST", "/api/mnemonics/join", true, (u, b) => ({ room: N.joinRoom(u, b.code) })],
   ["POST", "/api/mnemonics/start", true, (u) => { N.startRoom(u); return { ok: true }; }],
   ["POST", "/api/mnemonics/again", true, (u) => { N.again(u); return { ok: true }; }],

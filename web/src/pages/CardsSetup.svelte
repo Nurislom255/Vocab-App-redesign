@@ -1,5 +1,5 @@
 <!-- CardsSetup.svelte - Card challenge setup, step by step (REDESIGN 3.1): the game (Classic or Blitz),
-     then who to play with (random players, friends with a room code, or bots), then, for bots and friends, where
+     then who to play with (random players or bots; friends rooms come from Create a room on Play), then, for bots, where
      the words come from (general topics or your courses, like the Quiz). Random games always use general words.
      Each topic and course shows how many of its words you have mastered; a pick with almost everything mastered
      can still be played, but gives no coins or XP (REDESIGN 3.4b).
@@ -12,17 +12,16 @@
   import WordSourcePicker from "../components/WordSourcePicker.svelte";
   import { go } from "../lib/app.svelte.js";
   import { saveSetup } from "../lib/playPrefs.svelte.js";
-  import { startGame, joinRoom } from "../lib/cards.svelte.js";
+  import { startGame } from "../lib/cards.svelte.js";
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem("va-cards") || "{}"); } catch { return {}; } })();
   let mode = $state(saved.mode === "blitz" ? "blitz" : "classic");
-  let opponents = $state(["random", "friends", "bots"].includes(saved.opponents) ? saved.opponents : "random");
+  let opponents = $state(["random", "bots"].includes(saved.opponents) ? saved.opponents : "random");
   let choice = $state({
     from: saved.from === "courses" ? "courses" : "general",
     themes: Array.isArray(saved.themes) ? saved.themes : [],
     courses: Array.isArray(saved.courses) ? saved.courses : [],
   });
-  let code = $state("");
   let pickedLabel = $state("");
   let pickedReplay = $state(false);
   const pickWords = $derived(opponents !== "random");
@@ -36,7 +35,6 @@
   ];
   const OPPONENTS = [
     { id: "random", name: "Random players", icon: "globe", text: "Players at your level. Bots take empty seats only if you allow them (gear on Play)." },
-    { id: "friends", name: "Friends", icon: "users", text: "Create a room and share its code, or join a friend's room." },
     { id: "bots", name: "Bots", icon: "bot", text: "Three bots that play at your level. Starts right away." },
   ];
 
@@ -47,14 +45,6 @@
     busy = true; remember();
     const words = pickWords ? { from: choice.from, ids: choice.from === "courses" ? choice.courses : choice.themes } : null;
     const ok = await startGame(mode, opponents, words);
-    busy = false;
-    if (ok) go("#/play/cards/table");
-  }
-  async function join(e) {
-    e.preventDefault();
-    if (busy || code.trim().length !== 4) return;
-    busy = true;
-    const ok = await joinRoom(code.trim().toUpperCase());
     busy = false;
     if (ok) go("#/play/cards/table");
   }
@@ -90,21 +80,9 @@
     {/each}
   </div>
 
-  {#if opponents === "friends"}
-    <form class="join card" onsubmit={join} in:fly={{ y: 10, duration: 300 }}>
-      <label class="label" for="code">Have a code? Join a friend's room</label>
-      <div class="row">
-        <input id="code" class="field code" bind:value={code} maxlength="4" placeholder="ABCD" autocomplete="off"
-          oninput={() => (code = code.toUpperCase().replace(/[^A-Z]/g, ""))} />
-        <button class="btn" disabled={code.length !== 4 || busy}>Join</button>
-      </div>
-    </form>
-  {/if}
-
   <h3 class="section-title">Words from</h3>
   {#if pickWords}
-    <WordSourcePicker path="/api/cards/sources" {mode} bind:choice bind:label={pickedLabel} bind:replay={pickedReplay} onchange={remember}
-      note={opponents === "friends" ? "Everyone in the room plays with these words." : ""} />
+    <WordSourcePicker path="/api/cards/sources" {mode} bind:choice bind:label={pickedLabel} bind:replay={pickedReplay} onchange={remember} />
   {:else}
     <p class="muted small fixed">General words for everyone, so you can be matched with anyone.</p>
   {/if}
@@ -112,7 +90,7 @@
   <div class="startbar glass">
     <span class="sum">{mode === "classic" ? "Classic" : "Blitz"} · {OPPONENTS.find((o) => o.id === opponents).name} · {wordsLabel}{replay ? " · no coins" : ""}</span>
     <button class="btn primary big" onclick={start} disabled={busy}>
-      {opponents === "friends" ? "Create a room" : opponents === "random" ? "Find players" : "Start"}<Icon name="arrow" size={18} stroke={2.2} />
+      {opponents === "random" ? "Find players" : "Start"}<Icon name="arrow" size={18} stroke={2.2} />
     </button>
   </div>
 </div>
@@ -125,8 +103,6 @@
   .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; transition: border 0.2s var(--spring); }
   .choice.on .radio { border: 7px solid var(--accent); }
   .fixed { margin: 0 0.2rem; }
-  .join { margin-top: 0.8rem; padding: 1rem 1.1rem; }
-  .code { width: 8rem; font-family: var(--display); font-size: 1.2rem; font-weight: 650; letter-spacing: 0.25em; text-transform: uppercase; }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
     border-radius: var(--r-lg);

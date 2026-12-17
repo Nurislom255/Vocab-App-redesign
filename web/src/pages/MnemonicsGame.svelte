@@ -11,6 +11,7 @@
   import { backOut, cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
   import FindingPlayers from "../components/FindingPlayers.svelte";
+  import FriendsRoom from "../components/FriendsRoom.svelte";
   import { go } from "../lib/app.svelte.js";
   import {
     mnemonics, connect, disconnect, startMnemonics, leaveMnemonics, skipWaiting, startRoom, playAgainTogether,
@@ -145,34 +146,7 @@
     </div>
 
   {:else if room.phase === "lobby"}
-    <!-- Friends room -->
-    <div class="lobby" in:fade>
-      <button class="close" onclick={leave} aria-label="Leave the room"><Icon name="x" size={20} stroke={2.2} /></button>
-      <p class="muted small">Room code · {room.modeName}</p>
-      <h1 class="code">{room.code}</h1>
-      <p class="muted">Friends enter this code in Play → Join friends.</p>
-      <div class="seats">
-        {#each Array(4) as _, i}
-          {@const p = room.players[i]}
-          <div class="seat-row card" class:empty={!p}>
-            {#if p}
-              <span class="avatar" class:me={p.id === meId}>{p.name[0]}</span>
-              <span class="grow">{p.id === meId ? p.name + " (you)" : p.name}</span>
-              {#if p.id === room.hostId}<span class="pill">Host</span>{/if}
-            {:else}
-              <span class="avatar ghost"><Icon name="bot" size={14} /></span><span class="grow muted">Open seat · a bot plays here if nobody joins</span>
-            {/if}
-          </div>
-        {/each}
-      </div>
-      <p class="muted small">{room.modeName} · {room.total} words · Words: {room.words.label}</p>
-      {#if room.hostId === meId}
-        <button class="btn primary big" onclick={startRoom}>Start<Icon name="arrow" size={18} stroke={2.2} /></button>
-      {:else}
-        <p class="muted">Waiting for the host to start…</p>
-      {/if}
-      {#if room.replay}<p class="replay-note small">You've mastered almost all of these words, so this game gives you no coins or XP.</p>{/if}
-    </div>
+    <FriendsRoom {room} {meId} onstart={startRoom} onleave={leave} />
 
   {:else if room.phase === "ended"}
     <!-- Results -->
@@ -359,15 +333,8 @@
 
   /* Friends room */
   .replay-note { max-width: 30rem; padding: 0.55rem 0.9rem; border-radius: 12px; background: var(--fill); color: var(--text-2); text-align: center; }
-  .lobby { max-width: 460px; margin: 0 auto; padding: 3rem 0 2rem; display: grid; justify-items: center; text-align: center; gap: 0.7rem; position: relative; }
-  .lobby .close { position: absolute; left: 0; top: 1rem; }
-  .code { font-size: 3.6rem; letter-spacing: 0.25em; margin-right: -0.25em; font-variant-numeric: tabular-nums; }
-  .seats { display: grid; gap: 0.5rem; width: 100%; margin: 0.6rem 0; }
-  .seat-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem; text-align: left; }
-  .seat-row.empty { background: transparent; box-shadow: none; outline: 1.5px dashed var(--line-2); outline-offset: -1.5px; }
   .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--text); display: grid; place-items: center; font-weight: 650; font-size: 0.85rem; position: relative; flex: none; }
   .avatar.me { background: var(--accent); color: #fff; }
-  .avatar.ghost { color: var(--text-3); }
 
   /* Results */
   .results { max-width: 600px; margin: 0 auto; padding: 2.5rem 0 1rem; display: grid; justify-items: center; text-align: center; gap: 0.8rem; }
@@ -496,8 +463,7 @@
     .q-def { font-size: 1.05rem; padding: 1.1rem; min-height: 5.5rem; }
     .opts { grid-template-columns: 1fr; }
     .opt { min-height: 52px; font-size: 1.08rem; }
-    .code { font-size: 2.8rem; }
-  }
+    }
   .best-note { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0.6rem 0 0; font-weight: 600; color: var(--accent); }
   .level-note { text-align: center; margin: 0.4rem 0 0; }
 </style>

@@ -15,7 +15,8 @@ Engineering libraries (1,160 words) and the 30,000-word dictionary.
   - **Matching:** match 10 words to their meanings in 90 s.
   - **Mnemonics:** study 10 or 13 words against the clock, then recall them from their meanings.
   - The last three can be played against bots, random players at your level (once a second player is found, a 10 s countdown; bots take empty seats only if every player allows them in Preferences)
-    or friends with a room code; Matching and Mnemonics also alone.
+    or friends in a room (Play → Create a room: the host picks the game, game type, words and whether bots fill empty seats,
+    and friends join with its 4-letter code); Matching and Mnemonics also alone.
 - **Learn:** your major's courses first (picked at sign-up, changeable in Settings), then other majors' courses;
   each course by syllabus week, with lessons (reading, math and code, then a final test with new
   numbers on every attempt) and a course Quiz. Saved words in folders. Unlock more courses with coins

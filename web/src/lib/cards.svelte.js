@@ -2,6 +2,7 @@
 // matchmaking status, connection pings) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 import { playPrefs } from "./playPrefs.svelte.js";
+import { followRoom } from "./friendsRoom.js";
 import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
 
 export const cards = $state({
@@ -29,7 +30,7 @@ function apply(room) {
 export async function connect() {
   if (!stream && session.token) {
     stream = new EventSource("/api/stream?token=" + encodeURIComponent(session.token));
-    stream.addEventListener("cards", (e) => apply(JSON.parse(e.data)));
+    stream.addEventListener("cards", (e) => { const d = JSON.parse(e.data); if (!followRoom(d)) apply(d); });
     stream.addEventListener("cardsQueue", (e) => { cards.queue = JSON.parse(e.data); });
     stream.addEventListener("ping", (e) => { api("/api/pong", { id: JSON.parse(e.data).id }).catch(() => {}); });
   }
@@ -83,7 +84,6 @@ export async function leaveGame() {
 export const skipWaiting = () => attempt("/api/cards/skip", {});
 export const startRoom = () => attempt("/api/cards/start", {});
 export const playAgainTogether = () => attempt("/api/cards/again", {});
-export const setRoomMode = (mode) => attempt("/api/cards/mode", { mode });
 export const throwCard = (body) => attempt("/api/cards/throw", body);
 export function answer(choice) {
   return attempt("/api/cards/answer", { choice, ms: Math.round(performance.now() - cards.shownAt) });
