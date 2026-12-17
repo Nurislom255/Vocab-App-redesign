@@ -12,10 +12,9 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 The Play redesign (3P) is finished. What's left, in the proposed order:
 
 1. ~~**Recovery codes (3.16a).**~~ Done 2026-12-17.
-2. **Finish the lessons (5.9).** Biomedical Probability, Statistics and Linear Algebra has weeks 1–8 of 14. Seven
-   courses have no lessons yet: Human Anatomy and Physiology, Neural Engineering, Informatics and Basics of
-   Programming, Fundamentals of Machine Elements, Measurement and Metrology, Metal Processing and Internship, 3D
-   Scanning and Reverse Engineering. Content work, one course at a time, checked by `scripts/check-lessons.js`.
+2. ~~**Finish the lessons (5.9).**~~ Done 2026-12-17. All 20 Biomedical and Industrial Engineering courses have
+   lessons, one per syllabus week (midterm and presentation weeks skipped): 13–14 per course, all passing
+   `scripts/check-lessons.js`.
 3. **Study mode (3.18).** Learning without a test clock, up to 10 words. Still open (3.18a): where it lives, whether
    the player picks the count, the test format, rewards.
 4. **Flashcards (5.4).** A theory review next to each course's Quiz. Open: what a card shows, and how it fits with
@@ -265,7 +264,7 @@ size, duplicates, part of speech, definitions that give the word away (the same 
 examples that use the word, and that the course is in data/subjects.txt and data/curricula.txt. Sign-up asks for
 the major after the name (3.13) and offers that major's first-year courses; Learn shows "Your courses", then
 "Unlock more" for your major by year and semester (electives marked), then the other majors' courses collapsed
-(5.9a). Lessons for these courses come next, course by course.
+(5.9a). Every one of these courses now has its lessons too (2026-12-17).
 
 **Look (2026-12-09): liquid glass removed.** The sidebar, tab bar, game top bars, start bars, menus, dialogs and
 toasts are plain solid panels; the color wash behind the page and the lens effect are gone. Cards (Play's games,
