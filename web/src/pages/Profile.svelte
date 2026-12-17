@@ -8,10 +8,11 @@
   import Icon from "../lib/Icon.svelte";
   import VocabCard from "../components/VocabCard.svelte";
   import { showRecoveryCode } from "../lib/recoveryCode.svelte.js";
-  import { session, api, attempt, signedIn, refreshUser, signOut, toast, invalidate } from "../lib/app.svelte.js";
+  import { session, route, api, attempt, signedIn, refreshUser, signOut, toast, invalidate } from "../lib/app.svelte.js";
 
   const u = $derived(session.user);
-  let mode = $state(session.user ? "create" : "signin");     // create | signin | recover (Forgot password?)
+  // #/profile/signin opens on Sign in even for a guest (the "I have an account" button of the account nudge).
+  let mode = $state(session.user && route.args[0] !== "signin" ? "create" : "signin");     // create | signin | recover (Forgot password?)
   let username = $state(""), password = $state(""), confirm = $state(""), name = $state(session.user?.name || "");
   let code = $state("");
   // A new recovery code is shown once (by App): after creating an account, or after resetting with the old code.

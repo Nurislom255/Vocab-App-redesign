@@ -514,6 +514,7 @@ seats" part of 3.4n and 3.5d.
 | 8.3 | No course rules or deadline. Keep the "drafted with help from Claude" notice in code file headers, not on the website | Decided |
 | 8.4 | Local git set up; the pre-redesign code is the first commit. GitHub later | Done |
 | 8.5 | Bug reports and suggestions (agreed 2026-12-17). A Feedback button in the top-right corner of every page (next to Search and coins) and in every game and final test's top bar (the corner on game screens without one). The sheet: Bug / Suggestion and a message up to 1000 characters; the page or game and question, device and screen size are attached. Under it, Contact developers: [@nurislom255](https://t.me/nurislom255) on Telegram. 10 reports an hour per player. Reports go to the admin page's Feedback tab (open first, count badge): Done, Reopen, or Reply, which marks it done and shows the player the reply once, like a notice | Done |
+| 8.6 | Account nudge for guests (agreed 2026-12-17). Optional pop-up "Create an account to use more features": shown on a menu page once the guest has finished a game, then at most every 3 days (never during a game or over another sheet). Lists keeping progress (guests are removed after 30 days unused), Ranks, any device, and a recovery code, with the guest's XP and coins. Buttons: Create account, I have an account (opens Sign in), Not now, Don't show again (this device) | Done |
 
 ## 9. Curricula (years 1–2 only)
 

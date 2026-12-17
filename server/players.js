@@ -288,6 +288,7 @@ function publicUser(u) {
     id: u.id, name: u.name, username: u.username, guest: !!u.is_guest, coins: u.coins,
     rating: u.rating, streak: currentStreak(u), todayCount: u.today_day === dayKey() ? u.today_count : 0,
     dailyGoal: u.daily_goal, major: u.major || null, hasRecovery: !!u.recovery_hash, sessionDays: u.session_days, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
+    gamesPlayed: u.games_played, totalXp: u.total_xp || 0,
   };
 }
 
