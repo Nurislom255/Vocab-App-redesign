@@ -284,6 +284,7 @@ async function openUser(id) {
       h("button", { class: "btn primary", onclick: () => adjust(u) }, "Gift or deduct"),
       h("button", { class: "btn", onclick: () => setValues(u) }, "Set values"),
       h("button", { class: "btn", onclick: () => manageLibraries(u) }, "Libraries"),
+      h("button", { class: "btn", onclick: () => manageLooks(u) }, "Store items"),
       h("button", { class: "btn danger", onclick: () => resetProgress(u) }, "Reset progress")),
     h("div", { class: "group" }, h("span", { text: "Account" }),
       h("button", { class: "btn", onclick: () => rename(u) }, "Rename"),
@@ -532,6 +533,60 @@ async function manageLibraries(u) {
     send: async () => ({ done: changedAny ? "Libraries updated." : "No change." }) });
   $("#fd-ok").className = "btn";
   // Closed with Cancel or Escape after a change: the details behind still need the new list.
+  $("#fd").addEventListener("close", () => { if (changedAny) { openUser(u.id); refreshAll(); } }, { once: true });
+}
+
+// Store items and badges (REDESIGN 3.16): give for free, take away (refunding what they paid if ticked),
+// or reset the look to the defaults. Like Libraries, each change happens at once.
+async function manageLooks(u) {
+  let data;
+  const load = async () => { data = await get("/api/looks?id=" + u.id); };
+  try { await load(); } catch (e) { return showResult(h("p", { class: "error", text: e.message })); }
+  const head = h("p", { class: "muted" });
+  const refund = h("input", { type: "checkbox" });
+  const box = h("div", { class: "libs" });
+  const KINDS = [["color", "Avatar colors"], ["icon", "Avatar icons"], ["frame", "Frames"], ["name", "Name colors"], ["effect", "Win effects"]];
+  const date = (t) => new Date(t).toLocaleDateString();
+  const how = (x) => !x.at ? "" : (x.paid ? " · bought for " + x.paid + " on " : " · given on ") + date(x.at);
+  const row = (label, note, owned, onclick) => h("div", { class: "lib" },
+    h("span", {}, label, h("span", { class: "muted", text: note })),
+    h("button", { type: "button", class: "btn" + (owned ? " danger" : ""), onclick }, owned ? "Take" : "Give"));
+  const draw = () => {
+    head.textContent = "Level " + data.level.level + " · " + data.coins.toLocaleString() + " coins. Free items aren't listed: everyone has them.";
+    box.replaceChildren(
+      ...KINDS.flatMap(([k, title]) => [h("p", { class: "yr", text: title }),
+        ...data.items.filter((i) => i.kind === k).map((i) => row(i.label,
+          (i.owned ? " · owned" + (i.inUse ? ", in use" : "") + how(i) : " · " + i.price + " coins"), i.owned, () => toggle(i.id, !i.owned)))]),
+      h("p", { class: "yr", text: "Badges" }),
+      ...data.badges.map((b) => row(b.label,
+        (b.has ? " · has it" + (b.shown ? ", shown" : "") + how(b) : b.taken ? " · taken by an admin" : b.store ? " · Store, " + b.price + " coins" : " · milestone"),
+        b.has, () => toggle(b.id, !b.has))));
+  };
+  let changedAny = false;
+  async function toggle(id, owned) {
+    $("#fd-error").textContent = "";
+    try {
+      await post("/api/looks/set", { id: u.id, item: id, owned, refund: refund.checked, tell: $("#fd-tell-on").checked, message: $("#fd-msg").value });
+      changedAny = true; await load(); draw();
+    } catch (e) { $("#fd-error").textContent = e.message; }
+  }
+  async function resetLook() {
+    if (!confirm("Reset " + handleOf(u) + "'s look to the defaults? Their items stay theirs.")) return;
+    $("#fd-error").textContent = "";
+    try {
+      await post("/api/looks/reset", { id: u.id, tell: $("#fd-tell-on").checked, message: $("#fd-msg").value });
+      changedAny = true; await load(); draw();
+    } catch (e) { $("#fd-error").textContent = e.message; }
+  }
+  draw();
+  openForm({ u, title: "Store items · " + handleOf(u), okLabel: "Done",
+    body: [head,
+      h("label", { class: "check" }, refund, "When taking an item they bought, give back its price"),
+      h("button", { type: "button", class: "btn", onclick: resetLook }, "Reset look to defaults"),
+      box],
+    told: () => "one message for each change, like “The administrators gave you the Gold ring.”",
+    send: async () => ({ done: changedAny ? "Store items updated." : "No change." }) });
+  $("#fd-ok").className = "btn";
   $("#fd").addEventListener("close", () => { if (changedAny) { openUser(u.id); refreshAll(); } }, { once: true });
 }
 

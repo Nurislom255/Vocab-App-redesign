@@ -20,6 +20,7 @@ const live = require("./live");
 const stats = require("./stats");
 const Notices = require("./notices");
 const Manage = require("./manage");
+const Looks = require("./looks");
 const Feedback = require("./feedback");
 
 const PORT = Number(process.env.ADMIN_PORT) || 3001;
@@ -178,6 +179,9 @@ function start({ removeFromGames }) {
     "/api/reset": (b) => change(b, "reset progress", (u) => Manage.resetProgress(u.id, b.parts)),
     "/api/set": (b) => change(b, "set values", (u) => Manage.setValues(u.id, b.values)),
     "/api/library": (b) => change(b, b.owned ? "give library" : "take library", (u) => Manage.setLibrary(u.id, b.subject, !!b.owned)),
+    // Store items and badges (REDESIGN 3.16): give, take (refund optional), or reset the look.
+    "/api/looks/set": (b) => change(b, b.owned ? "give item" : "take item", (u) => Looks.adminSet(u, b.item, !!b.owned, !!b.refund)),
+    "/api/looks/reset": (b) => change(b, "reset look", (u) => Looks.adminResetLook(u)),
     "/api/rename": (b) => change(b, "rename", (u) => Manage.rename(u.id, b.name, b.username)),
     "/api/block": (b) => {
       const u = userOr404(b.id);
@@ -222,6 +226,7 @@ function start({ removeFromGames }) {
       if (req.method === "GET" && url.pathname === "/api/overview") return sendJson(res, 200, overview());
       if (req.method === "GET" && url.pathname === "/api/users") return sendJson(res, 200, users(url));
       if (req.method === "GET" && url.pathname === "/api/user") return sendJson(res, 200, user(url));
+      if (req.method === "GET" && url.pathname === "/api/looks") return sendJson(res, 200, Looks.adminView(userOr404(url.searchParams.get("id"))));
       if (req.method === "GET" && url.pathname === "/api/libraries") return sendJson(res, 200, Manage.libraries(userOr404(url.searchParams.get("id")).id));
       if (req.method === "GET" && url.pathname === "/api/charts") return sendJson(res, 200, stats.charts());
       if (req.method === "GET" && url.pathname === "/api/reports") return sendJson(res, 200, Notices.reports());

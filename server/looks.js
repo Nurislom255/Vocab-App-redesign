@@ -114,12 +114,14 @@ function botLook(levels) {
 // ---------------------------------------------------------------------------
 // Badges
 // ---------------------------------------------------------------------------
-function earnedIds(userId) { return new Set(all("SELECT badge_id FROM badges WHERE user_id = ?", userId).map((r) => r.badge_id)); }
+// Badges the player has now (a badge the admin page took away is not among them).
+function earnedIds(userId) { return new Set(all("SELECT badge_id FROM badges WHERE user_id = ? AND taken_at IS NULL", userId).map((r) => r.badge_id)); }
 
 // Gives any milestone badges the player has reached and doesn't have yet. Returns the new ones (for a toast).
 function checkBadges(u) {
   if (!u) return [];
-  const have = earnedIds(u.id);
+  // Taken badges count as had, so a milestone the admin page took doesn't come back by itself.
+  const have = new Set(all("SELECT badge_id FROM badges WHERE user_id = ?", u.id).map((r) => r.badge_id));
   const todo = MILESTONES.filter((b) => !have.has(b.id));
   if (!todo.length) return [];
   const counts = L.countByCourse(u.major), passed = L.passedByCourse(u.id, u.major);
@@ -142,7 +144,7 @@ function checkBadges(u) {
 function ownedIds(userId) { return new Set(all("SELECT item_id FROM owned_items WHERE user_id = ?", userId).map((r) => r.item_id)); }
 
 function store(u) {
-  const owned = ownedIds(u.id), earned = all("SELECT badge_id, at FROM badges WHERE user_id = ?", u.id);
+  const owned = ownedIds(u.id), earned = all("SELECT badge_id, at FROM badges WHERE user_id = ? AND taken_at IS NULL", u.id);
   const r = rawLook(u), look = lookOf(u);
   const using = {
     color: "color:" + (BY_ID.has("color:" + r.color) ? r.color : FREE_COLORS[u.id % FREE_COLORS.length].id.slice(6)),
@@ -172,8 +174,7 @@ function buy(u, id) {
     if (i.kind === "badge" ? earnedIds(u.id).has(i.id.slice(6)) : ownedIds(u.id).has(i.id)) throw new UserError("You already have this.");
     if (fresh.coins < i.price) throw new UserError(`You need ${i.price - fresh.coins} more coins for this.`);
     run("UPDATE users SET coins = coins - ? WHERE id = ?", i.price, u.id);
-    if (i.kind === "badge") run("INSERT INTO badges (user_id, badge_id, at) VALUES (?, ?, ?)", u.id, i.id.slice(6), Date.now());
-    else run("INSERT INTO owned_items (user_id, item_id, at) VALUES (?, ?, ?)", u.id, i.id, Date.now());
+    grant(u.id, i.id, i.price);
   });
   return store(P.getUser(u.id));
 }
@@ -204,4 +205,92 @@ function use(u, body) {
   return store(P.getUser(u.id));
 }
 
-module.exports = { levelOf, lookOf, looksFor, botLook, checkBadges, store, buy, use, BADGES, ITEMS };
+// Gives an item or a Store badge; paid: the coins paid for it (0 when the admin page gives it).
+function grant(userId, itemId, paid) {
+  const now = Date.now();
+  if (itemId.startsWith("badge:")) {
+    run(`INSERT INTO badges (user_id, badge_id, at, paid) VALUES (?, ?, ?, ?)
+         ON CONFLICT(user_id, badge_id) DO UPDATE SET at = excluded.at, paid = excluded.paid, taken_at = NULL`, userId, itemId.slice(6), now, paid);
+  } else run("INSERT INTO owned_items (user_id, item_id, at, paid) VALUES (?, ?, ?, ?)", userId, itemId, now, paid);
+}
+
+// ---------------------------------------------------------------------------
+// The admin page: see, give and take items and badges, reset the look (server/admin.js)
+// ---------------------------------------------------------------------------
+function adminView(u) {
+  const items = new Map(all("SELECT item_id, at, paid FROM owned_items WHERE user_id = ?", u.id).map((r) => [r.item_id, r]));
+  const badges = new Map(all("SELECT badge_id, at, paid, taken_at FROM badges WHERE user_id = ?", u.id).map((r) => [r.badge_id, r]));
+  const r = rawLook(u);
+  return {
+    level: levelOf(u.total_xp), look: lookOf(u), coins: one("SELECT coins FROM users WHERE id = ?", u.id).coins,
+    items: ITEMS.filter((i) => i.price && i.kind !== "badge").map((i) => {
+      const o = items.get(i.id);
+      return { id: i.id, kind: i.kind, label: i.label, price: i.price, owned: !!o, paid: o ? o.paid : 0, at: o ? o.at : null,
+        inUse: r[i.kind] === i.id.slice(i.kind.length + 1) };
+    }),
+    badges: [...MILESTONES, ...STORE_BADGES].map((b) => {
+      const o = badges.get(b.id);
+      return { id: b.id, label: b.label, store: !!b.price, price: b.price, has: !!o && !o.taken_at, taken: !!o?.taken_at,
+        paid: o ? o.paid : 0, at: o ? o.at : null, shown: (r.badges || []).includes(b.id) };
+    }),
+  };
+}
+
+function badgeOrItem(id) {
+  const key = String(id || "");
+  if (BADGES.has(key)) return { badge: BADGES.get(key) };
+  const i = BY_ID.get(key);
+  if (!i || !i.price || i.kind === "badge") throw new UserError("Unknown item.");
+  return { item: i };
+}
+
+// owned: give (true) or take (false). refund: when taking, return the coins they paid (nothing if it was given).
+function adminSet(u, id, owned, refund) {
+  const { badge, item } = badgeOrItem(id);
+  const r = rawLook(u);
+  let paid = 0, label;
+  if (item) {
+    label = item.label + (item.kind === "name" ? " name color" : item.kind === "color" ? " avatar color" : item.kind === "icon" ? " avatar icon" : "");
+    const has = one("SELECT paid FROM owned_items WHERE user_id = ? AND item_id = ?", u.id, item.id);
+    if (owned && has) throw new UserError("They already have " + item.label + ".");
+    if (!owned && !has) throw new UserError("They don't have " + item.label + ".");
+    transaction(() => {
+      if (owned) grant(u.id, item.id, 0);
+      else {
+        paid = has.paid;
+        run("DELETE FROM owned_items WHERE user_id = ? AND item_id = ?", u.id, item.id);
+        if (r[item.kind] === item.id.slice(item.kind.length + 1)) { delete r[item.kind]; run("UPDATE users SET look = ? WHERE id = ?", JSON.stringify(r), u.id); }
+      }
+    });
+  } else {
+    label = "“" + badge.label + "” badge";
+    const has = one("SELECT paid, taken_at FROM badges WHERE user_id = ? AND badge_id = ?", u.id, badge.id);
+    const hasNow = has && !has.taken_at;
+    if (owned && hasNow) throw new UserError("They already have the " + badge.label + " badge.");
+    if (!owned && !hasNow) throw new UserError("They don't have the " + badge.label + " badge.");
+    transaction(() => {
+      if (owned) grant(u.id, "badge:" + badge.id, 0);
+      else {
+        paid = has.paid;
+        run("UPDATE badges SET taken_at = ? WHERE user_id = ? AND badge_id = ?", Date.now(), u.id, badge.id);
+        if ((r.badges || []).includes(badge.id)) { r.badges = r.badges.filter((b) => b !== badge.id); run("UPDATE users SET look = ? WHERE id = ?", JSON.stringify(r), u.id); }
+      }
+    });
+  }
+  const back = !owned && refund && paid > 0 ? paid : 0;
+  if (back) run("UPDATE users SET coins = coins + ? WHERE id = ?", back, u.id);
+  return {
+    log: (owned ? "gave " : "took ") + label + (back ? " · refunded " + back + " coins" : ""),
+    text: owned ? "The administrators gave you the " + label + "."
+      : "The administrators removed the " + label + " from your account" + (back ? " and gave back the " + back + " coins you paid" : "") + ".",
+  };
+}
+
+// Back to the defaults: their color picked from the id, the initial, no frame, normal name color, confetti, no badges shown.
+// What they own stays theirs.
+function adminResetLook(u) {
+  run("UPDATE users SET look = NULL WHERE id = ?", u.id);
+  return { log: "reset look", text: "The administrators reset how your profile looks. Your items are still yours: choose them again in the Store." };
+}
+
+module.exports = { adminView, adminSet, adminResetLook, levelOf, lookOf, looksFor, botLook, checkBadges, store, buy, use, BADGES, ITEMS };

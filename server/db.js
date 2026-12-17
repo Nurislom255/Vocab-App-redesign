@@ -181,16 +181,21 @@ db.exec(`
   -- Bug reports and suggestions from the app (server/feedback.js). The sender's name is copied, so a report stays
   -- readable after the player is deleted (user_id becomes NULL then).
   -- Store (REDESIGN 3.16e): items a player bought, and badges they earned or bought (server/looks.js).
+  -- paid: coins paid (0 when the admin page gave it). taken_at: a badge the admin page took away; it stays taken
+  -- (milestones don't come back by themselves) until given back.
   CREATE TABLE IF NOT EXISTS owned_items (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     item_id TEXT    NOT NULL,
     at      INTEGER NOT NULL,
+    paid    INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, item_id)
   );
   CREATE TABLE IF NOT EXISTS badges (
     user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     badge_id TEXT    NOT NULL,
     at       INTEGER NOT NULL,
+    paid     INTEGER NOT NULL DEFAULT 0,
+    taken_at INTEGER,
     PRIMARY KEY (user_id, badge_id)
   );
 
@@ -254,6 +259,11 @@ if (!userCols.includes("look")) {
   // What the player chose in the Store (REDESIGN 3.16c-e), as JSON: { color, icon, frame, name, effect, badges }.
   db.exec("ALTER TABLE users ADD COLUMN look TEXT");
 }
+// Store tables made before the admin page could give and take items (a development build only).
+if (!db.prepare("PRAGMA table_info(owned_items)").all().some((c) => c.name === "paid")) db.exec("ALTER TABLE owned_items ADD COLUMN paid INTEGER NOT NULL DEFAULT 0");
+const badgeCols = db.prepare("PRAGMA table_info(badges)").all().map((c) => c.name);
+if (!badgeCols.includes("paid")) db.exec("ALTER TABLE badges ADD COLUMN paid INTEGER NOT NULL DEFAULT 0");
+if (!badgeCols.includes("taken_at")) db.exec("ALTER TABLE badges ADD COLUMN taken_at INTEGER");
 const noticeCols = db.prepare("PRAGMA table_info(notices)").all().map((c) => c.name);
 // A change from the admin page other than coins and XP (progress reset, new rating, library, name), as one sentence.
 if (!noticeCols.includes("text")) db.exec("ALTER TABLE notices ADD COLUMN text TEXT");
