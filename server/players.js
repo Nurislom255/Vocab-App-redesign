@@ -42,6 +42,22 @@ function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
 }
 
+// Recovery codes (REDESIGN 3.16a): 12 characters in three groups, from letters and digits that can't be mixed up
+// (no 0/O, 1/I/L). About 59 bits, too many to guess, so a fast hash is enough; only the hash is stored.
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function makeRecoveryCode(userId) {
+  let code = "";
+  for (const b of crypto.randomBytes(12)) code += CODE_CHARS[b % CODE_CHARS.length];
+  code = code.match(/.{4}/g).join("-");
+  run("UPDATE users SET recovery_hash = ? WHERE id = ?", hashCode(code), userId);
+  return code;
+}
+// Case, spaces and dashes don't matter when typing it back.
+function hashCode(code) {
+  const clean = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return crypto.createHash("sha256").update(clean).digest("hex");
+}
+
 function cleanName(name) {
   return String(name || "").replace(/\s+/g, " ").trim().slice(0, 20);
 }
@@ -88,7 +104,8 @@ function register(user, username, password, name) {
   run("UPDATE users SET username = ?, pass_hash = ?, salt = ?, is_guest = 0, name = ? WHERE id = ?",
     uname, hashPassword(String(password), salt), salt, display, user.id);
   stats.bump("signup_account");
-  return getUser(user.id);
+  const recoveryCode = makeRecoveryCode(user.id);
+  return { user: getUser(user.id), recoveryCode };
 }
 
 function login(username, password) {
@@ -98,6 +115,31 @@ function login(username, password) {
   if (!crypto.timingSafeEqual(given, Buffer.from(u.pass_hash, "hex"))) throw new UserError("Wrong username or password.");
   if (u.blocked_at) throw new UserError("This account is blocked by the administrators." + (u.blocked_reason ? " Reason: " + u.blocked_reason : ""));
   return { token: newSession(u.id), user: getUser(u.id) };
+}
+
+// Forgot password: username + recovery code + a new password. The code is used up: a new one is made and shown
+// once, every device is signed out, and this one is signed in. Same answer for an unknown name or a wrong code.
+function recover(username, code, password) {
+  const u = one("SELECT * FROM users WHERE username = ?", String(username || "").trim().toLowerCase());
+  const wrong = "That username and recovery code don't match.";
+  if (!u || !u.recovery_hash) throw new UserError(wrong);
+  if (!crypto.timingSafeEqual(Buffer.from(hashCode(code), "hex"), Buffer.from(u.recovery_hash, "hex"))) throw new UserError(wrong);
+  if (u.blocked_at) throw new UserError("This account is blocked by the administrators." + (u.blocked_reason ? " Reason: " + u.blocked_reason : ""));
+  const pw = String(password || "");
+  if (pw.length < 6) throw new UserError("Use a new password with at least 6 characters.");
+  const salt = crypto.randomBytes(16).toString("hex");
+  run("UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?", hashPassword(pw, salt), salt, u.id);
+  run("DELETE FROM sessions WHERE user_id = ?", u.id);
+  const recoveryCode = makeRecoveryCode(u.id);
+  return { token: newSession(u.id), user: getUser(u.id), recoveryCode };
+}
+
+// Settings → Make a new recovery code. Asks the password; the old code stops working.
+function newRecoveryCode(u, password) {
+  if (u.is_guest) throw new UserError("Create an account first. Guests have no password to recover.");
+  const given = Buffer.from(hashPassword(String(password || ""), u.salt), "hex");
+  if (!crypto.timingSafeEqual(given, Buffer.from(u.pass_hash, "hex"))) throw new UserError("That password isn't right.");
+  return makeRecoveryCode(u.id);
 }
 
 function logout(token) {
@@ -245,7 +287,7 @@ function publicUser(u) {
   return {
     id: u.id, name: u.name, username: u.username, guest: !!u.is_guest, coins: u.coins,
     rating: u.rating, streak: currentStreak(u), todayCount: u.today_day === dayKey() ? u.today_count : 0,
-    dailyGoal: u.daily_goal, major: u.major || null, sessionDays: u.session_days, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
+    dailyGoal: u.daily_goal, major: u.major || null, hasRecovery: !!u.recovery_hash, sessionDays: u.session_days, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
   };
 }
 
@@ -628,7 +670,7 @@ function accuracy(userId) {
 }
 
 module.exports = {
-  UserError, cleanName, createGuest, register, checkUsername, setName, login, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
+  UserError, cleanName, createGuest, register, checkUsername, setName, login, recover, newRecoveryCode, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, addCoins, addXP, library,
   searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer,
   recordGame, personalBest, ratingChanges, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,

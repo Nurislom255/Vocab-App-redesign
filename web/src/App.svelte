@@ -6,6 +6,8 @@
   import { session, route, boot } from "./lib/app.svelte.js";
   import Nav from "./components/Nav.svelte";
   import Toasts from "./components/Toasts.svelte";
+  import RecoveryCodeSheet from "./components/RecoveryCodeSheet.svelte";
+  import { pendingCode, recoveryCodeSaved } from "./lib/recoveryCode.svelte.js";
   import Search from "./components/Search.svelte";
   import NoticeSheet from "./components/NoticeSheet.svelte";
   import { notices } from "./lib/notices.svelte.js";
@@ -49,6 +51,7 @@
   </div>
 {/if}
 <NoticeSheet />
+<RecoveryCodeSheet open={!!pendingCode.code} code={pendingCode.code} onclose={recoveryCodeSaved} />
 <Toasts />
 
 <style>

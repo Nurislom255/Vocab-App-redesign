@@ -97,7 +97,17 @@ const routes = [
     const { token, user } = P.login(b.username, b.password);
     return { token, user: P.publicUser(user) };
   }],
-  ["POST", "/api/register", true, (u, b) => ({ user: P.publicUser(P.register(u, b.username, b.password, b.name)) })],
+  ["POST", "/api/register", true, (u, b) => {
+    const { user, recoveryCode } = P.register(u, b.username, b.password, b.name);
+    return { user: P.publicUser(user), recoveryCode };
+  }],
+  // Forgot password (REDESIGN 3.16a): limited like sign-in, per address and per username.
+  ["POST", "/api/recover", false, (u, b, url, req) => {
+    limit("login", clientIp(req), 100, 15 * 60 * 1000, TRY_LATER);
+    limit("login-name", String(b.username || "").trim().toLowerCase(), 10, 15 * 60 * 1000, TRY_LATER);
+    const { token, user, recoveryCode } = P.recover(b.username, b.code, b.password);
+    return { token, user: P.publicUser(user), recoveryCode };
+  }],
   ["POST", "/api/logout", true, (u, b, url, req) => { P.logout(tokenOf(req, url)); return { ok: true }; }],
   ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
   // Gifts and deductions from the admin page. The app asks every 45 s while open, so this also tells "online".
@@ -108,6 +118,7 @@ const routes = [
   ["POST", "/api/devices/signout", true, (u, b, url, req) => { P.signOutDevice(u.id, tokenOf(req, url), b.id); return { devices: P.devices(u.id, tokenOf(req, url)) }; }],
   ["POST", "/api/devices/signout-others", true, (u, b, url, req) => { const n = P.signOutOthers(u.id, tokenOf(req, url)); return { signedOut: n, devices: P.devices(u.id, tokenOf(req, url)) }; }],
   ["POST", "/api/account/password", true, (u, b, url, req) => (limit("password", u.id, 10, 15 * 60 * 1000, TRY_LATER), { ok: true, signedOut: P.changePassword(u, tokenOf(req, url), b.current, b.next) })],
+  ["POST", "/api/account/recovery", true, (u, b) => (limit("password", u.id, 10, 15 * 60 * 1000, TRY_LATER), { recoveryCode: P.newRecoveryCode(u, b.password) })],
   ["POST", "/api/account/clear", true, (u, b) => (limit("password", u.id, 10, 15 * 60 * 1000, TRY_LATER), { user: P.publicUser(P.clearData(u, b)) })],
   ["POST", "/api/account/delete", true, (u, b) => { limit("password", u.id, 10, 15 * 60 * 1000, TRY_LATER); removeFromGames(u); P.deleteAccount(u, b); return { ok: true }; }],
   ["GET", "/api/username-check", true, (u, b, url) => P.checkUsername(url.searchParams.get("u"))],

@@ -23,7 +23,7 @@ Engineering libraries (1,160 words) and the 30,000-word dictionary.
   numbers on every attempt) and a course Quiz. Saved words in folders. Unlock more courses with coins
   (2 free at the start, then 100, +50 each time).
 - **Ranks:** XP today, this week, all time, and the longest streaks.
-- **Accounts:** start as a guest (removed after 30 days unused); create an account later and keep all progress.
+- **Accounts:** start as a guest (removed after 30 days unused); create an account later and keep all progress. A recovery code, shown once when the account is made, resets a forgotten password ("Forgot password?"); Settings makes a new one.
 
 Server: Node.js 22.13 or newer (it has `node:sqlite` built in), no runtime packages.
 Browser app: Svelte 5, built with Vite (`web/` → `web/dist`). Package manager: pnpm (via `corepack pnpm`).

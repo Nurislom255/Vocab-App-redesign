@@ -7,6 +7,25 @@ Status: `Open` (needs a decision) · `Decided` (ready to build) · `In progress`
 
 ---
 
+## What's next (updated 2026-12-17)
+
+The Play redesign (3P) is finished. What's left, in the proposed order:
+
+1. ~~**Recovery codes (3.16a).**~~ Done 2026-12-17.
+2. **Finish the lessons (5.9).** Biomedical Probability, Statistics and Linear Algebra has weeks 1–8 of 14. Seven
+   courses have no lessons yet: Human Anatomy and Physiology, Neural Engineering, Informatics and Basics of
+   Programming, Fundamentals of Machine Elements, Measurement and Metrology, Metal Processing and Internship, 3D
+   Scanning and Reverse Engineering. Content work, one course at a time, checked by `scripts/check-lessons.js`.
+3. **Study mode (3.18).** Learning without a test clock, up to 10 words. Still open (3.18a): where it lives, whether
+   the player picks the count, the test format, rewards.
+4. **Flashcards (5.4).** A theory review next to each course's Quiz. Open: what a card shows, and how it fits with
+   study mode (3.18), which is close to it.
+5. **Profile, the rest of 3.16 and 3.14.** Level from XP, badges, a profile picture, effects. Open (3.14a): which
+   cosmetics exist and their prices.
+
+Many rows below say **Decided** but were built in builds 1–3 and the Build status notes; their status column
+wasn't updated. Rows that are really still to do are the ones in this list.
+
 ## Build status
 
 **Build 1 (2026-12-03), ready to try:** new Svelte app shell (glass sidebar / phone tab bar, page transitions,
@@ -383,7 +402,7 @@ lesson tests, so it can't be used to look up answers.
 | 3.14a | Which cosmetics exist and their prices | Open |
 | 3.15 | Ranks page: Total XP, Weekly XP, Daily XP, and highest streaks | Decided |
 | 3.16 | Profile page: username, email, password reset, profile picture, badges, effects, XP, level, and an estimated vocabulary size / band (e.g. "knows ~5,000 words", beginner / intermediate / advanced) based on past performance | Decided |
-| 3.16a | No email server: password reset uses a recovery code shown once at sign-up (the user saves it) | Decided |
+| 3.16a | No email server: password reset uses a recovery code shown once at sign-up (the user saves it) | Done (2026-12-17). Decided with the user: accounts made before codes existed get **Settings → Make a new recovery code** (asks the password; a new code cancels the old one) and a one-time note on Home; using a code ("Forgot password?" on sign-in: username + code + new password) **uses it up**: a new code is shown once and every other device is signed out. Codes are 12 letters and digits (XXXX-XXXX-XXXX, no 0/O or 1/I/L), typed in any case with or without dashes; only a hash is stored. Tries are limited like sign-in |
 | 3.18 | New mode for learning, not testing: study up to 10 words (strict maximum), then test yourself, with no time pressure | Decided |
 | 3.18a | Where it lives (Learn or Play), whether the player picks the count (up to 10), test format, rewards | Open |
 | 3.17 | All game scores use bigger numbers: steps of 10 (10, 20, 30), with 5s and similar for powers, bonuses and penalties. Card challenge and Blitz become 30 / 20 / 10 | Decided |

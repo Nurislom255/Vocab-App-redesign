@@ -1,16 +1,20 @@
-<!-- Profile.svelte - your account: sign in, create an account (keeps guest progress), sign out.
-     Badges, profile pictures, level and recovery codes come in a later build.
+<!-- Profile.svelte - your account: sign in, create an account (keeps guest progress), sign out, and "Forgot
+     password?", which resets it with the recovery code shown when the account was made (REDESIGN 3.16a).
+     Badges, profile pictures and level come in a later build.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
   import VocabCard from "../components/VocabCard.svelte";
-  import { session, api, attempt, signedIn, refreshUser, signOut, toast } from "../lib/app.svelte.js";
+  import { showRecoveryCode } from "../lib/recoveryCode.svelte.js";
+  import { session, api, attempt, signedIn, refreshUser, signOut, toast, invalidate } from "../lib/app.svelte.js";
 
   const u = $derived(session.user);
-  let mode = $state(session.user ? "create" : "signin");
+  let mode = $state(session.user ? "create" : "signin");     // create | signin | recover (Forgot password?)
   let username = $state(""), password = $state(""), confirm = $state(""), name = $state(session.user?.name || "");
+  let code = $state("");
+  // A new recovery code is shown once (by App): after creating an account, or after resetting with the old code.
   let showPass = $state(false);
   let busy = $state(false);
 
@@ -36,17 +40,25 @@
 
   const mismatch = $derived(confirm.length > 0 && confirm !== password);
   const canCreate = $derived(userCheck.state === "ok" && password.length >= 6 && confirm === password);
+  const canRecover = $derived(username.trim() && code.replace(/[^a-z0-9]/gi, "").length === 12 && password.length >= 6 && confirm === password);
 
   async function submit(e) {
     e.preventDefault();
-    if (mode === "create" && !canCreate) return;
+    if ((mode === "create" && !canCreate) || (mode === "recover" && !canRecover)) return;
     busy = true;
     if (mode === "signin") {
       const r = await attempt("/api/login", { username, password });
       if (r) { await signedIn(r.token, r.user); toast("Welcome back, " + r.user.name); location.hash = "#/"; }
+    } else if (mode === "recover") {
+      const r = await attempt("/api/recover", { username, code, password });
+      if (r) {
+        await signedIn(r.token, r.user);
+        // The new code first; the toast would cover it.
+        showRecoveryCode(r.recoveryCode, () => { location.hash = "#/"; toast("Password changed. Other devices are signed out."); });
+      }
     } else {
       const r = await attempt("/api/register", { username, password, name });
-      if (r) { await refreshUser(); toast("Account created. Your progress is saved."); }
+      if (r) { invalidate("/api/dashboard"); await refreshUser(); showRecoveryCode(r.recoveryCode, () => toast("Account created. Your progress is saved.")); }
     }
     busy = false;
   }
@@ -103,13 +115,13 @@
     </div>
   {:else}
     <header class="page-head">
-      <h1>{u ? "Your account" : "Welcome back"}</h1>
-      <p class="muted">{u ? "You're playing as a guest, " + u.name + ". A guest unused for 30 days is removed with its progress. Create an account to keep it and appear in Ranks." : "Sign in to continue where you left off."}</p>
+      <h1>{mode === "recover" ? "Reset your password" : u ? "Your account" : "Welcome back"}</h1>
+      <p class="muted">{mode === "recover" ? "Use the recovery code you saved when you made the account, and choose a new password." : u ? "You're playing as a guest, " + u.name + ". A guest unused for 30 days is removed with its progress. Create an account to keep it and appear in Ranks." : "Sign in to continue where you left off."}</p>
     </header>
     {#if u}
       <div class="segmented">
         <button class:on={mode === "create"} onclick={() => (mode = "create")}>Create account</button>
-        <button class:on={mode === "signin"} onclick={() => (mode = "signin")}>Sign in</button>
+        <button class:on={mode !== "create"} onclick={() => (mode = "signin")}>Sign in</button>
       </div>
     {/if}
     {#key mode}
@@ -131,18 +143,26 @@
             </p>
           {/if}
         </div>
+        {#if mode === "recover"}
+          <div>
+            <label class="label" for="p-code">Recovery code</label>
+            <input id="p-code" class="field mono" bind:value={code} placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"
+              autocapitalize="characters" spellcheck="false" required aria-describedby="p-code-hint" />
+            <p id="p-code-hint" class="hint">12 letters and numbers, like ABCD-EF23-GH45.</p>
+          </div>
+        {/if}
         <div>
-          <label class="label" for="p-pass">Password</label>
+          <label class="label" for="p-pass">{mode === "recover" ? "New password" : "Password"}</label>
           <div class="with-icon">
             <input id="p-pass" class="field" type={showPass ? "text" : "password"} bind:value={password}
-              autocomplete={mode === "create" ? "new-password" : "current-password"} minlength={mode === "create" ? 6 : undefined} required />
+              autocomplete={mode === "signin" ? "current-password" : "new-password"} minlength={mode === "signin" ? undefined : 6} required />
             <button type="button" class="eye" onclick={() => (showPass = !showPass)} aria-label={showPass ? "Hide password" : "Show password"} aria-pressed={showPass}>
               <Icon name={showPass ? "eye-off" : "eye"} size={19} />
             </button>
           </div>
-          {#if mode === "create"}<p class="hint" class:bad={password.length > 0 && password.length < 6}>At least 6 characters</p>{/if}
+          {#if mode !== "signin"}<p class="hint" class:bad={password.length > 0 && password.length < 6}>At least 6 characters</p>{/if}
         </div>
-        {#if mode === "create"}
+        {#if mode !== "signin"}
           <div>
             <label class="label" for="p-pass2">Confirm password</label>
             <div class="with-icon">
@@ -154,8 +174,11 @@
             {#if mismatch}<p class="hint bad" aria-live="polite">Passwords don't match</p>{/if}
           </div>
         {/if}
-        <button class="btn primary big" type="submit" disabled={busy || (mode === "create" && !canCreate)}>{mode === "create" ? "Create account" : "Sign in"}</button>
-        {#if mode === "signin" && u}<p class="muted small">Signing in to another account leaves this guest's progress behind.</p>{/if}
+        <button class="btn primary big" type="submit" disabled={busy || (mode === "create" && !canCreate) || (mode === "recover" && !canRecover)}>
+          {mode === "create" ? "Create account" : mode === "recover" ? "Reset password" : "Sign in"}</button>
+        {#if mode === "signin"}<button type="button" class="link" onclick={() => { mode = "recover"; password = ""; confirm = ""; }}>Forgot password?</button>{/if}
+        {#if mode === "recover"}<button type="button" class="link" onclick={() => { mode = "signin"; password = ""; confirm = ""; }}>Back to sign in</button>{/if}
+        {#if mode !== "create" && u}<p class="muted small">Signing in to another account leaves this guest's progress behind.</p>{/if}
       </form>
     {/key}
     {#if !u}<p class="alt"><a href="#/">Play as a guest instead</a></p>{/if}
@@ -198,4 +221,6 @@
   .hint.ok { color: var(--good-ink); }
   .hint.bad { color: var(--bad); }
   .alt { margin-top: 1rem; text-align: center; }
+  .link { justify-self: center; border: 0; background: none; padding: 0.2rem; font: inherit; font-size: 0.92rem; color: var(--accent); font-weight: 560; cursor: pointer; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.06em; text-transform: uppercase; }
 </style>

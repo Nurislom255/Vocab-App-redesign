@@ -6,6 +6,7 @@
   import Icon from "../lib/Icon.svelte";
   import { session, resource, greeting } from "../lib/app.svelte.js";
   import SearchPanel from "../components/SearchPanel.svelte";
+  import RecoveryCodeSheet from "../components/RecoveryCodeSheet.svelte";
   import { lastGame, playLast } from "../lib/lastGame.js";
 
   const d = resource("/api/dashboard");
@@ -16,6 +17,12 @@
   const C = 2 * Math.PI * 30;
   const left = $derived(Math.max(0, u.dailyGoal - u.todayCount));
   quizFrom();   // a Quiz opened from Home returns to Play
+  // Accounts made before recovery codes existed get one note here (REDESIGN 3.16a). It goes once they make a code
+  // or close it (remembered on this device); Settings → Recovery code always has the button.
+  let nudgeClosed = $state((() => { try { return localStorage.getItem("va-recovery-nudge") === "1"; } catch { return false; } })());
+  let makingCode = $state(false);
+  const nudge = $derived(!!session.user && !session.user.guest && !session.user.hasRecovery && !nudgeClosed);
+  function closeNudge() { nudgeClosed = true; try { localStorage.setItem("va-recovery-nudge", "1"); } catch { /* private mode */ } }
   // Play now repeats the game last started on this device, with its settings; before any game, a quick Quiz.
   const last = lastGame();
   let starting = $state(false);
@@ -33,6 +40,15 @@
   </header>
 
   <SearchPanel inline />
+
+  {#if nudge}
+    <div class="nudge" role="note">
+      <Icon name="key" size={19} />
+      <p><b>Make a recovery code.</b> <span class="muted">Without one, a forgotten password can't be reset.</span></p>
+      <button class="btn small primary" onclick={() => (makingCode = true)}>Make one</button>
+      <button class="x" onclick={closeNudge} aria-label="Hide this note"><Icon name="x" size={17} /></button>
+    </div>
+  {/if}
 
   <a class="hero pressable" href={last ? "#/play" : "#/play/quiz/go/now"} onclick={play} aria-busy={starting}>
     <div class="hero-text">
@@ -88,7 +104,15 @@
   </nav>
 </div>
 
+<RecoveryCodeSheet bind:open={makingCode} onclose={(made) => made && closeNudge()} />
+
 <style>
+  .nudge { display: flex; align-items: center; gap: 0.75rem; margin: -0.4rem 0 1.2rem; padding: 0.7rem 0.6rem 0.7rem 1rem;
+    border: 0.5px solid var(--line); border-radius: 14px; color: var(--text-2); }
+  .nudge p { flex: 1; margin: 0; font-size: 0.92rem; line-height: 1.4; }
+  .nudge b { color: var(--text); font-weight: 620; }
+  .nudge .x { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: pointer; }
+  .nudge .x:hover { background: var(--fill); color: var(--text); }
   .hero {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.6rem 1.7rem; border-radius: var(--r-xl);
     color: #fff; background: var(--accent); box-shadow: var(--shadow-1);

@@ -5,9 +5,10 @@
   import Icon from "../lib/Icon.svelte";
   import DangerConfirm from "../components/DangerConfirm.svelte";
   import PasswordSheet from "../components/PasswordSheet.svelte";
+  import RecoveryCodeSheet from "../components/RecoveryCodeSheet.svelte";
   import { prefs, setTheme, session, MAJORS, chooseMajor, chooseSessionDays, api, toast, plural } from "../lib/app.svelte.js";
   const SESSION_DAYS = [90, 135, 180];
-  let changingPassword = $state(false);
+  let changingPassword = $state(false), makingCode = $state(false);
   let danger = $state(null);   // "clear" | "delete" while the confirmation is open
 
   // Signed-in devices (accounts only: a guest lives on one device). Each other device can be signed out here.
@@ -79,6 +80,14 @@
     </div>
     <p class="muted small hint">Changing it signs you out on your other devices.</p>
 
+    <h3 class="section-title">Recovery code</h3>
+    <div class="card list">
+      <button class="li" onclick={() => (makingCode = true)}><Icon name="key" size={19} />Make a new recovery code<span class="go"><Icon name="chevron" size={18} /></span></button>
+    </div>
+    <p class="muted small hint">{session.user?.hasRecovery
+      ? "You have a recovery code. It resets your password if you forget it. Lost it? Make a new one; the old one stops working."
+      : "You don't have a recovery code yet. Without one, a forgotten password can't be reset."}</p>
+
     <h3 class="section-title">Signed-in devices</h3>
     <div class="card list">
       {#if !devices}
@@ -124,6 +133,7 @@
 </div>
 
 <PasswordSheet bind:open={changingPassword} />
+<RecoveryCodeSheet bind:open={makingCode} />
 <DangerConfirm bind:action={danger} />
 
 <style>

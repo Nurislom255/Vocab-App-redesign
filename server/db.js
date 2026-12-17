@@ -207,6 +207,11 @@ if (!userCols.includes("blocked_at")) {
   db.exec("ALTER TABLE users ADD COLUMN blocked_at INTEGER");
   db.exec("ALTER TABLE users ADD COLUMN blocked_reason TEXT");
 }
+if (!userCols.includes("recovery_hash")) {
+  // Recovery code (REDESIGN 3.16a): resets a forgotten password without email. Only its SHA-256 is stored; the
+  // code is shown once. NULL = no code yet (accounts made before codes existed, and guests).
+  db.exec("ALTER TABLE users ADD COLUMN recovery_hash TEXT");
+}
 const noticeCols = db.prepare("PRAGMA table_info(notices)").all().map((c) => c.name);
 // A change from the admin page other than coins and XP (progress reset, new rating, library, name), as one sentence.
 if (!noticeCols.includes("text")) db.exec("ALTER TABLE notices ADD COLUMN text TEXT");
