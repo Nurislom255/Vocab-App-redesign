@@ -28,7 +28,7 @@
       <label class="label" for="w-name">What should we call you?</label>
       <input id="w-name" class="field" bind:value={name} maxlength="20" placeholder="Your name" autocomplete="nickname" />
       <button class="btn primary big" type="submit" disabled={busy || name.trim().length < 2}>Get started</button>
-      <p class="muted small">You start as a guest. A guest unused for 3 days is removed, so create an account to keep your progress. <a href="#/profile">Sign in</a></p>
+      <p class="muted small">You start as a guest. A guest unused for 30 days is removed, so create an account to keep your progress. <a href="#/profile">Sign in</a></p>
     </div>
   </form>
 </section>

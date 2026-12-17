@@ -61,7 +61,7 @@
 
   <h3 class="section-title">Stay signed in</h3>
   {#if session.user?.guest}
-    <p class="muted small hint">Guests are removed after 3 days unused. <a href="#/profile">Create an account</a> to choose how long you stay signed in.</p>
+    <p class="muted small hint">Guests are removed after 30 days unused. <a href="#/profile">Create an account</a> to choose how long you stay signed in.</p>
   {:else}
     <div class="seg card" role="radiogroup" aria-label="Stay signed in">
       {#each SESSION_DAYS as d}

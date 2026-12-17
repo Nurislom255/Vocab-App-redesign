@@ -169,7 +169,7 @@ function userFromToken(token) {
   const row = one(`SELECT s.user_id, s.created_at, u.is_guest, u.session_days FROM sessions s
       JOIN users u ON u.id = s.user_id WHERE s.token = ? AND u.blocked_at IS NULL`, String(token));
   if (!row) return null;
-  // An account's session unused for longer than the player's limit has ended (guests are removed after 3 days).
+  // An account's session unused for longer than the player's limit has ended (guests are removed after 30 days unused).
   if (!row.is_guest && Date.now() - row.created_at > row.session_days * DAY_MS) {
     run("DELETE FROM sessions WHERE token = ?", String(token));
     return null;
@@ -228,7 +228,7 @@ const SESSION_DAY_CHOICES = [90, 135, 180];
 function setSessionDays(u, days) {
   const d = Number(days);
   if (!SESSION_DAY_CHOICES.includes(d)) throw new UserError("Pick 90, 135 or 180 days.");
-  if (u.is_guest) throw new UserError("Create an account first. Guests are removed after 3 days unused.");
+  if (u.is_guest) throw new UserError("Create an account first. Guests are removed after 30 days unused.");
   run("UPDATE users SET session_days = ? WHERE id = ?", d, u.id);
   return getUser(u.id);
 }
@@ -594,7 +594,7 @@ function markMet(userIds, uuid) {
 // ---------------------------------------------------------------------------
 // Cleanup: keep only the data the app reads, so the database doesn't grow forever.
 // ---------------------------------------------------------------------------
-const GUEST_IDLE_DAYS = 3;      // a guest unused this long is removed with all its data
+const GUEST_IDLE_DAYS = 30;     // a guest unused this long is removed with all its data
 const GAMES_KEPT = 20;          // games kept per player (Home shows the last 5)
 function cleanup(now = Date.now()) {
   return transaction(() => {

@@ -104,7 +104,7 @@
   {:else}
     <header class="page-head">
       <h1>{u ? "Your account" : "Welcome back"}</h1>
-      <p class="muted">{u ? "You're playing as a guest, " + u.name + ". A guest unused for 3 days is removed with its progress. Create an account to keep it and appear in Ranks." : "Sign in to continue where you left off."}</p>
+      <p class="muted">{u ? "You're playing as a guest, " + u.name + ". A guest unused for 30 days is removed with its progress. Create an account to keep it and appear in Ranks." : "Sign in to continue where you left off."}</p>
     </header>
     {#if u}
       <div class="segmented">
