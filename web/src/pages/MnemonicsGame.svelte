@@ -93,7 +93,7 @@
   async function leave() {
     confirmLeave = false;
     await leaveMnemonics();
-    go("#/play/mnemonics");
+    go("#/play");
   }
   function onBeforeUnload(e) { if (inGame) { e.preventDefault(); e.returnValue = ""; } }
   function onKey(e) {
@@ -142,7 +142,7 @@
     <div class="center-screen" in:fade>
       <h1>You're not in a game</h1>
       <p class="muted">The game may have ended while you were away.</p>
-      <a class="btn primary big" href="#/play/mnemonics">Set up a game</a>
+      <a class="btn primary big" href="#/play">Back to Play</a>
     </div>
 
   {:else if room.phase === "lobby"}
@@ -204,7 +204,7 @@
         {:else}
           <button class="btn primary big" onclick={playAgain}><Icon name="brain" size={18} />Play again</button>
         {/if}
-        <button class="btn big" onclick={async () => { await leaveMnemonics(); go("#/play/mnemonics"); }}>Change game</button>
+        <button class="btn big" onclick={async () => { await leaveMnemonics(); go("#/play"); }}>Change game</button>
         <button class="btn big" onclick={async () => { await leaveMnemonics(); go("#/"); }}><Icon name="home" size={18} />Home</button>
       </div>
     </div>

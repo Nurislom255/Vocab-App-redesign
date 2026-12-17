@@ -97,7 +97,7 @@
   async function leave() {
     confirmLeave = false;
     await leaveMatching();
-    go("#/play/matching");
+    go("#/play");
   }
   function onBeforeUnload(e) { if (inGame) { e.preventDefault(); e.returnValue = ""; } }
   function onKey(e) {
@@ -141,7 +141,7 @@
     <div class="center-screen" in:fade>
       <h1>You're not in a game</h1>
       <p class="muted">The game may have ended while you were away.</p>
-      <a class="btn primary big" href="#/play/matching">Set up a game</a>
+      <a class="btn primary big" href="#/play">Back to Play</a>
     </div>
 
   {:else if room.phase === "lobby"}
@@ -198,7 +198,7 @@
         {:else}
           <button class="btn primary big" onclick={playAgain}><Icon name="match" size={18} />Play again</button>
         {/if}
-        <button class="btn big" onclick={async () => { await leaveMatching(); go("#/play/matching"); }}>Change game</button>
+        <button class="btn big" onclick={async () => { await leaveMatching(); go("#/play"); }}>Change game</button>
         <button class="btn big" onclick={async () => { await leaveMatching(); go("#/"); }}><Icon name="home" size={18} />Home</button>
       </div>
     </div>

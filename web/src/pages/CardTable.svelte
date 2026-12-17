@@ -99,7 +99,7 @@
   async function leave() {
     confirmLeave = false;
     await leaveGame();
-    go("#/play/cards");
+    go("#/play");
   }
   function onBeforeUnload(e) { if (inGame) { e.preventDefault(); e.returnValue = ""; } }
   function onKey(e) {
@@ -116,7 +116,7 @@
     await leaveGame();
     await startGame(s.mode, s.opponents, s.opponents === "random" ? null : s.words, s.bots);
   }
-  async function changeGame() { await leaveGame(); go("#/play/cards"); }
+  async function changeGame() { await leaveGame(); go("#/play"); }
 
   onMount(() => {
     connect();
@@ -187,7 +187,7 @@
     <div class="center-screen" in:fade>
       <h1>You're not in a game</h1>
       <p class="muted">The game may have ended while you were away.</p>
-      <a class="btn primary big" href="#/play/cards">Set up a game</a>
+      <a class="btn primary big" href="#/play">Back to Play</a>
     </div>
 
   {:else if room.phase === "lobby"}

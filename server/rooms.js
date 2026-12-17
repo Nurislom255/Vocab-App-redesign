@@ -10,7 +10,7 @@
 //   game.newPlayer()              extra fields per player    game.startGame(room) deal and run the game
 //   game.view(room, viewerId)     what one player sees       game.onLeave(room, p) a player left mid-game
 //   game.reset(room)              before "play again"        game.roomFields()   extra fields per room
-// A player is in at most one game (or queue) at a time, across all games.
+// A player is in at most one game (or queue) at a time, across all games: starting a new one leaves the old one.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 "use strict";
 
@@ -205,13 +205,11 @@ function createHub(game) {
   function assertFree(user) {
     for (const h of hubs) h.release(user);
   }
-  // Leaves a finished game or a queue here; refuses if the player is in a running game here.
+  // Before a new game: leaves any game (running, a room, or finished) or queue here. A player who closed the app or
+  // went back without pressing the leave button is still seated in their old game; starting another one counts as
+  // leaving it, like the leave button (the others play on, the server plays their turns).
   function release(user) {
-    const room = rooms.get(roomOf.get(user.id));
-    if (room && room.phase !== "ended" && room.players.some((p) => p.id === user.id && !p.left)) {
-      throw new UserError("You're already in a game. Leave it first.");
-    }
-    if (room) leaveRoom(user.id);
+    if (roomOf.has(user.id)) leaveRoom(user.id);
     leaveQueue(user.id);
   }
 
