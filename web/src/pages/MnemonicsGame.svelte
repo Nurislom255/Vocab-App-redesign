@@ -6,6 +6,9 @@
      shows briefly before the next question, whose time only starts when it appears.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import { playWin } from "../lib/winEffect.svelte.js";
+  import Avatar from "../components/Avatar.svelte";
+  import NameTag from "../components/NameTag.svelte";
   import GameFeedbackButton from "../components/GameFeedbackButton.svelte";
   import { onMount, onDestroy } from "svelte";
   import { fly, fade, scale, slide } from "svelte/transition";
@@ -21,6 +24,14 @@
 
   const room = $derived(mnemonics.room);
   const meId = $derived(room ? room.me : null);
+  // Winning against others plays the player's win effect (REDESIGN 3.16e), once, when the results appear.
+  let lastPhase = null;
+  $effect(() => {
+    const phase = room?.phase ?? null;
+    if (phase === "ended" && lastPhase !== "ended" && lastPhase !== null && room.results?.length > 1
+      && room.results.find((r) => r.id === meId)?.place === 1) playWin();
+    lastPhase = phase;
+  });
   const me = $derived(room ? room.players.find((p) => p.id === room.me) : null);
   const others = $derived(room ? room.players.filter((p) => p.id !== room.me) : []);
   const solo = $derived(room && room.kind === "solo");
@@ -166,7 +177,7 @@
         <ol class="final">
           {#each room.results as r, i (r.id)}
             <li class:me={r.id === meId} in:fly={{ y: 14, duration: 380, delay: 120 + i * 80, easing: cubicOut }}>
-              <span class="place">{r.place}</span><span class="grow">{r.id === meId ? "You" : r.name}{#if r.left}<small class="muted"> left</small>{/if}</span>
+              <span class="place">{r.place}</span><Avatar name={r.name} look={room.looks?.[r.id]} size={26} /><span class="grow"><NameTag name={r.id === meId ? "You" : r.name} look={room.looks?.[r.id]} />{#if r.left}<small class="muted"> left</small>{/if}</span>
               <span class="muted small">{r.correct}/{room.total} · {secs(r.timeMs)}</span><b>{r.score}</b>
             </li>
           {/each}
@@ -241,8 +252,8 @@
       <div class="chips">
         {#each others as p (p.id)}
           <span class="pchip {p.left ? 'gone' : 'st-' + p.stage}">
-            <span class="avatar">{p.name[0]}{#if p.stage === "done" && !p.left}<span class="done-badge"><Icon name="check" size={10} stroke={3} /></span>{/if}</span>
-            <span class="c-name">{p.name}</span>
+            <span class="avatar"><Avatar fill name={p.name} look={room.looks?.[p.id]} />{#if p.stage === "done" && !p.left}<span class="done-badge"><Icon name="check" size={10} stroke={3} /></span>{/if}</span>
+            <span class="c-name"><NameTag name={p.name} look={room.looks?.[p.id]} badges={false} level={false} /></span>
             <span class="c-state">{#if p.stage === "study" && !p.left}<span class="dots"><i></i><i></i><i></i></span>{/if}{stageText(p)}</span>
           </span>
         {/each}

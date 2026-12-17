@@ -18,10 +18,9 @@ The Play redesign (3P) is finished. What's left, in the proposed order:
 3. ~~**Study mode (3.18).**~~ Skipped 2026-12-17: the user decided not to build it.
 4. ~~**Flashcards (5.4).**~~ Done 2026-12-17 (replaces study mode, which was skipped). A Flashcards button next to
    "Quiz this course" on every course page and in every Saved folder.
-5. **Profile, the rest of 3.16 and 3.14 (in progress, 2026-12-18).** Decided in 3.16b–f: levels, avatar colors and
-   icons, badges, Store (name colors, frames, win effects), and one Settings page. Build order: levels and the
-   cosmetics server; Store page; Profile and Settings reorganized; showing looks in Ranks, sidebar and game rooms;
-   win effects and badges.
+5. ~~**Profile, the rest of 3.16 and 3.14.**~~ Done 2026-12-18 (3.16b–f): levels, avatar colors and icons, frames,
+   name colors, win effects, badges, the Store, and one Settings page. Looks show in Ranks, the sidebar, friends
+   rooms, game seats and results; bots get a plain look with a level near the humans'.
 
 Many rows below say **Decided** but were built in builds 1–3 and the Build status notes; their status column
 wasn't updated. Rows that are really still to do are the ones in this list.
@@ -402,11 +401,11 @@ lesson tests, so it can't be used to look up answers.
 | 3.14a | Which cosmetics exist and their prices | Decided (2026-12-18), see 3.16b–f |
 | 3.15 | Ranks page: Total XP, Weekly XP, Daily XP, and highest streaks | Decided |
 | 3.16 | Profile page: username, email, password reset, profile picture, badges, effects, XP, level, and an estimated vocabulary size / band (e.g. "knows ~5,000 words", beginner / intermediate / advanced) based on past performance | Decided |
-| 3.16b | Levels (2026-12-18): from total XP, growing steps (level 2 at 100 XP, level 10 at about 5,000, level 30 at about 45,000). On Profile with a bar to the next level, and as a small number next to names in Ranks, the sidebar and game rooms. A short toast on level up | Decided |
-| 3.16c | Profile picture: the letter avatar or an icon (about 30), on a chosen color. Free: 6 colors and 10 icons; the rest bought. No photo uploads | Decided |
-| 3.16d | Badges: earned automatically for milestones (streaks, games, lessons and courses finished, words mastered, first win against people, levels) plus a few bought in the Store. Shown on Profile; pick up to 3 to show next to your name | Decided |
-| 3.16e | Coins also buy: name color (Ranks and game rooms), avatar frames, and win effects (visual only: confetti free, fireworks, coin rain, trophy glow). Prices (medium): colors 150, icons 200, name colors 300, frames 400–800, win effects 500, Store badges 1,000. Guests can use free items only; buying needs an account | Decided |
-| 3.16f | Layout: Profile is "you" (avatar, level, badges, streak, libraries, vocabulary size) with Store and Settings buttons. One Settings page: Account (display name, username, password, recovery code, stay signed in, devices, sign out), Game (major, game defaults), App (appearance), Other (Feedback, Contact developers, about), Your data. Store is its own page, opened from the coin pill on every page, Profile and Settings. Tab bar stays Home / Play / Learn / Ranks / Profile | Decided |
+| 3.16b | Levels (2026-12-18): from total XP, growing steps (level 2 at 100 XP, level 10 at about 5,000, level 30 at about 45,000). On Profile with a bar to the next level, and as a small number next to names in Ranks, the sidebar and game rooms. A short toast on level up | Done |
+| 3.16c | Profile picture: the letter avatar or an icon (about 30), on a chosen color. Free: 6 colors and 10 icons; the rest bought. No photo uploads | Done |
+| 3.16d | Badges: earned automatically for milestones (streaks, games, lessons and courses finished, words mastered, first win against people, levels) plus a few bought in the Store. Shown on Profile; pick up to 3 to show next to your name | Done |
+| 3.16e | Coins also buy: name color (Ranks and game rooms), avatar frames, and win effects (visual only: confetti free, fireworks, coin rain, trophy glow). Prices (medium): colors 150, icons 200, name colors 300, frames 400–800, win effects 500, Store badges 1,000. Guests can use free items only; buying needs an account | Done |
+| 3.16f | Layout: Profile is "you" (avatar, level, badges, streak, libraries, vocabulary size) with Store and Settings buttons. One Settings page: Account (display name, username, password, recovery code, stay signed in, devices, sign out), Game (major, game defaults), App (appearance), Other (Feedback, Contact developers, about), Your data. Store is its own page, opened from the coin pill on every page, Profile and Settings. Tab bar stays Home / Play / Learn / Ranks / Profile | Done |
 | 3.16a | No email server: password reset uses a recovery code shown once at sign-up (the user saves it) | Done (2026-12-17). Decided with the user: accounts made before codes existed get **Settings → Make a new recovery code** (asks the password; a new code cancels the old one) and a one-time note on Home; using a code ("Forgot password?" on sign-in: username + code + new password) **uses it up**: a new code is shown once and every other device is signed out. Codes are 12 letters and digits (XXXX-XXXX-XXXX, no 0/O or 1/I/L), typed in any case with or without dashes; only a hash is stored. Tries are limited like sign-in |
 | 3.18 | New mode for learning, not testing: study up to 10 words (strict maximum), then test yourself, with no time pressure | Decided |
 | 3.18a | Where it lives (Learn or Play), whether the player picks the count (up to 10), test format, rewards | Skipped (2026-12-17): the user decided not to build study mode |

@@ -602,9 +602,10 @@ function leaderboardRank(tab, userId) {
 function leaderboard(tab, userId, limit = 50) {
   const rows = leaderboardRows(tab);
   const mine = rows.findIndex((r) => r.id === userId);
+  const looks = require("./looks").looksFor(rows.slice(0, limit).map((r) => r.id));
   return {
     tab, label: BOARDS[tab].label, week: weekKey(),
-    rows: rows.slice(0, limit).map((r, i) => ({ rank: i + 1, name: r.name, username: r.username, value: r.value, me: r.id === userId })),
+    rows: rows.slice(0, limit).map((r, i) => ({ rank: i + 1, name: r.name, username: r.username, value: r.value, me: r.id === userId, look: looks.get(r.id) || null })),
     me: mine === -1 ? null : { rank: mine + 1, value: rows[mine].value },
     total: rows.length,
   };

@@ -6,6 +6,8 @@
      Props: room (the game's view of the room), meId, onstart, onleave.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import Avatar from "./Avatar.svelte";
+  import NameTag from "./NameTag.svelte";
   import { fade } from "svelte/transition";
   import Icon from "../lib/Icon.svelte";
   import WordSourcePicker from "./WordSourcePicker.svelte";
@@ -54,8 +56,8 @@
       {@const p = room.players[i]}
       <div class="seat-row card" class:empty={!p}>
         {#if p}
-          <span class="avatar" class:me={p.id === meId}>{p.name[0]}</span>
-          <span class="grow">{p.id === meId ? p.name + " (you)" : p.name}</span>
+          <span class="avatar" class:me={p.id === meId}><Avatar fill name={p.name} look={room.looks?.[p.id]} /></span>
+          <span class="grow"><NameTag name={p.name} look={room.looks?.[p.id]} />{#if p.id === meId}<small class="muted"> (you)</small>{/if}</span>
           {#if p.id === room.hostId}<span class="pill">Host</span>{/if}
         {:else if room.bots}
           <span class="avatar ghost"><Icon name="bot" size={14} /></span><span class="grow muted">Open seat · a bot plays here if nobody joins</span>

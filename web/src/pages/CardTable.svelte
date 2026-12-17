@@ -7,6 +7,9 @@
      the card and the second throws it. Wide screens get a scoreboard on the right that reorders as scores change.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import { playWin } from "../lib/winEffect.svelte.js";
+  import Avatar from "../components/Avatar.svelte";
+  import NameTag from "../components/NameTag.svelte";
   import GameFeedbackButton from "../components/GameFeedbackButton.svelte";
   import { onMount, onDestroy } from "svelte";
   import { fly, fade, scale } from "svelte/transition";
@@ -23,6 +26,14 @@
 
   const room = $derived(cards.room);
   const meId = $derived(room ? room.me : null);
+  // Winning against others plays the player's win effect (REDESIGN 3.16e), once, when the results appear.
+  let lastPhase = null;
+  $effect(() => {
+    const phase = room?.phase ?? null;
+    if (phase === "ended" && lastPhase !== "ended" && lastPhase !== null && room.results?.length > 1
+      && room.results.find((r) => r.id === meId)?.place === 1) playWin();
+    lastPhase = phase;
+  });
   const me = $derived(room ? room.players.find((p) => p.id === room.me) : null);
   const q = $derived(room ? room.question : null);
   const classic = $derived(room && room.mode === "classic");
@@ -164,11 +175,11 @@
 {#snippet seatLabel(p)}
   {@const r = room.phase === "reveal" ? result(p.id) : null}
   <div class="who" class:turn={room.turnId === p.id && (room.phase === "throw" || room.phase === "question" || room.phase === "reveal")} class:gone={p.left}>
-    <span class="avatar" class:me={p.id === meId}>{p.name[0]}
+    <span class="avatar" class:me={p.id === meId}><Avatar fill name={p.name} look={room.looks?.[p.id]} />
       {#if room.phase === "question" && p.answering && p.answered}<span class="status done" in:scale={{ duration: 300, easing: backOut }}><Icon name="check" size={11} stroke={3} /></span>{/if}
       {#if r}<span class="status {r.correct ? 'good' : 'bad'}" in:scale={{ duration: 300, easing: backOut }}><Icon name={r.correct ? "check" : "x"} size={11} stroke={3} /></span>{/if}
     </span>
-    <span class="name">{p.id === meId ? "You" : p.name}{#if p.left}<small> left</small>{/if}</span>
+    <span class="name">{#if p.id === meId}You{:else}<NameTag name={p.name} look={room.looks?.[p.id]} badges={false} />{/if}{#if p.left}<small> left</small>{/if}</span>
     <span class="seat-score">{p.score}</span>
     {#if room.phase === "reveal" && pts(p.id)}{#key q.id}<span class="pop" class:neg={pts(p.id) < 0}>{pts(p.id) > 0 ? "+" : ""}{pts(p.id)}</span>{/key}{/if}
   </div>
@@ -207,7 +218,7 @@
       <ol class="final">
         {#each room.results as r, i (r.id)}
           <li class:me={r.id === meId} in:fly={{ y: 14, duration: 380, delay: 120 + i * 80, easing: cubicOut }}>
-            <span class="place">{r.place}</span><span class="grow">{r.id === meId ? "You" : r.name}{#if r.left}<small class="muted"> left</small>{/if}</span>
+            <span class="place">{r.place}</span><Avatar name={r.name} look={room.looks?.[r.id]} size={26} /><span class="grow"><NameTag name={r.id === meId ? "You" : r.name} look={room.looks?.[r.id]} />{#if r.left}<small class="muted"> left</small>{/if}</span>
             <span class="muted small">{r.correct} right</span><b>{r.score}</b>
           </li>
         {/each}

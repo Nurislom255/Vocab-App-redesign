@@ -18,6 +18,7 @@ const crypto = require("crypto");
 const W = require("./words");
 const P = require("./players");
 const live = require("./live");
+const Looks = require("./looks");
 const S = require("./wordsource");
 const V = require("./vocab");
 const { UserError } = P;
@@ -66,7 +67,8 @@ function createHub(game) {
 
   function addHuman(room, user) {
     if (room.players.length >= SEATS) throw new UserError("That room is full (4 players).");
-    room.players.push({ id: user.id, name: user.name, bot: false, score: 0, correct: 0, left: false, ...game.newPlayer() });
+    room.players.push({ id: user.id, name: user.name, bot: false, score: 0, correct: 0, left: false, ...game.newPlayer(),
+      look: Looks.lookOf(P.getUser(user.id)) });
     roomOf.set(user.id, room.code);
   }
 
@@ -84,6 +86,7 @@ function createHub(game) {
       room.players.push({
         id: "bot-" + crypto.randomBytes(3).toString("hex"), name, bot: true, score: 0, correct: 0, left: false, ...game.newPlayer(),
         skill: { A: clamp(avg("A") + jitter()), B: clamp(avg("B") + jitter()), C: clamp(avg("C") + jitter()) },
+        look: Looks.botLook(humans(room).map((h) => h.look?.level || 1)),
       });
     }
   }
@@ -129,6 +132,8 @@ function createHub(game) {
     v.levelAdjusted = !!room.scaled;
     v.game = game.id;
     v.bots = room.kind === "friends" ? room.bots === true : room.bots !== false;
+    // How each player looks (REDESIGN 3.16b-e): avatar, frame, name color, level, shown badges. By player id.
+    v.looks = Object.fromEntries(room.players.filter((p) => p.look).map((p) => [p.id, p.look]));
     if (v.replay === undefined) {
       const me = byId(room, viewerId);
       v.replay = room.phase === "lobby" ? S.isReplay(viewerId, room.words, game.need[room.mode]) : !!(me && me.replay);

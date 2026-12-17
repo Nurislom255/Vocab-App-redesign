@@ -103,6 +103,14 @@ function looksFor(ids) {
   return new Map(rows.map((r) => [r.id, lookOf(r)]));
 }
 
+// A bot's look: a free color and a level near the humans' it plays with, so it doesn't stand out.
+function botLook(levels) {
+  const avg = levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : 3;
+  const level = Math.max(1, Math.round(avg + (Math.random() * 6 - 3)));
+  const color = FREE_COLORS[Math.floor(Math.random() * FREE_COLORS.length)].value;
+  return { color, icon: null, frame: null, name: null, effect: "confetti", badges: [], level };
+}
+
 // ---------------------------------------------------------------------------
 // Badges
 // ---------------------------------------------------------------------------
@@ -196,4 +204,4 @@ function use(u, body) {
   return store(P.getUser(u.id));
 }
 
-module.exports = { levelOf, lookOf, looksFor, checkBadges, store, buy, use, BADGES, ITEMS };
+module.exports = { levelOf, lookOf, looksFor, botLook, checkBadges, store, buy, use, BADGES, ITEMS };
