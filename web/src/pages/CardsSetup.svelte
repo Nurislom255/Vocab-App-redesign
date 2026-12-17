@@ -1,6 +1,6 @@
 <!-- CardsSetup.svelte - Card challenge setup, step by step (REDESIGN 3.1): the game (Classic or Blitz),
-     then who to play with (random players or bots; friends rooms come from Create a room on Play), then, for bots, where
-     the words come from (general topics or your courses, like the Quiz). Random games always use general words.
+     then who to play with (random players or bots; friends rooms come from Create a room on Play), then where
+     the words come from (general topics or your courses, like the Quiz). Random players meet only players who picked the same words.
      Each topic and course shows how many of its words you have mastered; a pick with almost everything mastered
      can still be played, but gives no coins or XP (REDESIGN 3.4b).
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
@@ -24,9 +24,8 @@
   });
   let pickedLabel = $state("");
   let pickedReplay = $state(false);
-  const pickWords = $derived(opponents !== "random");
-  const wordsLabel = $derived(pickWords ? pickedLabel : "General words");
-  const replay = $derived(pickWords && pickedReplay);
+  const wordsLabel = $derived(pickedLabel);
+  const replay = $derived(pickedReplay);
   let busy = $state(false);
 
   const MODES = [
@@ -43,7 +42,7 @@
   async function start() {
     if (busy) return;
     busy = true; remember();
-    const words = pickWords ? { from: choice.from, ids: choice.from === "courses" ? choice.courses : choice.themes } : null;
+    const words = { from: choice.from, ids: choice.from === "courses" ? choice.courses : choice.themes };
     const ok = await startGame(mode, opponents, words);
     busy = false;
     if (ok) go("#/play/cards/table");
@@ -81,11 +80,7 @@
   </div>
 
   <h3 class="section-title">Words from</h3>
-  {#if pickWords}
     <WordSourcePicker path="/api/cards/sources" {mode} bind:choice bind:label={pickedLabel} bind:replay={pickedReplay} onchange={remember} />
-  {:else}
-    <p class="muted small fixed">General words for everyone, so you can be matched with anyone.</p>
-  {/if}
 
   <div class="startbar glass">
     <span class="sum">{mode === "classic" ? "Classic" : "Blitz"} · {OPPONENTS.find((o) => o.id === opponents).name} · {wordsLabel}{replay ? " · no coins" : ""}</span>
@@ -102,7 +97,6 @@
   .c-text b { font-weight: 620; }
   .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; transition: border 0.2s var(--spring); }
   .choice.on .radio { border: 7px solid var(--accent); }
-  .fixed { margin: 0 0.2rem; }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
     border-radius: var(--r-lg);

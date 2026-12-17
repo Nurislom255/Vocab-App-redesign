@@ -30,7 +30,7 @@
   function quiz(id) {
     quizPrefs.from = "courses"; quizPrefs.courses = [id]; saveQuizPrefs();
     quizFrom("#/learn", "Learn");
-    go("#/play/quiz");
+    go("#/play/quiz/go");
   }
   async function unlock(s) {
     const r = await attempt("/api/unlock", { subject: s.id });

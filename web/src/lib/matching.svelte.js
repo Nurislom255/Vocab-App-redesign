@@ -1,7 +1,7 @@
 // matching.svelte.js - Matching state on the device: the live stream from the server (room updates and
 // matchmaking status) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
-import { playPrefs } from "./playPrefs.svelte.js";
+import { playPrefs, wordsOf } from "./playPrefs.svelte.js";
 import { followRoom } from "./friendsRoom.js";
 import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
 
@@ -46,12 +46,12 @@ export function disconnect() {
   if (stream) { stream.close(); stream = null; }
 }
 
-// opponents: "solo" | "bots" | "random" | "friends". words: { from, ids } (random players always get general words).
+// opponents: "solo" | "bots" | "random" | "friends". words: { from, ids }; none: the pick in Preferences (random players meet only players with the same pick).
 // bots: whether bots may take empty seats in a game with random players (Preferences, REDESIGN 3P.6).
 export async function startMatching(opponents, words = null, bots = playPrefs.matching.bots) {
   matching.lastSetup = { opponents, words, bots };
   if (opponents === "random") {
-    const r = await attempt("/api/matching/queue", { bots });
+    const r = await attempt("/api/matching/queue", { bots, words: words || wordsOf("matching") });
     if (r && !r.started) { matching.room = null; matching.queue = r; }
     if (r) rememberGame("matching");
   return !!r;

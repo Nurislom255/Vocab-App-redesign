@@ -7,14 +7,15 @@ C++ console version: same 15 Computer Science libraries (852 words), plus 20 Bio
 Engineering libraries (1,160 words) and the 30,000-word dictionary.
 
 - **Home:** Play now (a 10-word Quiz with no setup), the daily goal with Review for words due again, streak,
-  words mastered and coins. Search any word with Ctrl/⌘ K (72,000+ words, typo-tolerant).
+  words mastered and coins. Search any word from the search bar under the greeting, the search button, or Ctrl/⌘ K
+  (72,000+ words, typo-tolerant).
 - **Play:** four games, each with only the options it needs.
   - **Quiz:** single player, 10 questions, word → meaning or meaning → word, filters by topic or course, difficulty
     and part of speech.
   - **Card challenge:** 4 seats, Classic (throw word cards at each other, with rare power cards) or Blitz.
   - **Matching:** match 10 words to their meanings in 90 s.
   - **Mnemonics:** study 10 or 13 words against the clock, then recall them from their meanings.
-  - The last three can be played against bots, random players at your level (once a second player is found, a 10 s countdown; bots take empty seats only if every player allows them in Preferences)
+  - The last three can be played against bots, random players at your level who picked the same words in Preferences (once a second player is found, a 10 s countdown; bots take empty seats only if every player allows them in Preferences)
     or friends in a room (Play → Create a room: the host picks the game, game type, words and whether bots fill empty seats,
     and friends join with its 4-letter code); Matching and Mnemonics also alone.
 - **Learn:** your major's courses first (picked at sign-up, changeable in Settings), then other majors' courses;

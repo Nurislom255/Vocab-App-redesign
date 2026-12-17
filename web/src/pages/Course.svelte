@@ -26,7 +26,7 @@
   function quiz() {
     quizPrefs.from = "courses"; quizPrefs.courses = [id]; saveQuizPrefs();
     quizFrom("#/learn/" + id, course.data?.name ?? "Course");
-    go("#/play/quiz");
+    go("#/play/quiz/go");
   }
 </script>
 

@@ -30,7 +30,7 @@ export function lastGame() {
   const parts = [];
   if (MODE[p.mode]) parts.push(MODE[p.mode]);
   if (game !== "quiz") parts.push(WHO[p.opponents] || "Bots");
-  parts.push(p.opponents === "random" ? "General words" : wordsLabel(p));
+  parts.push(wordsLabel(p));
   return { game, title: GAMES[game] + " again", detail: parts.join(" · ") };
 }
 

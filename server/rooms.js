@@ -1,7 +1,7 @@
 // rooms.js - what every multiplayer game shares (REDESIGN 3.4k-n, 3.5d):
 //   rooms with 4 seats and bots in the empty ones (bots play at the humans' level),
 //   random players (skill-based matchmaking, widening while you wait; REDESIGN 3P.6: a 10 s countdown once a second
-//   player is found, Start now; bots only for players who allow them),
+//   player is found, Start now; bots only for players who allow them; only players who picked the same words meet),
 //   friends (a 4-letter room code; REDESIGN 3P.4: the host picks the game, game type, words and whether bots take
 //   the empty seats, off at first, and starts; switching the game moves the room to that game's hub), playing alone,
 //   leaving, closed tabs and forgotten rooms.
@@ -131,7 +131,7 @@ function createHub(game) {
     v.bots = room.kind === "friends" ? room.bots === true : room.bots !== false;
     if (v.replay === undefined) {
       const me = byId(room, viewerId);
-      v.replay = room.kind === "random" ? false : room.phase === "lobby" ? S.isReplay(viewerId, room.words, game.need[room.mode]) : !!(me && me.replay);
+      v.replay = room.phase === "lobby" ? S.isReplay(viewerId, room.words, game.need[room.mode]) : !!(me && me.replay);
     }
     return v;
   }
@@ -151,7 +151,7 @@ function createHub(game) {
       p.score = 0; p.correct = 0;
       if (!p.bot) {
         p.pool = S.wordPool(p.id, room.words, room.mix);
-        p.replay = room.kind !== "random" && S.isReplay(p.id, room.words, game.need[room.mode]);
+        p.replay = S.isReplay(p.id, room.words, game.need[room.mode]);
       }
     }
     room.humanPool = S.mergeDecks(humans(room).map((p) => p.pool));
@@ -238,16 +238,22 @@ function createHub(game) {
   }
   const windowOf = (e, t) => RANGE_START + RANGE_PER_SECOND * (t - e.joinedAt) / 1000;
 
+  // Players meet only if they picked the same words (Preferences, 3P.2) and are close enough in skill.
   function compatible(q, e, t) {
-    return q.filter((o) => o === e || Math.abs(o.skill - e.skill) <= Math.min(windowOf(e, t), windowOf(o, t)))
+    return q.filter((o) => o === e || o.wordsKey === e.wordsKey && Math.abs(o.skill - e.skill) <= Math.min(windowOf(e, t), windowOf(o, t)))
       .sort((a, b) => (a === e ? -1 : b === e ? 1 : Math.abs(a.skill - e.skill) - Math.abs(b.skill - e.skill)))
       .slice(0, SEATS);
   }
 
-  function joinQueue(user, mode, bots = true) {
+  // words: the player's pick in Preferences (general topics or their courses); none means all general words.
+  function joinQueue(user, mode, bots = true, words = null) {
     checkMode(mode);
+    const src = S.checkSource(user, words);
     assertFree(user);
-    queues[mode].push({ id: user.id, name: user.name, skill: skillOf(user), joinedAt: now(), bots: bots !== false, pairedAt: 0 });
+    queues[mode].push({
+      id: user.id, name: user.name, skill: skillOf(user), joinedAt: now(), bots: bots !== false, pairedAt: 0,
+      words: src, wordsKey: src.from + ":" + src.ids.slice().sort().join(","),
+    });
     matchTick(mode);
     return queueStatus(user.id) || { started: true };
   }
@@ -261,9 +267,10 @@ function createHub(game) {
         const found = compatible(q, e, t);
         const startsAt = found.length >= 2 ? e.pairedAt + wait(COUNTDOWN_MS) : e.bots ? e.joinedAt + wait(ALONE_WAIT_MS) : 0;
         return {
-          mode, found: found.length, searching: q.length, waitedMs: t - e.joinedAt, bots: e.bots,
+          mode, found: found.length, searching: q.filter((x) => x.wordsKey === e.wordsKey).length, waitedMs: t - e.joinedAt, bots: e.bots,
           botSeats: found.every((x) => x.bots),          // whether bots would take the empty seats
           startsInMs: startsAt ? Math.max(0, startsAt - t) : null,   // null: waiting for a second player
+          words: S.sourceLabel(e.words),
         };
       }
     }
@@ -275,6 +282,7 @@ function createHub(game) {
     for (const m of members) q.splice(q.indexOf(m), 1);
     const room = newRoom("random", mode, members[0].id);
     room.bots = bots;
+    room.words = members[0].words;                   // everyone here picked the same words
     for (const m of members) addHuman(room, P.getUser(m.id));
     begin(room);
   }

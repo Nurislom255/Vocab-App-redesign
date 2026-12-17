@@ -1,6 +1,6 @@
 <!-- MnemonicsSetup.svelte - Mnemonics setup, step by step (REDESIGN 3.6): the mode (Standard or Advanced), who to
      play with (alone, random players or bots; friends rooms come from Create a room on Play), then where the words come from
-     (general topics or your courses; random players always get general words). Matchmaking keeps the modes apart.
+     (general topics or your courses; random players meet only players who picked the same words). Matchmaking keeps the modes apart.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import { fly } from "svelte/transition";
@@ -23,9 +23,8 @@
   let pickedLabel = $state("");
   let pickedReplay = $state(false);
   let busy = $state(false);
-  const pickWords = $derived(opponents !== "random");
-  const wordsLabel = $derived(pickWords ? pickedLabel : "General words");
-  const replay = $derived(pickWords && pickedReplay);
+  const wordsLabel = $derived(pickedLabel);
+  const replay = $derived(pickedReplay);
 
   const MODES = [
     { id: "standard", name: "Standard", stats: ["10 words", "45 s to study", "4 choices"], text: "Mostly A2 to C1 words." },
@@ -42,7 +41,7 @@
   async function start() {
     if (busy) return;
     busy = true; remember();
-    const words = pickWords ? { from: choice.from, ids: choice.from === "courses" ? choice.courses : choice.themes } : null;
+    const words = { from: choice.from, ids: choice.from === "courses" ? choice.courses : choice.themes };
     const ok = await startMnemonics(opponents, mode, words);
     busy = false;
     if (ok) go("#/play/mnemonics/go");
@@ -78,12 +77,8 @@
   </div>
 
   <h3 class="section-title">Words from</h3>
-  {#if pickWords}
     <WordSourcePicker path="/api/mnemonics/sources" {mode} bind:choice bind:label={pickedLabel} bind:replay={pickedReplay}
       onchange={remember} />
-  {:else}
-    <p class="muted small fixed">General words for everyone, so you can be matched with anyone.</p>
-  {/if}
 
   <div class="startbar glass">
     <span class="sum">{MODES.find((m) => m.id === mode).name} · {OPPONENTS.find((o) => o.id === opponents).name} · {wordsLabel}{replay ? " · no coins" : ""}</span>
@@ -100,7 +95,6 @@
   .c-text b { font-weight: 620; }
   .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; transition: border 0.2s var(--spring); }
   .choice.on .radio { border: 7px solid var(--accent); }
-  .fixed { margin: 0 0.2rem; }
   .startbar {
     position: sticky; bottom: 1rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.7rem 0.7rem 1.3rem;
     border-radius: var(--r-lg);

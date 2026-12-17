@@ -1,8 +1,8 @@
-// playPrefs.svelte.js - what Play uses for each multiplayer game (REDESIGN 3P.1, 3P.2, 3P.10): the game type and
-// whether bots may take empty seats (on for a new player), changed in the game's Preferences sheet and remembered
-// on this device. Play always matches with random players on general
-// words, so word choices are not here (they belong to rooms and practice).
-// Stored in the same keys as the setup pages (va-cards, va-mnemonics), so both always agree.
+// playPrefs.svelte.js - what Play uses for each multiplayer game (REDESIGN 3P.1, 3P.2, 3P.10): the game type,
+// whether bots may take empty seats (on for a new player) and the words (general topics or the player's courses,
+// nothing ticked = all; general words for a new player), changed in the game's Preferences sheet and remembered
+// on this device. Matchmaking only puts players who picked the same words together.
+// Stored in the same keys as the setup pages (va-cards, va-matching, va-mnemonics), so both always agree.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; } };
@@ -24,7 +24,11 @@ export const MODES = {
 function load(game) {
   const s = read(KEYS[game]);
   const modes = MODES[game];
-  return { mode: modes.length ? (modes.some((m) => m.id === s.mode) ? s.mode : modes[0].id) : null, bots: s.bots !== false };
+  return {
+    mode: modes.length ? (modes.some((m) => m.id === s.mode) ? s.mode : modes[0].id) : null, bots: s.bots !== false,
+    from: s.from === "courses" ? "courses" : "general",
+    themes: Array.isArray(s.themes) ? s.themes : [], courses: Array.isArray(s.courses) ? s.courses : [],
+  };
 }
 
 export const playPrefs = $state({ cards: load("cards"), matching: load("matching"), mnemonics: load("mnemonics") });
@@ -38,6 +42,20 @@ function save(game, change) {
 }
 export const setMode = (game, mode) => save(game, { mode });
 export const setBots = (game, bots) => save(game, { bots });
+export const setWords = (game, choice) => save(game, { from: choice.from, themes: [...choice.themes], courses: [...choice.courses] });
+
+// The word pick as the server takes it: { from, ids }.
+export function wordsOf(game) {
+  const p = playPrefs[game];
+  return { from: p.from, ids: p.from === "courses" ? p.courses : p.themes };
+}
+// A short name for the pick, or "" for all general words (the default, so Play's summary leaves it out).
+// courseName turns a course id into its name.
+export function wordsLabel(game, courseName = () => null) {
+  const p = playPrefs[game];
+  if (p.from === "courses") return p.courses.length === 1 ? courseName(p.courses[0]) || "1 course" : p.courses.length ? p.courses.length + " courses" : "All my courses";
+  return p.themes.length === 1 ? p.themes[0] : p.themes.length ? p.themes.length + " topics" : "";
+}
 
 // The setup pages save their own choices under the same key: this keeps what they don't know about.
 export function saveSetup(game, values) {

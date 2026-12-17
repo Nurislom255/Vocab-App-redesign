@@ -1,9 +1,10 @@
 <!-- Play.svelte - Play (REDESIGN 3P): Join friends with any game's code, then the games, each with one Play button
-     that starts at once with the saved preferences (random players for the multiplayer games, the saved settings
-     for the Quiz) and a gear for Preferences. Create a room asks for the game, then opens the room (3P.4); playing
-     alone or with bots opens the games' setup pages for now (3P.5).
+     that starts at once with the saved preferences (random players who picked the same words for the multiplayer
+     games, the saved settings for the Quiz) and a gear for Preferences (game type, words, bots; the Quiz's words,
+     difficulty and parts of speech). Create a room asks for the game, then opens the room (3P.4); playing alone or
+     with bots opens the games' setup pages for now (3P.5).
      #/play            -> Play
-     #/play/quiz       -> Quiz setup
+     #/play/quiz       -> Play with the Quiz's Preferences open
      #/play/quiz/go    -> Quiz with the last (or default) settings
      #/play/cards      -> Card challenge setup
      #/play/cards/table -> Card challenge: waiting, friends room, table, results
@@ -14,19 +15,20 @@
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
-  import QuizSetup from "./QuizSetup.svelte";
   import CardsSetup from "./CardsSetup.svelte";
   import MatchingSetup from "./MatchingSetup.svelte";
   import MnemonicsSetup from "./MnemonicsSetup.svelte";
   import PrefsSheet from "../components/PrefsSheet.svelte";
   import GameRules from "../components/GameRules.svelte";
+  import QuizPrefs from "../components/QuizPrefs.svelte";
+  import WordSourcePicker from "../components/WordSourcePicker.svelte";
 
   import { quizFrom, quizSummary } from "../lib/quizPrefs.svelte.js";
-  import { api, go, resource } from "../lib/app.svelte.js";
+  import { api, go, resource, session } from "../lib/app.svelte.js";
   import { joinRoom as joinCards, startGame } from "../lib/cards.svelte.js";
   import { joinMatching, startMatching } from "../lib/matching.svelte.js";
   import { joinMnemonics, startMnemonics } from "../lib/mnemonics.svelte.js";
-  import { playPrefs, MODES, setMode, setBots, modeName, reloadPrefs } from "../lib/playPrefs.svelte.js";
+  import { playPrefs, MODES, setMode, setBots, setWords, wordsLabel, modeName, reloadPrefs, saveSetup } from "../lib/playPrefs.svelte.js";
   import { ROOM_GAMES, createRoom } from "../lib/friendsRoom.js";
 
   let { args = [] } = $props();
@@ -57,17 +59,15 @@
     { id: "mnemonics", name: "Mnemonics", icon: "brain", tint: "purple", text: "Study words against the clock, then recall them." },
     { id: "quiz", name: "Quiz", icon: "quiz", tint: "blue", text: "10 words on your own, asked both ways." },
   ];
-  const quizOpts = args[0] ? null : resource("/api/quiz/options");     // course names for the Quiz's summary
-  const courseName = (id) => quizOpts?.data?.courses.find((c) => c.id === id)?.name;
+  const courseName = (id) => session.subjects.find((c) => c.id === id)?.name;
   // What Play will do, in one line under the game's name.
   function summary(id) {
     if (id === "quiz") return quizSummary(courseName);
-    const noBots = playPrefs[id].bots ? "" : " · No bots";
-    if (id === "matching") return "10 pairs" + noBots;
-    return modeName(id) + noBots;
+    const words = wordsLabel(id, courseName);
+    return [id === "matching" ? "10 pairs" : modeName(id), words, playPrefs[id].bots ? "" : "No bots"].filter(Boolean).join(" · ");
   }
 
-  // Play: starts at once with the saved preferences (3P.1).
+  // Play: starts at once with the saved preferences (3P.1). Saved as random players, so Home's Play now repeats it.
   let starting = $state(null);
   const START = {
     cards: async () => (await startGame(playPrefs.cards.mode, "random")) && go("#/play/cards/table"),
@@ -78,16 +78,24 @@
   async function play(id) {
     if (starting) return;
     starting = id;
+    if (id !== "quiz") saveSetup(id, { opponents: "random" });
     try { await START[id](); } finally { starting = null; }
   }
 
-  // Preferences (3P.2). The Quiz's are a page of their own (topics, difficulty, parts of speech).
+  // Preferences (3P.2, 3P.12): a sheet for every game. #/play/quiz opens the Quiz's (from "Choose different words").
   let prefsFor = $state(null), prefsOpen = $state(false);
+  let choice = $state({ from: "general", themes: [], courses: [] });     // the open game's word pick
   function openPrefs(id) {
-    if (id === "quiz") return go("#/play/quiz");
-    prefsFor = id; prefsOpen = true;
+    prefsFor = id;
+    if (id !== "quiz") {
+      const p = playPrefs[id];
+      choice = { from: p.from, themes: [...p.themes], courses: [...p.courses] };
+    }
+    prefsOpen = true;
   }
   const prefsGame = $derived(GAMES.find((g) => g.id === prefsFor));
+  $effect(() => { if (args[0] === "quiz" && !args[1]) openPrefs("quiz"); });
+  $effect(() => { if (!prefsOpen && args[0] === "quiz" && !args[1]) location.replace("#/play"); });
 
   // Join friends (REDESIGN 3P.3): one box for any game's room code. The server says which game the code is for,
   // then that game's own join runs (it checks the room is still open) and the player lands at its table.
@@ -127,8 +135,6 @@
   {:catch}
     <div class="page narrow"><p class="muted">Couldn't load the game. Check your connection and <button class="link" onclick={() => location.reload()}>try again</button>.</p></div>
   {/await}
-{:else if args[0] === "quiz"}
-  <QuizSetup />
 {:else if args[0] === "cards"}
   <CardsSetup />
 {:else if args[0] === "matching"}
@@ -188,8 +194,12 @@
   </PrefsSheet>
 
   <PrefsSheet bind:open={prefsOpen} title={prefsGame?.name || ""}
-    note={(prefsFor === "matching" ? "Always 10 pairs in 90 seconds. " : "") + "Play matches you with random players on general words. Saved for next time."}>
+    note={prefsFor === "quiz" ? "10 words on your own, asked both ways. Saved for next time."
+      : (prefsFor === "matching" ? "Always 10 pairs in 90 seconds. " : "") + "Play matches you with random players who picked the same words. Saved for next time."}>
     {#snippet rules()}<GameRules game={prefsFor} />{/snippet}
+    {#if prefsFor === "quiz"}
+      <QuizPrefs />
+    {/if}
     {#if MODES[prefsFor]?.length}
       <div>
         <h3 class="section-title first">Game type</h3>
@@ -204,9 +214,17 @@
         </div>
       </div>
     {/if}
-    {#if prefsFor}
+    {#if prefsFor && prefsFor !== "quiz"}
       <div>
-        <h3 class="section-title" class:first={!MODES[prefsFor]?.length}>Players</h3>
+        <h3 class="section-title" class:first={!MODES[prefsFor]?.length}>Words</h3>
+        {#key prefsFor}
+          <WordSourcePicker path={"/api/" + prefsFor + "/sources"} mode={playPrefs[prefsFor].mode || "standard"} bind:choice
+            onchange={() => setWords(prefsFor, choice)}
+            note="You're matched only with players who picked the same words, so a narrow pick can mean more bots." />
+        {/key}
+      </div>
+      <div>
+        <h3 class="section-title">Players</h3>
         <div class="group">
           <button class="g-row choice" role="switch" aria-checked={playPrefs[prefsFor].bots} onclick={() => setBots(prefsFor, !playPrefs[prefsFor].bots)}>
             <span class="c-text"><b>Bots fill empty seats</b>

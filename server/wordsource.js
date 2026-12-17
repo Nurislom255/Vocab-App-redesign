@@ -1,7 +1,7 @@
 // wordsource.js - where the words of a multiplayer game come from (REDESIGN 3.4b, 3.4p, 3.5d).
-//   Random players always get general words, so matchmaking never depends on anyone's courses.
-//   Alone, against bots or with friends (the host picks), the player picks general topics or their own courses,
-//   like the Quiz; nothing ticked means all of them.
+//   The player picks general topics or their own courses, like the Quiz (nothing ticked means all of them): in
+//   Preferences for random players (matchmaking only puts players with the same pick together, REDESIGN 3P.2),
+//   in the setup pages alone or against bots, and the host picks for a friends room.
 //   Each player's deck puts words they haven't mastered first, then words they haven't met in a game yet.
 //   General words come mostly at the player's own level (vocab.js).
 //   A pick with too few unmastered words left for one game can still be played, but gives that player no coins

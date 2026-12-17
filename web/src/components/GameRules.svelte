@@ -31,7 +31,7 @@
       </ul>
       <h3>Players</h3>
       <ul>
-        <li><b>Random players</b> always get general words and are matched by skill; bots take empty seats only if every player allows them. With <b>friends</b>, the host picks the words.</li>
+        <li><b>Random players</b> are matched by skill with players who picked the same words (gear on Play); bots take empty seats only if every player allows them. With <b>friends</b>, the host picks the words.</li>
         <li>Your <b>rating</b> only changes in games with <b>random players</b>. Games with friends don't change it.</li>
         <li><b>Different levels?</b> Most words come from the less advanced player's level, and points depend on how hard a word is for you: ×0.5 well below your level, up to ×1.5 above it.</li>
       </ul>
@@ -53,7 +53,7 @@
       <h3>With others</h3>
       <ul>
         <li>Everyone gets the <b>same 10 pairs</b> on their own board and sees the others' progress live. Most points wins; on a tie, whoever finished first.</li>
-        <li><b>Random players</b> always get general words, so anyone can be matched. With <b>friends</b>, the host picks the words. Bots take empty seats only if every player allows them.</li>
+        <li><b>Random players</b> are matched with players who picked the same words (gear on Play). With <b>friends</b>, the host picks the words. Bots take empty seats only if every player allows them.</li>
         <li>Your <b>rating</b> only changes in games with <b>random players</b>.</li>
         <li><b>Different levels?</b> Most words come from the less advanced player's level, and points depend on how hard a word is for you: ×0.5 well below your level, up to ×1.5 above it.</li>
       </ul>
@@ -81,7 +81,7 @@
       <h3>With others</h3>
       <ul>
         <li>Everyone studies the <b>same words</b>, then recalls at their own pace. <b>Most right answers wins</b>; on a tie, the lower total answer time.</li>
-        <li><b>Random players</b> always get general words and play the mode you picked. With <b>friends</b>, the host picks. Bots take empty seats only if every player allows them.</li>
+        <li><b>Random players</b> play the mode and words you picked, with players who picked the same. With <b>friends</b>, the host picks. Bots take empty seats only if every player allows them.</li>
         <li>Your <b>rating</b> only changes in games with <b>random players</b>.</li>
         <li><b>Different levels?</b> Most words come from the less advanced player's level, points depend on how hard a word is for you (×0.5 well below your level, up to ×1.5 above it), and <b>most points</b> wins instead of most right answers.</li>
       </ul>

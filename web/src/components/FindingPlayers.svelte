@@ -45,7 +45,7 @@
 <div class="center-screen" in:fade>
   {#if art}{@render art()}{/if}
   <h1>{together ? "Players found" : "Finding players"}</h1>
-  <p class="muted">Looking for players at your level{what ? " in " + what : ""}. The range widens the longer you wait.</p>
+  <p class="muted">Looking for players at your level{what ? " in " + what : ""}{queue.words && queue.words !== "General words" ? " with the same words (" + queue.words + ")" : ""}. The range widens the longer you wait.</p>
   <div class="found" aria-label="{queue.found} of 4 players">
     {#each Array(4) as _, i}<span class:on={i < queue.found}>{#if i < queue.found}<Icon name="user" size={16} />{/if}</span>{/each}
   </div>
