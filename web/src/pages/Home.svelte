@@ -1,10 +1,11 @@
-<!-- Home.svelte - the greeting, a search bar (opens word search, so new players find it), one big "Play now",
+<!-- Home.svelte - the greeting, the word search field (results open right under it), one big "Play now",
      where you left off, three numbers, and the two ways in.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import { quizFrom } from "../lib/quizPrefs.svelte.js";
   import Icon from "../lib/Icon.svelte";
-  import { session, resource, greeting, searchUI, isMac } from "../lib/app.svelte.js";
+  import { session, resource, greeting } from "../lib/app.svelte.js";
+  import SearchPanel from "../components/SearchPanel.svelte";
   import { lastGame, playLast } from "../lib/lastGame.js";
 
   const d = resource("/api/dashboard");
@@ -31,9 +32,7 @@
     <h1>{greeting()}, {u.name}</h1>
   </header>
 
-  <button class="search-bar" onclick={() => (searchUI.open = true)} aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}>
-    <Icon name="search" size={19} /><span class="grow">Search 70,000 words</span><kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>
-  </button>
+  <SearchPanel inline />
 
   <a class="hero pressable" href={last ? "#/play/" + last.game : "#/play/quiz/go/now"} onclick={play} aria-busy={starting}>
     <div class="hero-text">
@@ -90,17 +89,6 @@
 </div>
 
 <style>
-  /* Looks like a text field; the search dialog opens with its own field focused. */
-  .search-bar {
-    display: flex; align-items: center; gap: 0.7rem; width: 100%; margin: -0.6rem 0 1.2rem; padding: 0.85rem 1.1rem;
-    border: 0.5px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1);
-    color: var(--text-3); font: inherit; font-size: 1rem; text-align: left; cursor: text; transition: border-color 0.2s;
-  }
-  .search-bar:hover { border-color: var(--line-2); }
-  .search-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .search-bar .grow { flex: 1; min-width: 0; }
-  .search-bar kbd { font: inherit; font-size: 0.78rem; padding: 0.1rem 0.45rem; border-radius: 6px; background: var(--fill); color: var(--text-2); }
-  @media (hover: none) { .search-bar kbd { display: none; } }
   .hero {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.6rem 1.7rem; border-radius: var(--r-xl);
     color: #fff; background: var(--accent); box-shadow: var(--shadow-1);

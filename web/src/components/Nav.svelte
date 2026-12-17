@@ -42,10 +42,12 @@
 
 <!-- Coins stay in sight on every page, top right; tapping them opens Learn, where courses are bought. -->
 <div class="corner">
-  <!-- Search: a round glass button. On hover it reacts like the coins pill and also stretches to show its name and shortcut. -->
-  <button class="find-fab glass-pill" onclick={() => (searchUI.open = true)} aria-label="Search words" aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}>
-    <Icon name="search" size={18} /><span class="ff-label">Search<kbd>{isMac ? "⌘" : "Ctrl"} K</kbd></span>
-  </button>
+  <!-- Search: a round glass button (not on Home, which has the search field in the page). On hover it reacts like the coins pill and also stretches to show its name and shortcut. -->
+  {#if route.name !== ""}
+    <button class="find-fab glass-pill" onclick={() => (searchUI.open = true)} aria-label="Search words" aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}>
+      <Icon name="search" size={18} /><span class="ff-label">Search<kbd>{isMac ? "⌘" : "Ctrl"} K</kbd></span>
+    </button>
+  {/if}
   <a class="wallet glass-pill" href="#/learn" title="Your coins" aria-label="{u.coins} coins"><Icon name="coin" size={18} />{u.coins}</a>
 </div>
 
