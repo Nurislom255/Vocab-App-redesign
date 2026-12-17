@@ -1,5 +1,5 @@
-<!-- GameRules.svelte - each game's full rules ("How it works"), in one place: the ⓘ on the game's setup page and in
-     its Preferences sheet on Play both show these. With firstVisit, the rules open by themselves the first time.
+<!-- GameRules.svelte - each game's full rules ("How it works"), in one place: shown in the game's
+     Preferences sheet on Play. With firstVisit, the rules open by themselves the first time.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import RulesInfo from "./RulesInfo.svelte";

@@ -388,7 +388,7 @@ lesson tests, so it can't be used to look up answers.
 | 3.18a | Where it lives (Learn or Play), whether the player picks the count (up to 10), test format, rewards | Open |
 | 3.17 | All game scores use bigger numbers: steps of 10 (10, 20, 30), with 5s and similar for powers, bonuses and penalties. Card challenge and Blitz become 30 / 20 / 10 | Decided |
 
-### 3P. Play area redesign (agreed 2026-12-10; steps 1–4 done)
+### 3P. Play area redesign (agreed 2026-12-10; all steps done 2026-12-17)
 
 **Why.** The setup pages ask every question before every game: Card challenge alone shows 2 game types × 3 kinds
 of opponents, then words. A new player meets six unfamiliar options before playing once, and few read the rules.
@@ -405,28 +405,28 @@ Play
   Matching         General words              [gear] [Play]
   Mnemonics        Standard · Calculus        [gear] [Play]
   Quiz             Solo · 10 words            [gear] [Play]
-  + Create a room                  Practice with bots
+  + Create a room
 ```
 
 | # | Requirement | Status |
 |---|---|---|
 | 3P.1 | The Play page lists the games, each with one **Play** button and a one-line summary of its saved preferences ("Classic · General words"). Play starts at once with those preferences: matchmaking for Card challenge, Matching and Mnemonics, the Quiz for the Quiz. A new player plays without choosing anything | Done (2026-12-10): the summary shows the game type ("Blitz", "Standard"), or the Quiz's words and difficulty |
-| 3P.2 | **Preferences** (a gear next to Play, opens a sheet): the choices a player changes rarely — game type (Classic / Blitz, Standard / Advanced), where words come from (general topics or their courses, nothing ticked = all), and **Bots fill empty seats** (on/off). Saved per game on the device and shown in the summary. These sheets replace today's step-by-step setup pages | Changed again (2026-12-17, decided with the user): **the words are in Preferences and apply to random players too**; matchmaking only puts players with the same pick together (a narrow pick can mean more bots). No difficulty filter: general words already follow each player's level. (2026-12-10: words were first left to rooms and practice.) Sheets built with the game type (step 2); **Bots fill empty seats** added in step 3 (2026-12-17); the summary on Play adds "No bots" when it's off. The Quiz's gear opens a sheet too (3P.12). The setup pages stay, linked under the list, for playing alone or with bots until Practice with bots replaces them (step 5) |
+| 3P.2 | **Preferences** (a gear next to Play, opens a sheet): the choices a player changes rarely — game type (Classic / Blitz, Standard / Advanced), where words come from (general topics or their courses, nothing ticked = all), and **Bots fill empty seats** (on/off). Saved per game on the device and shown in the summary. These sheets replace today's step-by-step setup pages | Changed again (2026-12-17, decided with the user): **the words are in Preferences and apply to random players too**; matchmaking only puts players with the same pick together (a narrow pick can mean more bots). No difficulty filter: general words already follow each player's level. (2026-12-10: words were first left to rooms and practice.) Sheets built with the game type (step 2); **Bots fill empty seats** added in step 3 (2026-12-17); the summary on Play adds "No bots" when it's off. The Quiz's gear opens a sheet too (3P.12). **Play with** (random players / bots / alone) joined Preferences in step 5 (3P.5), and the setup pages are gone |
 | 3P.3 | **Join friends** at the top of Play: one box that takes a code from any game and opens that game's room. Room codes become unique across all games (one list of codes on the server) | Done (2026-12-10) |
 | 3P.4 | **Create a room** is a small entry low on the Play page (used less often). In the room, the host picks the game, game type, words and **Bots fill empty seats**, and can change them while friends join. The room shows the code with a copy button, the seats (empty seats say whether a bot will take them) and "Start · N players" | Done (2026-12-17). Decided with the user: **Create a room asks for the game first**; **bots are off** in a new room (the host turns them on); the setup pages lost their Friends option. A room needs two players to start (a friend, or bots). Switching the game keeps the code, people, host, words and bots, and everyone's screen follows |
-| 3P.5 | **Practice with bots** is its own quiet entry for playing alone or against bots, so bots never join a Play game unless the player allowed them | Decided |
+| 3P.5 | ~~**Practice with bots** is its own quiet entry for playing alone or against bots~~ Playing with bots or alone is a choice in the game's Preferences: **Play with** = Random players / Bots / Alone (Alone for Matching and Mnemonics only; Card challenge needs opponents). Bots never join a random-players game unless the player allowed them | Done (2026-12-17). Changed with the user: a separate Practice entry duplicated the Create a room sheet, so **Play with** went into the gear instead; **Bots fill empty seats** shows only under Random players; the summary on Play names Bots or Alone. The three setup pages are deleted, and their old addresses open Play |
 | 3P.6 | **Finding players** (after Play): the countdown starts only once a second real player is found (not after 10 s alone), and then any player can **Start now**; more can still join until it runs out. The screen shows the seats, how many players are searching, and Cancel. Bots take empty seats only if the player allowed them in Preferences. Replaces 3.4l and 3.4m (bots after 10 s, Skip) | Done (2026-12-17). Decided with the user: the countdown is **10 s**; bots take the empty seats only if **every** player in the game allows them (otherwise the game is just the 2 or 3 people) |
-| 3P.7 | Results: **Play again** uses the same settings (friends go back to their room, where the host can change them), and **Back to Play** | Decided |
+| 3P.7 | Results: **Play again** uses the same settings (friends go back to their room, where the host can change them), and **Back to Play** | Done (2026-12-17): "Change game" became Back to Play and the Home button went (decided with the user); friends rooms keep "Play again together" |
 | 3P.8 | No list of open public rooms for now: with few players online it would usually be empty. Matchmaking does the same job; a lobby list can come later if the app grows | Decided |
 | 3P.9 | Unchanged: game rules and scoring, skill-based matchmaking (3.4k), rating only with random players, fairer games between levels, replay rule (3.4p), 4 seats at most | Decided |
 | 3P.10 | Default preferences for a new player: Classic / Standard, general words, bots fill empty seats **on** (so a first game never waits for long) | Done (2026-12-17). Decided with the user: with bots on and nobody else searching, the game starts against bots after **10 s alone** ("Play with bots now" right away) |
 | 3P.11 | Bots off and nobody else searching: after 30 s the screen offers "Play with bots instead" as a button; the search keeps going | Done (2026-12-17) |
 | 3P.12 | Quiz is on the same list with the same Play + gear pattern; its gear holds topics, difficulty and parts of speech | Done (2026-12-17): a sheet like the other games' (it was a separate page); the Quiz setup page is gone, a course's Quiz button starts the Quiz on that course at once |
-| 3P.13 | Practice with bots is one screen where the player picks the game | Decided |
+| 3P.13 | ~~Practice with bots is one screen where the player picks the game~~ | Replaced by Play with in Preferences (3P.5) |
 
 **Build order** (each step usable on its own): (1) unique room codes across games and the Join friends box;
 (2) Preferences sheets and the new Play page with Play buttons; (3) matchmaking that waits for a second real player,
-with the bots preference; (4) the friends room where the host picks game, words and bots; (5) Practice with bots and
+with the bots preference; (4) the friends room where the host picks game, words and bots; (5) Play with (bots, alone) in Preferences and
 the new results buttons. Earlier rows this replaces: 3.1 (step-by-step setup), 3.4l, 3.4m, and the "bots fill empty
 seats" part of 3.4n and 3.5d.
 

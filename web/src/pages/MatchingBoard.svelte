@@ -198,8 +198,7 @@
         {:else}
           <button class="btn primary big" onclick={playAgain}><Icon name="match" size={18} />Play again</button>
         {/if}
-        <button class="btn big" onclick={async () => { await leaveMatching(); go("#/play"); }}>Change game</button>
-        <button class="btn big" onclick={async () => { await leaveMatching(); go("#/"); }}><Icon name="home" size={18} />Home</button>
+        <button class="btn big" onclick={async () => { await leaveMatching(); go("#/play"); }}>Back to Play</button>
       </div>
     </div>
 

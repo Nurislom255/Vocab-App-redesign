@@ -1,23 +1,19 @@
 <!-- Play.svelte - Play (REDESIGN 3P): Join friends with any game's code, then the games, each with one Play button
-     that starts at once with the saved preferences (random players who picked the same words for the multiplayer
-     games, the saved settings for the Quiz) and a gear for Preferences (game type, words, bots; the Quiz's words,
-     difficulty and parts of speech). Create a room asks for the game, then opens the room (3P.4); playing alone or
-     with bots opens the games' setup pages for now (3P.5).
+     that starts at once with the saved preferences (random players who picked the same words, bots or alone for the
+     multiplayer games, the saved settings for the Quiz) and a gear for Preferences (who to play with, game type,
+     words, bots; the Quiz's words,
+     difficulty and parts of speech). Create a room asks for the game, then opens the room (3P.4). Playing with bots or alone is a Preferences
+     choice ("Play with", 3P.5).
      #/play            -> Play
      #/play/quiz       -> Play with the Quiz's Preferences open
      #/play/quiz/go    -> Quiz with the last (or default) settings
-     #/play/cards      -> Card challenge setup
+     #/play/cards, #/play/matching, #/play/mnemonics -> Play (the old setup pages' addresses)
      #/play/cards/table -> Card challenge: waiting, friends room, table, results
-     #/play/matching   -> Matching setup
      #/play/matching/board -> Matching: waiting, friends room, board, results
-     #/play/mnemonics  -> Mnemonics setup
      #/play/mnemonics/go -> Mnemonics: waiting, friends room, study, recall, results
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
-  import CardsSetup from "./CardsSetup.svelte";
-  import MatchingSetup from "./MatchingSetup.svelte";
-  import MnemonicsSetup from "./MnemonicsSetup.svelte";
   import PrefsSheet from "../components/PrefsSheet.svelte";
   import GameRules from "../components/GameRules.svelte";
   import QuizPrefs from "../components/QuizPrefs.svelte";
@@ -28,7 +24,7 @@
   import { joinRoom as joinCards, startGame } from "../lib/cards.svelte.js";
   import { joinMatching, startMatching } from "../lib/matching.svelte.js";
   import { joinMnemonics, startMnemonics } from "../lib/mnemonics.svelte.js";
-  import { playPrefs, MODES, setMode, setBots, setWords, wordsLabel, modeName, reloadPrefs, saveSetup } from "../lib/playPrefs.svelte.js";
+  import { playPrefs, MODES, OPPONENTS, OPPONENTS_FOR, setMode, setBots, setOpponents, setWords, wordsLabel, wordsOf, modeName } from "../lib/playPrefs.svelte.js";
   import { ROOM_GAMES, createRoom } from "../lib/friendsRoom.js";
 
   let { args = [] } = $props();
@@ -51,7 +47,8 @@
     return () => (window.cancelIdleCallback || clearTimeout)(id);
   });
   if (!args[0]) quizFrom();     // a Quiz opened from here (or from Home) returns to Play
-  if (!args[0]) reloadPrefs();  // the setup pages may have changed a game type
+  // The old setup pages' addresses (bookmarks, old links) land on Play.
+  $effect(() => { if (["cards", "matching", "mnemonics"].includes(args[0]) && !screen) location.replace("#/play"); });
 
   const GAMES = [
     { id: "cards", name: "Card challenge", icon: "cards", tint: "orange", text: "Throw word cards at each other." },
@@ -63,22 +60,25 @@
   // What Play will do, in one line under the game's name.
   function summary(id) {
     if (id === "quiz") return quizSummary(courseName);
-    const words = wordsLabel(id, courseName);
-    return [id === "matching" ? "10 pairs" : modeName(id), words, playPrefs[id].bots ? "" : "No bots"].filter(Boolean).join(" · ");
+    const p = playPrefs[id], words = wordsLabel(id, courseName);
+    return [id === "matching" ? "10 pairs" : modeName(id), p.opponents === "random" ? "" : OPPONENTS[p.opponents].name, words,
+      p.opponents === "random" && !p.bots ? "No bots" : ""].filter(Boolean).join(" · ");
   }
 
-  // Play: starts at once with the saved preferences (3P.1). Saved as random players, so Home's Play now repeats it.
+  // Play: starts at once with the saved preferences (3P.1): random players, bots or alone. Home's Play now repeats it.
   let starting = $state(null);
+  const who = (id) => playPrefs[id].opponents;
+  // Random players: the game's lib sends the word pick itself (and matchmaking compares it).
+  const words = (id) => (who(id) === "random" ? null : wordsOf(id));
   const START = {
-    cards: async () => (await startGame(playPrefs.cards.mode, "random")) && go("#/play/cards/table"),
-    matching: async () => (await startMatching("random")) && go("#/play/matching/board"),
-    mnemonics: async () => (await startMnemonics("random", playPrefs.mnemonics.mode)) && go("#/play/mnemonics/go"),
+    cards: async () => (await startGame(playPrefs.cards.mode, who("cards"), words("cards"))) && go("#/play/cards/table"),
+    matching: async () => (await startMatching(who("matching"), words("matching"))) && go("#/play/matching/board"),
+    mnemonics: async () => (await startMnemonics(who("mnemonics"), playPrefs.mnemonics.mode, words("mnemonics"))) && go("#/play/mnemonics/go"),
     quiz: async () => go("#/play/quiz/go"),
   };
   async function play(id) {
     if (starting) return;
     starting = id;
-    if (id !== "quiz") saveSetup(id, { opponents: "random" });
     try { await START[id](); } finally { starting = null; }
   }
 
@@ -135,12 +135,6 @@
   {:catch}
     <div class="page narrow"><p class="muted">Couldn't load the game. Check your connection and <button class="link" onclick={() => location.reload()}>try again</button>.</p></div>
   {/await}
-{:else if args[0] === "cards"}
-  <CardsSetup />
-{:else if args[0] === "matching"}
-  <MatchingSetup />
-{:else if args[0] === "mnemonics"}
-  <MnemonicsSetup />
 {:else}
   <div class="page">
     <header class="page-head">
@@ -175,9 +169,8 @@
     </div>
 
     <button class="create" onclick={() => (roomOpen = true)}><Icon name="plus" size={18} stroke={2.2} />Create a room</button>
-    <p class="more small muted">Play alone or with bots:
-      <a href="#/play/cards">Card challenge</a> · <a href="#/play/matching">Matching</a> · <a href="#/play/mnemonics">Mnemonics</a></p>
   </div>
+
 
   <PrefsSheet bind:open={roomOpen} title="Create a room" closeLabel="Cancel"
     note="Pick a game. Friends join with the room's code, and you can change the game, words and bots in the room.">
@@ -195,14 +188,40 @@
 
   <PrefsSheet bind:open={prefsOpen} title={prefsGame?.name || ""}
     note={prefsFor === "quiz" ? "10 words on your own, asked both ways. Saved for next time."
-      : (prefsFor === "matching" ? "Always 10 pairs in 90 seconds. " : "") + "Play matches you with random players who picked the same words. Saved for next time."}>
+      : (prefsFor === "matching" ? "Always 10 pairs in 90 seconds. " : "") + "Saved for next time."}>
     {#snippet rules()}<GameRules game={prefsFor} />{/snippet}
     {#if prefsFor === "quiz"}
       <QuizPrefs />
     {/if}
+    {#if prefsFor && prefsFor !== "quiz"}
+      {@const p = playPrefs[prefsFor]}
+      <div>
+        <h3 class="section-title first">Play with</h3>
+        <div class="group" role="radiogroup" aria-label="Play with">
+          {#each OPPONENTS_FOR[prefsFor] as o (o)}
+            <button class="g-row choice" class:on={p.opponents === o} role="radio" aria-checked={p.opponents === o}
+              onclick={() => setOpponents(prefsFor, o)}>
+              <span class="c-text"><b>{OPPONENTS[o].name}</b><span class="muted small">{OPPONENTS[o].text}</span></span>
+              <span class="radio" aria-hidden="true"></span>
+            </button>
+          {/each}
+        </div>
+        {#if p.opponents === "random"}
+          <div class="group bots-row">
+            <button class="g-row choice" role="switch" aria-checked={p.bots} onclick={() => setBots(prefsFor, !p.bots)}>
+              <span class="c-text"><b>Bots fill empty seats</b>
+                <span class="muted small">{p.bots
+                  ? "Alone for 10 s, you play against bots. With others, bots take the empty seats if everyone allows them."
+                  : "Only real players. If nobody turns up, you can still choose bots after 30 s."}</span></span>
+              <span class="switch" class:on={p.bots} aria-hidden="true"><i></i></span>
+            </button>
+          </div>
+        {/if}
+      </div>
+    {/if}
     {#if MODES[prefsFor]?.length}
       <div>
-        <h3 class="section-title first">Game type</h3>
+        <h3 class="section-title">Game type</h3>
         <div class="group" role="radiogroup" aria-label="Game type">
           {#each MODES[prefsFor] as m (m.id)}
             <button class="g-row choice" class:on={playPrefs[prefsFor].mode === m.id} role="radio" aria-checked={playPrefs[prefsFor].mode === m.id}
@@ -216,24 +235,12 @@
     {/if}
     {#if prefsFor && prefsFor !== "quiz"}
       <div>
-        <h3 class="section-title" class:first={!MODES[prefsFor]?.length}>Words</h3>
+        <h3 class="section-title">Words</h3>
         {#key prefsFor}
           <WordSourcePicker path={"/api/" + prefsFor + "/sources"} mode={playPrefs[prefsFor].mode || "standard"} bind:choice
             onchange={() => setWords(prefsFor, choice)}
-            note="You're matched only with players who picked the same words, so a narrow pick can mean more bots." />
+            note={playPrefs[prefsFor].opponents === "random" ? "You're matched only with players who picked the same words, so a narrow pick can mean more bots." : ""} />
         {/key}
-      </div>
-      <div>
-        <h3 class="section-title">Players</h3>
-        <div class="group">
-          <button class="g-row choice" role="switch" aria-checked={playPrefs[prefsFor].bots} onclick={() => setBots(prefsFor, !playPrefs[prefsFor].bots)}>
-            <span class="c-text"><b>Bots fill empty seats</b>
-              <span class="muted small">{playPrefs[prefsFor].bots
-                ? "Alone for 10 s, you play against bots. With others, bots take the empty seats if everyone allows them."
-                : "Only real players. If nobody turns up, you can still choose bots after 30 s."}</span></span>
-            <span class="switch" class:on={playPrefs[prefsFor].bots} aria-hidden="true"><i></i></span>
-          </button>
-        </div>
       </div>
     {/if}
   </PrefsSheet>
@@ -272,9 +279,8 @@
   .create:hover { text-decoration: underline; text-underline-offset: 3px; }
   .pick { gap: 0.9rem; }
   .go { display: grid; color: var(--text-3); }
-  .more { margin: 0.3rem 0.4rem 0; line-height: 1.7; }
-  .more a { color: var(--accent); font-weight: 560; }
   .first { margin-top: 0; }
+  .bots-row { margin-top: 0.6rem; }
   .choice { gap: 0.9rem; }
   .c-text { flex: 1; display: grid; gap: 0.15rem; min-width: 0; }
   .c-text b { font-weight: 620; }

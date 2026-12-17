@@ -34,7 +34,7 @@
 
   <SearchPanel inline />
 
-  <a class="hero pressable" href={last ? "#/play/" + last.game : "#/play/quiz/go/now"} onclick={play} aria-busy={starting}>
+  <a class="hero pressable" href={last ? "#/play" : "#/play/quiz/go/now"} onclick={play} aria-busy={starting}>
     <div class="hero-text">
       <h2>{starting ? "Starting…" : "Play now"}</h2>
       <p>{last ? last.title + ": " + last.detail + "." : "10 general words, no setup. Start right away."}</p>
