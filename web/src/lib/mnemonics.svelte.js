@@ -41,13 +41,21 @@ export async function connect() {
     stream.addEventListener("mnemonics", (e) => { const d = JSON.parse(e.data); if (!followRoom(d)) apply(d); });
     stream.addEventListener("mnemonicsQueue", (e) => { mnemonics.queue = JSON.parse(e.data); });
     stream.addEventListener("ping", (e) => { api("/api/pong", { id: JSON.parse(e.data).id }).catch(() => {}); });
+    // The stream says hello on every (re)connect. After a drop (phone in the background, server restart)
+    // the room may have changed or closed meanwhile, so load it again.
+    let first = true;
+    stream.addEventListener("hello", () => { if (first) first = false; else load(); });
   }
+  await load();
+  mnemonics.loaded = true;
+}
+
+async function load() {
   try {
     const r = await api("/api/mnemonics");
     apply(r.room);
     mnemonics.queue = r.queue;
   } catch { /* shown as "not in a game" */ }
-  mnemonics.loaded = true;
 }
 
 export function disconnect() {

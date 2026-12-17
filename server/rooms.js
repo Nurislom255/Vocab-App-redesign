@@ -441,13 +441,15 @@ function createHub(game) {
     leaveRoom(user.id);
   }
 
-  // A closed tab in a friends room's lobby frees the seat after a short grace period.
+  // A closed tab in a friends room's lobby frees the seat after a grace period. It's long enough to switch
+  // apps and send the code to a friend (phones drop the connection in the background) and come back.
+  const LOBBY_GRACE_MS = 2 * 60 * 1000;
   function onDisconnect(userId) {
     leaveQueue(userId);
     const room = rooms.get(roomOf.get(userId));
     if (room && room.phase === "lobby") setTimeout(() => {
       if (!live.isOnline(userId) && roomOf.get(userId) === room.code) leaveRoom(userId);
-    }, 8000);
+    }, LOBBY_GRACE_MS);
   }
   live.setOnDisconnect(onDisconnect);
 
@@ -461,7 +463,12 @@ function createHub(game) {
     for (const room of rooms.values()) {
       if (now() - room.lastActive > 15 * 60 * 1000) {
         clearTimers(room);
-        room.players.forEach((p) => { if (roomOf.get(p.id) === room.code) roomOf.delete(p.id); });
+        // Screens still showing it switch to "You're not in a game" instead of failing on the next tap.
+        room.players.forEach((p) => {
+          if (roomOf.get(p.id) !== room.code) return;
+          roomOf.delete(p.id);
+          if (!p.bot) live.send(p.id, game.event, null);
+        });
         rooms.delete(room.code);
       }
     }
