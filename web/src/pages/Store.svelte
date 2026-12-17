@@ -19,6 +19,7 @@
   let chosen = $state(null);          // an item not owned yet, waiting for Buy
 
   async function load() {
+    failed = null;
     try { data = await api("/api/store"); } catch (e) { failed = e.message; }
   }
   load();
@@ -77,7 +78,7 @@
   <header class="page-head"><h1>Store</h1></header>
 
   {#if failed}
-    <div class="card empty"><p>{failed}</p></div>
+    <div class="card empty"><p>Couldn't open the Store. {failed}</p><button class="btn" onclick={load}>Try again</button></div>
   {:else if !data}
     <div class="sk" style="height: 7rem; border-radius: 22px"></div>
   {:else}
@@ -89,7 +90,7 @@
       </div>
     </section>
     {#if data.guest}
-      <p class="guest muted small"><Icon name="lock" size={15} />Guests can use the free items. <a href="#/profile">Create an account</a> to buy the rest; a guest unused for 30 days is removed with everything it owns.</p>
+      <p class="guest muted small"><Icon name="lock" size={15} /><span>Guests can use the free items. <a href="#/profile">Create an account</a> to buy the rest; a guest unused for 30 days is removed with everything it owns.</span></p>
     {/if}
 
     <div class="tabs" role="tablist" aria-label="Store sections">

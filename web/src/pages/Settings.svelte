@@ -1,6 +1,6 @@
 <!-- Settings.svelte - everything to set, in one page (REDESIGN 3.16f): Account (display name, how long you stay signed
-     in, password, recovery code, signed-in devices, sign out), Game (major; each game's options stay in its gear on
-     Play), App (appearance), Other (Store, Feedback, Contact developers) and Your data (clear or delete).
+     in, password, recovery code, signed-in devices, sign out), Learning (major; each game's options stay in its gear
+     on Play), App (appearance), Other (Store, Feedback, Contact developers) and Your data (clear or delete).
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
@@ -74,7 +74,7 @@
   <a class="back mobile-only" href="#/profile"><Icon name="back" size={20} />Profile</a>
   <header class="page-head"><h1>Settings</h1></header>
 
-  <h2 class="group">Account</h2>
+  <h2 class="sgroup">Account</h2>
   <div class="card list">
     {#if editingName}
       <form class="li name-edit" bind:this={nameForm} onsubmit={saveName} onfocusout={nameBlur} onkeydown={nameKey}>
@@ -149,7 +149,7 @@
     <div class="card list signout"><button class="li danger" onclick={signOut}><Icon name="door" size={19} />Sign out</button></div>
   {/if}
 
-  <h2 class="group">Game</h2>
+  <h2 class="sgroup">Learning</h2>
   <h3 class="section-title">Major</h3>
   <div class="seg card" role="radiogroup" aria-label="Major">
     {#each MAJORS as [m, label]}
@@ -159,11 +159,7 @@
   </div>
   <p class="muted small hint">Your major decides which courses Learn lists first, and which Physics lessons you see and their week numbers. Your progress is kept when you change it.</p>
 
-  <div class="card list">
-    <a class="li" href="#/play"><Icon name="play" size={19} />Game options<span class="go val small-val">In each game's gear on Play<Icon name="chevron" size={18} /></span></a>
-  </div>
-
-  <h2 class="group">App</h2>
+  <h2 class="sgroup">App</h2>
   <h3 class="section-title">Appearance</h3>
   <div class="themes">
     {#each THEMES as [t, label, icon]}
@@ -175,14 +171,14 @@
   </div>
   <p class="muted small hint">Automatic follows your device's light or dark setting.</p>
 
-  <h2 class="group">Other</h2>
+  <h2 class="sgroup">Other</h2>
   <div class="card list">
     <a class="li" href="#/store"><Icon name="store" size={19} />Store<span class="go val">{u?.coins?.toLocaleString()} coins<Icon name="chevron" size={18} /></span></a>
     <button class="li" onclick={() => openFeedback()}><Icon name="feedback" size={19} />Report a bug or suggest something<span class="go"><Icon name="chevron" size={18} /></span></button>
     <a class="li" href={TELEGRAM.url} target="_blank" rel="noopener noreferrer"><Icon name="send" size={19} />Contact developers<span class="go val">{TELEGRAM.handle}</span></a>
   </div>
 
-  <h2 class="group">Your data</h2>
+  <h2 class="sgroup">Your data</h2>
   <div class="card list">
     <button class="li danger" onclick={() => (danger = "clear")}><Icon name="refresh" size={19} />Clear all data</button>
     <button class="li danger" onclick={() => (danger = "delete")}><Icon name="trash" size={19} />Delete {session.user?.guest ? "guest profile" : "account"}</button>
@@ -206,13 +202,13 @@
   .preview.dark { background: #1c1c1e; } .preview.dark span { background: #48484a; }
   .preview.system { background: linear-gradient(135deg, #f5f5f7 50%, #1c1c1e 50%); } .preview.system span { background: #8e8e93; }
   .hint { margin: 0.8rem 0.2rem; }
-  .group { font-size: 1.25rem; margin: 2.2rem 0 0.2rem 0.2rem; }
-  .page-head + .group { margin-top: 0.6rem; }
-  .group + .card, .group + .themes { margin-top: 0.8rem; }
+  /* Section titles (not the global .group container, which draws a card). */
+  .sgroup { font-size: 1.25rem; margin: 2.2rem 0 0.2rem 0.2rem; }
+  .page-head + .sgroup { margin-top: 0.6rem; }
+  .sgroup + .card, .sgroup + .themes { margin-top: 0.8rem; }
   .signout { margin-top: 1.2rem; }
   .li.static { cursor: default; }
-  .go.val { display: flex; align-items: center; gap: 0.3rem; color: var(--text-2); min-width: 0; }
-  .small-val { font-size: 0.86rem; text-align: right; }
+  .li .go.val { display: flex; align-items: center; gap: 0.3rem; color: var(--text-2); min-width: 0; white-space: nowrap; }
   .name-edit { gap: 0.5rem; }
   .name-edit .field { flex: 1; min-width: 0; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem; padding: 0.3rem; }

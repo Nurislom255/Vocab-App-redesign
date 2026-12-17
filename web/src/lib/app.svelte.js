@@ -32,6 +32,8 @@ export async function api(path, body) {
     session.user = null;
     clearCache();
   }
+  // A 404 here means the page and the server are different versions (the app was just updated).
+  if (res.status === 404) throw new Error("This part of the app isn't available right now. Reload the page and try again.");
   if (!res.ok) throw new Error(data.error || "Something went wrong.");
   return data;
 }
