@@ -65,8 +65,12 @@
       in:fly={narrow ? { y: 400, duration: 380, easing: cubicOut } : { y: 16, duration: 300, easing: backOut }}
       out:fly={{ y: narrow ? 400 : 12, duration: 220 }}>
       {#if narrow}<span class="grab" aria-hidden="true"></span>{/if}
-      <span class="mark" class:bad={current.deduction} aria-hidden="true"><Icon name={current.change ? "info" : current.deduction ? "alert" : "gift"} size={26} /></span>
-      {#if current.change}
+      <span class="mark" class:bad={current.deduction} aria-hidden="true"><Icon name={current.reply ? "feedback" : current.change ? "info" : current.deduction ? "alert" : "gift"} size={26} /></span>
+      {#if current.reply}
+        <h2 id="notice-title">A reply to your {current.reply.kind === "idea" ? "suggestion" : "bug report"}</h2>
+        <p class="body small">You wrote{current.reply.at ? " on " + new Date(current.reply.at).toLocaleDateString([], { day: "numeric", month: "long" }) : ""}:
+          <span class="quote">“{current.reply.text.length > 160 ? current.reply.text.slice(0, 157).trimEnd() + "…" : current.reply.text}”</span></p>
+      {:else if current.change}
         <h2 id="notice-title">Your account changed</h2>
         <p class="body">{current.text}</p>
       {:else if current.deduction}
@@ -91,10 +95,10 @@
         </div>
       {:else}
         <div class="row btns">
-          {#if current.deduction || current.change}
+          {#if !current.reply && (current.deduction || current.change)}
             <button type="button" class="btn" onclick={startReport} disabled={busy}>This is a mistake</button>
           {/if}
-          <button type="button" class="btn primary" bind:this={okBtn} onclick={ok} disabled={busy}>{current.deduction || current.change ? "OK" : "Thanks"}</button>
+          <button type="button" class="btn primary" bind:this={okBtn} onclick={ok} disabled={busy}>{current.reply || current.deduction || current.change ? "OK" : "Thanks"}</button>
         </div>
       {/if}
     </form>
@@ -119,6 +123,7 @@
   h2 { font-size: 1.3rem; }
   .body { margin: 0; color: var(--text-2); line-height: 1.5; }
   .body b { color: var(--text); font-weight: 650; }
+  .quote { display: block; margin-top: 0.2rem; color: var(--text); overflow-wrap: anywhere; }
   .reason { margin: 0.2rem 0 0; padding: 0.15rem 0 0.15rem 0.8rem; border-left: 3px solid var(--line, rgba(127, 127, 127, 0.3));
     display: grid; gap: 0.15rem; line-height: 1.45; overflow-wrap: anywhere; }
   .label { margin: 0.4rem 0 0 0.2rem; }

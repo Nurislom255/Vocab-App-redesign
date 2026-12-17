@@ -4,6 +4,7 @@
 <script>
   import Icon from "../lib/Icon.svelte";
   import { session, route, prefetch, searchUI, isMac } from "../lib/app.svelte.js";
+  import { openFeedback } from "../lib/feedback.svelte.js";
 
   const items = [
     { key: "", href: "#/", label: "Home", icon: "home", data: "/api/dashboard" },
@@ -48,6 +49,10 @@
       <Icon name="search" size={18} /><span class="ff-label">Search<kbd>{isMac ? "⌘" : "Ctrl"} K</kbd></span>
     </button>
   {/if}
+  <!-- Feedback: report a bug or suggest something, on every page. Same hover stretch as Search. -->
+  <button class="find-fab glass-pill" onclick={() => openFeedback()} aria-label="Report a bug or suggest something" title="Report a bug or suggest something">
+    <Icon name="feedback" size={18} /><span class="ff-label">Feedback</span>
+  </button>
   <a class="wallet glass-pill" href="#/learn" title="Your coins" aria-label="{u.coins} coins"><Icon name="coin" size={18} />{u.coins}</a>
 </div>
 

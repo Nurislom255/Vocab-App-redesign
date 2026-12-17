@@ -10,6 +10,7 @@
   import { pendingCode, recoveryCodeSaved } from "./lib/recoveryCode.svelte.js";
   import Search from "./components/Search.svelte";
   import NoticeSheet from "./components/NoticeSheet.svelte";
+  import FeedbackSheet from "./components/FeedbackSheet.svelte";
   import { notices } from "./lib/notices.svelte.js";
   import Welcome from "./pages/Welcome.svelte";
   import Starter from "./pages/Starter.svelte";
@@ -51,6 +52,7 @@
   </div>
 {/if}
 <NoticeSheet />
+{#if session.user}<FeedbackSheet />{/if}
 <RecoveryCodeSheet open={!!pendingCode.code} code={pendingCode.code} onclose={recoveryCodeSaved} />
 <Toasts />
 

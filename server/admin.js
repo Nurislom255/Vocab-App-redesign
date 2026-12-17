@@ -20,6 +20,7 @@ const live = require("./live");
 const stats = require("./stats");
 const Notices = require("./notices");
 const Manage = require("./manage");
+const Feedback = require("./feedback");
 
 const PORT = Number(process.env.ADMIN_PORT) || 3001;
 const HOST = "127.0.0.1";                    // fixed on purpose: never 0.0.0.0
@@ -82,6 +83,7 @@ function overview() {
     active24h: count("SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE created_at >= ?", now - DAY),
     online: stats.onlineCount(),
     openReports: Notices.openReports(),
+    openFeedback: Feedback.openCount(),
     games24h: count("SELECT COUNT(*) AS n FROM games WHERE played_at >= ?", now - DAY),
     games7d: count("SELECT COUNT(*) AS n FROM games WHERE played_at >= ?", now - 7 * DAY),
     lessonsPassed: count("SELECT COUNT(*) AS n FROM lesson_tests WHERE passed_at IS NOT NULL"),
@@ -164,6 +166,14 @@ function start({ removeFromGames }) {
         "report #" + notice.id + (gift ? " · +" + amounts(gift.coins, gift.xp) : ""));
       return { ok: true };
     },
+    // Feedback tab: mark a bug report or suggestion done (or open again), optionally with a reply to the player.
+    "/api/feedback/close": (b) => {
+      const f = Feedback.close(b.id, b.done !== false, b.reply, (userId, fb, reply) => { Notices.reply(userId, fb.id, reply); Notices.touch(userId); });
+      const who = f.username ? "@" + f.username : "guest " + f.name;
+      logAction(b.reply ? "feedback replied" : b.done === false ? "feedback reopened" : "feedback done", f.user_id,
+        (f.kind === "idea" ? "suggestion" : "bug report") + " #" + f.id + " · " + who);
+      return { ok: true };
+    },
     // Progress and account changes (manage.js). b.tell: tell the player, with b.message as the admin's message.
     "/api/reset": (b) => change(b, "reset progress", (u) => Manage.resetProgress(u.id, b.parts)),
     "/api/set": (b) => change(b, "set values", (u) => Manage.setValues(u.id, b.values)),
@@ -215,6 +225,7 @@ function start({ removeFromGames }) {
       if (req.method === "GET" && url.pathname === "/api/libraries") return sendJson(res, 200, Manage.libraries(userOr404(url.searchParams.get("id")).id));
       if (req.method === "GET" && url.pathname === "/api/charts") return sendJson(res, 200, stats.charts());
       if (req.method === "GET" && url.pathname === "/api/reports") return sendJson(res, 200, Notices.reports());
+      if (req.method === "GET" && url.pathname === "/api/feedback") return sendJson(res, 200, Feedback.list());
       if (req.method === "GET" && url.pathname === "/api/log") {
         return sendJson(res, 200, all("SELECT at, action, user_id, detail FROM admin_log ORDER BY at DESC LIMIT 100"));
       }

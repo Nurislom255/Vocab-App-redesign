@@ -49,10 +49,12 @@ async function loadOverview() {
   const o = await get("/api/overview");
   const items = [["Accounts", o.accounts], ["Guests", o.guests], ["New accounts, 7 days", o.newAccounts7d],
     ["Active, 24 h", o.active24h], ["Online now", o.online], ["Games, 24 h", o.games24h], ["Games, 7 days", o.games7d],
-    ["Lessons passed", o.lessonsPassed], ["Open reports", o.openReports]];
+    ["Lessons passed", o.lessonsPassed], ["Open reports", o.openReports], ["Open feedback", o.openFeedback]];
   $("#overview").replaceChildren(...items.map(([k, v]) => h("div", {}, h("dt", { text: k }), h("dd", { text: v }))));
   $("#reports-badge").textContent = o.openReports;
   $("#reports-badge").hidden = !o.openReports;
+  $("#feedback-badge").textContent = o.openFeedback;
+  $("#feedback-badge").hidden = !o.openFeedback;
 }
 
 // ---------------------------------------------------------------------------
@@ -593,6 +595,62 @@ async function resolveReport(r, refund) {
 }
 
 // ---------------------------------------------------------------------------
+// Feedback: bug reports and suggestions from the app
+// ---------------------------------------------------------------------------
+async function loadFeedback() {
+  const rows = await get("/api/feedback");
+  const body = $("#feedback tbody");
+  body.replaceChildren(...rows.map((f) => {
+    const c = f.context || {};
+    const where = [c.where, c.game, c.detail].filter(Boolean).join(" · ");
+    const device = [c.device, c.screen].filter(Boolean).join(", ");
+    const player = f.deleted
+      ? h("td", {}, h("b", { text: f.name }), h("span", { class: "handle", text: "deleted" }))
+      : h("td", {}, h("button", { class: "link", onclick: () => openUser(f.user_id) }, h("b", { text: f.name })),
+        h("span", { class: "handle", text: f.username ? "@" + f.username : "guest" }));
+    return h("tr", { class: f.done_at ? "done" : "" },
+      h("td", { title: fmtDate(f.at), text: ago(f.at) }),
+      player,
+      h("td", {}, h("span", { class: "kind " + f.kind, text: f.kind === "idea" ? "Suggestion" : "Bug" })),
+      h("td", { class: "wrap" }, h("div", { text: f.text }),
+        f.reply ? h("div", { class: "reply small" }, h("span", { class: "muted", text: "Your reply · " + ago(f.reply_at) + ": " }), f.reply) : null),
+      h("td", { class: "wrap small" }, h("div", { text: where || "—" }), device ? h("div", { class: "muted", text: device }) : null),
+      h("td", {}, h("div", { class: "row" },
+        f.done_at ? h("span", { class: "status", text: "Done" }) : h("button", { class: "btn", onclick: () => closeFeedback(f, true) }, "Done"),
+        !f.reply && !f.deleted ? h("button", { class: "btn primary", onclick: () => replyFeedback(f) }, "Reply…") : null,
+        f.done_at ? h("button", { class: "btn", onclick: () => closeFeedback(f, false) }, "Reopen") : null)));
+  }));
+  if (!rows.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "muted", text: "No feedback yet." })));
+}
+async function closeFeedback(f, done) {
+  try { await post("/api/feedback/close", { id: f.id, done }); } catch (e) { alert(e.message); }
+  loadFeedback(); loadOverview();
+}
+function replyFeedback(f) {
+  const dlg = $("#fb-dlg"), area = $("#fb-reply"), ok = $("#fb-ok");
+  $("#fb-title").textContent = "Reply to " + f.name;
+  $("#fb-quote").textContent = f.text;
+  $("#fb-error").textContent = "";
+  area.value = "";
+  ok.disabled = true;
+  area.oninput = () => { ok.disabled = !area.value.trim(); };
+  const done = () => dlg.close();
+  $("#fb-cancel").onclick = done;
+  dlg.oncancel = (e) => { e.preventDefault(); done(); };
+  $("#fb-form").onsubmit = async (e) => {
+    e.preventDefault();
+    if (ok.disabled) return;
+    ok.disabled = true;
+    try {
+      await post("/api/feedback/close", { id: f.id, done: true, reply: area.value });
+      done(); loadFeedback(); loadOverview();
+    } catch (err) { $("#fb-error").textContent = err.message; ok.disabled = false; }
+  };
+  dlg.showModal();
+  area.focus();
+}
+
+// ---------------------------------------------------------------------------
 // Admin log
 // ---------------------------------------------------------------------------
 async function loadLog() {
@@ -608,10 +666,11 @@ async function loadLog() {
 // ---------------------------------------------------------------------------
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  for (const v of ["dash", "users", "reports", "log"]) $("#" + v + "-view").hidden = b.dataset.view !== v;
+  for (const v of ["dash", "users", "reports", "feedback", "log"]) $("#" + v + "-view").hidden = b.dataset.view !== v;
   if (b.dataset.view === "log") loadLog();
   if (b.dataset.view === "users") loadUsers();
   if (b.dataset.view === "reports") loadReports();
+  if (b.dataset.view === "feedback") loadFeedback();
   if (b.dataset.view === "dash") loadCharts();
 }));
 document.querySelectorAll("#dash-view .seg button").forEach((b) => b.addEventListener("click", () => {
@@ -634,6 +693,10 @@ $("#more").addEventListener("click", () => loadUsers(true));
 
 
 Promise.all([refreshAll(), loadCharts()]).catch((e) => document.body.prepend(h("p", { class: "error", text: e.message })));
-setInterval(() => { loadOverview().catch(() => {}); if (!$("#dash-view").hidden) loadCharts().catch(() => {}); }, 60000);
+setInterval(() => {
+  loadOverview().catch(() => {});
+  if (!$("#dash-view").hidden) loadCharts().catch(() => {});
+  if (!$("#feedback-view").hidden && !$("#fb-dlg").open) loadFeedback().catch(() => {});
+}, 60000);
 // New players appear without reloading the page (the list refreshes every 30 s while it is shown).
 setInterval(() => { if (!$("#users-view").hidden && state.rows.length <= 50) loadUsers().catch(() => {}); }, 30000);

@@ -7,6 +7,7 @@
      the card and the second throws it. Wide screens get a scoreboard on the right that reorders as scores change.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import GameFeedbackButton from "../components/GameFeedbackButton.svelte";
   import { onMount, onDestroy } from "svelte";
   import { fly, fade, scale } from "svelte/transition";
   import { flip } from "svelte/animate";
@@ -175,6 +176,9 @@
 
 <PencilCursor />
 <div class="cards-page">
+  {#if cards.loaded && (!room || room.phase === "lobby" || room.phase === "ended")}
+    <GameFeedbackButton floating game={room?.modeName || "Cards"} detail={!room ? (cards.queue ? "Finding players" : "Not in a game") : room.phase === "lobby" ? "Friends room" : "Results"} />
+  {/if}
   {#if !cards.loaded}
     <div class="center-screen"><div class="spinner"></div></div>
 
@@ -242,6 +246,7 @@
         {:else}{#each Array(4) as _, i}<i class:done={i < room.questionNo - 1 || (i === room.questionNo - 1 && room.phase === "reveal")} class:now={i === room.questionNo - 1 && room.phase === "question"}></i>{/each}{/if}
       </div>
       <span class="my-score"><b>{me ? me.score : 0}</b> XP</span>
+      <GameFeedbackButton game={room.modeName} detail={(classic ? "Round " + room.round + " of " + room.rounds : "Word " + Math.max(1, room.questionNo) + " of 4") + (q?.prompt ? ": " + q.prompt : "")} />
       <button class="score-btn" class:open={showBoard} onclick={() => (showBoard = !showBoard)} aria-expanded={showBoard} aria-label="Scoreboard, you are number {myRank}">
         <Icon name="trophy" size={16} />#{myRank}
       </button>

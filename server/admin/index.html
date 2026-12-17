@@ -23,6 +23,7 @@
     <button data-view="dash" class="on">Dashboard</button>
     <button data-view="users">Users</button>
     <button data-view="reports">Reports <span id="reports-badge" class="badge" hidden></span></button>
+    <button data-view="feedback">Feedback <span id="feedback-badge" class="badge" hidden></span></button>
     <button data-view="log">Admin log</button>
   </nav>
 
@@ -83,6 +84,13 @@
     </div>
   </main>
 
+  <main id="feedback-view" hidden>
+    <p class="muted intro">Bug reports and suggestions sent from the app's Feedback button. Open ones first. A reply reaches the player once, the next time they open a menu page, and marks the report done.</p>
+    <div class="table-wrap">
+      <table id="feedback"><thead><tr><th>Sent</th><th>Player</th><th>Type</th><th>Message</th><th>Where</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </main>
+
   <main id="log-view" hidden>
     <table id="log"><thead><tr><th>When</th><th>Action</th><th>User id</th><th>Details</th></tr></thead><tbody></tbody></table>
   </main>
@@ -125,6 +133,20 @@
       <div class="row end">
         <button type="button" id="fd-cancel" class="btn">Cancel</button>
         <button id="fd-ok" type="submit" class="btn primary"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="fb-dlg">
+    <form id="fb-form">
+      <h3 id="fb-title">Reply</h3>
+      <p id="fb-quote" class="quote"></p>
+      <label for="fb-reply">Your reply (the player sees it once)</label>
+      <textarea id="fb-reply" rows="4" maxlength="500" placeholder="For example: Thanks! Fixed in today's update."></textarea>
+      <p id="fb-error" class="error" role="alert"></p>
+      <div class="row end">
+        <button type="button" id="fb-cancel" class="btn">Cancel</button>
+        <button id="fb-ok" type="submit" class="btn primary">Send reply and mark done</button>
       </div>
     </form>
   </dialog>

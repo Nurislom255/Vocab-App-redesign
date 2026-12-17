@@ -6,6 +6,7 @@
      Wrong: no points lost, but the word is locked (red, crossed out); the meaning stays. Others' progress shows live along the top.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import GameFeedbackButton from "../components/GameFeedbackButton.svelte";
   import { onMount, onDestroy } from "svelte";
   import { fly, fade, scale } from "svelte/transition";
   import { backOut, cubicOut } from "svelte/easing";
@@ -129,6 +130,9 @@
 
 <PencilCursor />
 <div class="match-page">
+  {#if matching.loaded && (!room || room.phase === "lobby" || room.phase === "ended")}
+    <GameFeedbackButton floating game={"Matching"} detail={!room ? (matching.queue ? "Finding players" : "Not in a game") : room.phase === "lobby" ? "Friends room" : "Results"} />
+  {/if}
   {#if !matching.loaded}
     <div class="center-screen"><div class="spinner"></div></div>
 
@@ -215,6 +219,7 @@
         <span><Icon name="clock" size={15} />{room.phase === "play" ? secondsLeft : 90}s</span>
       </div>
       <span class="my-score"><b>{me ? me.score : 0}</b> XP</span>
+      <GameFeedbackButton game="Matching" detail={(me ? me.matched : 0) + " of " + room.pairs + " matched"} />
     </header>
 
     {#if !solo}

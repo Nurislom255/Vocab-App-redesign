@@ -19,6 +19,7 @@ const N = require("./server/mnemonics");
 const R = require("./server/rooms");
 const stats = require("./server/stats");
 const Notices = require("./server/notices");
+const Feedback = require("./server/feedback");
 
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -114,6 +115,12 @@ const routes = [
   ["GET", "/api/notices", true, (u) => ({ notices: Notices.unseen(u.id), changedAt: Notices.touched(u.id) })],
   ["POST", "/api/notices/seen", true, (u, b) => { Notices.markSeen(u.id, b.id); return { ok: true }; }],
   ["POST", "/api/notices/report", true, (u, b) => { Notices.report(u.id, b.id, b.text); return { ok: true }; }],
+  // Bug reports and suggestions (the Feedback button): 10 an hour per player is plenty for a real person.
+  ["POST", "/api/feedback", true, (u, b, url, req) => {
+    limit("feedback", u.id, 10, 60 * 60 * 1000, "That's a lot of reports in a short time. Try again in a while, or message us on Telegram.");
+    const context = { ...(b.context && typeof b.context === "object" ? b.context : {}), device: P.deviceLabel(req.headers["user-agent"]) };
+    return { ok: true, ...Feedback.send(u, b.kind, b.text, context) };
+  }],
   ["GET", "/api/devices", true, (u, b, url, req) => ({ devices: P.devices(u.id, tokenOf(req, url)) })],
   ["POST", "/api/devices/signout", true, (u, b, url, req) => { P.signOutDevice(u.id, tokenOf(req, url), b.id); return { devices: P.devices(u.id, tokenOf(req, url)) }; }],
   ["POST", "/api/devices/signout-others", true, (u, b, url, req) => { const n = P.signOutOthers(u.id, tokenOf(req, url)); return { signedOut: n, devices: P.devices(u.id, tokenOf(req, url)) }; }],

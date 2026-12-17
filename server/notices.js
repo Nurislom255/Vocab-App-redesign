@@ -50,8 +50,18 @@ function tell(userId, text, reasonIn) {
 
 // The player's notices not seen yet, oldest first.
 function unseen(userId) {
-  return all("SELECT id, at, coins, xp, text, reason FROM notices WHERE user_id = ? AND seen_at IS NULL ORDER BY at, id LIMIT 20", userId)
-    .map((n) => ({ ...n, deduction: n.coins < 0 || n.xp < 0, change: !!n.text }));
+  return all(`SELECT n.id, n.at, n.coins, n.xp, n.text, n.reason, n.feedback_id, f.kind AS fb_kind, f.text AS fb_text, f.at AS fb_at
+      FROM notices n LEFT JOIN feedback f ON f.id = n.feedback_id
+      WHERE n.user_id = ? AND n.seen_at IS NULL ORDER BY n.at, n.id LIMIT 20`, userId)
+    .map(({ feedback_id, fb_kind, fb_text, fb_at, ...n }) => ({
+      ...n, deduction: n.coins < 0 || n.xp < 0, change: !!n.text,
+      reply: feedback_id ? { kind: fb_kind, text: fb_text || "", at: fb_at } : null,
+    }));
+}
+// The admin's reply to a bug report or suggestion: shown once, like the other notices, and can't be reported.
+function reply(userId, feedbackId, message) {
+  const id = run("INSERT INTO notices (user_id, at, reason, feedback_id) VALUES (?, ?, ?, ?)", userId, Date.now(), message, feedbackId).lastInsertRowid;
+  return { id: Number(id) };
 }
 function markSeen(userId, id) {
   run("UPDATE notices SET seen_at = ? WHERE id = ? AND user_id = ? AND seen_at IS NULL", Date.now(), Number(id), userId);
@@ -87,4 +97,4 @@ function resolve(id, refund) {
   return { notice: n, gift };
 }
 
-module.exports = { adjust, tell, touch, touched, unseen, markSeen, report, reports, openReports, resolve };
+module.exports = { adjust, tell, reply, touch, touched, unseen, markSeen, report, reports, openReports, resolve };

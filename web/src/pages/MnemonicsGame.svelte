@@ -6,6 +6,7 @@
      shows briefly before the next question, whose time only starts when it appears.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import GameFeedbackButton from "../components/GameFeedbackButton.svelte";
   import { onMount, onDestroy } from "svelte";
   import { fly, fade, scale, slide } from "svelte/transition";
   import { backOut, cubicOut } from "svelte/easing";
@@ -130,6 +131,9 @@
 </script>
 
 <div class="mn-page">
+  {#if mnemonics.loaded && (!room || room.phase === "lobby" || room.phase === "ended")}
+    <GameFeedbackButton floating game={room?.modeName || "Mnemonics"} detail={!room ? (mnemonics.queue ? "Finding players" : "Not in a game") : room.phase === "lobby" ? "Friends room" : "Results"} />
+  {/if}
   {#if !mnemonics.loaded}
     <div class="center-screen"><div class="spinner"></div></div>
 
@@ -229,6 +233,7 @@
         </div>
       {/if}
       <span class="my-score"><b>{me ? me.score : 0}</b> XP</span>
+      <GameFeedbackButton game={room.modeName} detail={studying ? "Studying" : shown ? "Question " + shown.n + " of " + room.total + (shown.definition ? ": " + shown.definition : "") : ""} />
     </header>
 
     {#if !solo}

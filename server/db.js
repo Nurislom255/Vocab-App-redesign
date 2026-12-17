@@ -178,6 +178,22 @@ db.exec(`
     best    INTEGER NOT NULL,
     PRIMARY KEY (user_id, game)
   );
+  -- Bug reports and suggestions from the app (server/feedback.js). The sender's name is copied, so a report stays
+  -- readable after the player is deleted (user_id becomes NULL then).
+  CREATE TABLE IF NOT EXISTS feedback (
+    id       INTEGER PRIMARY KEY,
+    user_id  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    name     TEXT    NOT NULL,
+    username TEXT,                           -- NULL for guests
+    kind     TEXT    NOT NULL,               -- 'bug' | 'idea'
+    text     TEXT    NOT NULL,
+    context  TEXT,                           -- JSON: where it was sent from (page, game, question, device)
+    at       INTEGER NOT NULL,
+    done_at  INTEGER,
+    reply    TEXT,                           -- the admin's reply, sent to the player as a notice
+    reply_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_feedback_open ON feedback(done_at, at DESC);
   -- Players with the app open, sampled every 5 minutes (kept 30 days).
   CREATE TABLE IF NOT EXISTS online_samples (
     at INTEGER PRIMARY KEY,
@@ -215,6 +231,8 @@ if (!userCols.includes("recovery_hash")) {
 const noticeCols = db.prepare("PRAGMA table_info(notices)").all().map((c) => c.name);
 // A change from the admin page other than coins and XP (progress reset, new rating, library, name), as one sentence.
 if (!noticeCols.includes("text")) db.exec("ALTER TABLE notices ADD COLUMN text TEXT");
+// A reply to the player's bug report or suggestion (server/feedback.js); the reply itself is in reason.
+if (!noticeCols.includes("feedback_id")) db.exec("ALTER TABLE notices ADD COLUMN feedback_id INTEGER");
 const sessionCols = db.prepare("PRAGMA table_info(sessions)").all().map((c) => c.name);
 if (!sessionCols.includes("device")) {
   // Settings → Signed-in devices: which browser a sign-in is ("Chrome on Windows") and when it was last used.

@@ -5,6 +5,7 @@
      Leaving in the middle (the close button, Escape or the back button) asks first, because the quiz then doesn't count.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import GameFeedbackButton from "../components/GameFeedbackButton.svelte";
   import { onMount, onDestroy } from "svelte";
   import { fly, scale, fade } from "svelte/transition";
   import { backOut, cubicOut } from "svelte/easing";
@@ -149,6 +150,7 @@
     <span class="score-pill" class:neg={score.current < -0.5}><b>{Math.round(score.current)}</b> XP
       {#key charge}{#if charge}<span class="charge" aria-hidden="true">−{q?.hintCost}</span>{/if}{/key}
     </span>
+    <GameFeedbackButton game="Quiz" detail={q ? "Question " + q.number + " of " + q.total + ": " + q.prompt : ""} />
   </header>
 
   {#if phase === "loading"}

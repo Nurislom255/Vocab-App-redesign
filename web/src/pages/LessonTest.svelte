@@ -3,6 +3,7 @@
      Leaving in the middle (close button, Escape or the back button) asks first, like the Quiz.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
+  import GameFeedbackButton from "../components/GameFeedbackButton.svelte";
   import { onMount } from "svelte";
   import { fade, fly, scale } from "svelte/transition";
   import { cubicOut, backOut } from "svelte/easing";
@@ -110,6 +111,7 @@
     {:else}
       <span class="t-title">{test?.title ?? "Final test"}</span>
     {/if}
+    <GameFeedbackButton game={"Final test" + (test ? ": " + test.title : "")} detail={test && !result ? "Question " + (at + 1) + " of " + test.questions.length : result ? "Results" : ""} />
   </div>
 
   {#if failed}
@@ -200,7 +202,7 @@
   .seg.done { background: var(--accent); }
   .seg.now { transform: scaleY(1.6); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 40%, transparent); }
   .count { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text-2); min-width: 3ch; text-align: right; }
-  .t-title { font-weight: 600; }
+  .t-title { font-weight: 600; flex: 1; }
   .intro { margin: 1.6rem 0 0.8rem 0.3rem; }
   .qcard { background: var(--surface); border-radius: 24px; padding: 1.4rem 1.4rem 1.5rem; box-shadow: var(--shadow-2); border: 0.5px solid var(--line); }
   .q-text { font-size: 1.15rem; font-weight: 600; line-height: 1.45; margin: 0 0 1.1rem; }
