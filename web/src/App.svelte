@@ -23,9 +23,11 @@
   import Profile from "./pages/Profile.svelte";
   import Saved from "./pages/Saved.svelte";
   import Flashcards from "./pages/Flashcards.svelte";
+  import Store from "./pages/Store.svelte";
+  import WinEffect from "./components/WinEffect.svelte";
 
   boot();
-  const pages = { "": Home, play: Play, learn: Learn, ranks: Ranks, settings: Settings, profile: Profile, saved: Saved, flashcards: Flashcards };
+  const pages = { "": Home, play: Play, learn: Learn, ranks: Ranks, settings: Settings, profile: Profile, saved: Saved, flashcards: Flashcards, store: Store };
   const Page = $derived(pages[route.name] || Home);
   // While a quiz is running the navigation steps aside, so nothing competes with the question.
   const focusMode = $derived((route.name === "play" && route.args[0] === "quiz" && route.args[1] === "go")
@@ -57,6 +59,7 @@
 <NoticeSheet />
 {#if session.user}<FeedbackSheet /><AccountNudge />{/if}
 <RecoveryCodeSheet open={!!pendingCode.code} code={pendingCode.code} onclose={recoveryCodeSaved} />
+<WinEffect />
 <Toasts />
 
 <style>

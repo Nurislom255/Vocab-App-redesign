@@ -7,8 +7,10 @@
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
   import VocabCard from "../components/VocabCard.svelte";
+  import Avatar from "../components/Avatar.svelte";
+  import NameTag from "../components/NameTag.svelte";
   import { showRecoveryCode } from "../lib/recoveryCode.svelte.js";
-  import { session, route, api, attempt, signedIn, refreshUser, signOut, toast, invalidate } from "../lib/app.svelte.js";
+  import { session, route, api, attempt, signedIn, refreshUser, toast, invalidate, plural } from "../lib/app.svelte.js";
 
   const u = $derived(session.user);
   // #/profile/signin opens on Sign in even for a guest (the "I have an account" button of the account nudge).
@@ -64,56 +66,51 @@
     busy = false;
   }
 
-  // Display name, changed on its own
-  let editingName = $state(false), newName = $state(""), savingName = $state(false);
-  function startName() { newName = u.name; editingName = true; }
-  async function saveName(e) {
-    e.preventDefault();
-    if (newName.replace(/\s+/g, " ").trim() === u.name) { editingName = false; return; }   // nothing changed
-    savingName = true;
-    const r = await attempt("/api/name", { name: newName });
-    if (r) { await refreshUser(); name = r.user.name; editingName = false; toast("Name changed to " + r.user.name); }
-    savingName = false;
-  }
-  function focus(node) { node.focus(); node.select(); }
-  // Clicking or tabbing anywhere outside the editor, or Escape, closes it without saving.
-  let nameForm = $state(null);
-  function nameBlur(e) { if (e.relatedTarget && !savingName && !nameForm.contains(e.relatedTarget)) editingName = false; }   // tabbed away
-  function outside(e) { if (editingName && !savingName && nameForm && !nameForm.contains(e.target)) editingName = false; }
-  function nameKey(e) { if (e.key === "Escape") { e.preventDefault(); editingName = false; } }
+  // Badges earned or bought (the Store lists them all).
+  let badges = $state(null);
+  $effect(() => { if (session.user) api("/api/store").then((r) => (badges = r.badges.filter((b) => b.earnedAt))).catch(() => {}); });
+  const lv = $derived(u?.level);
+  const pct = $derived(lv ? Math.min(100, (100 * (lv.xp - lv.from)) / Math.max(1, lv.to - lv.from)) : 0);
 </script>
 
-<svelte:document onpointerdown={outside} />
-
-{#snippet nameRow()}
-  {#if editingName}
-    <form class="li name-edit" bind:this={nameForm} onsubmit={saveName} onfocusout={nameBlur} onkeydown={nameKey}>
-      <input class="field" bind:value={newName} maxlength="20" aria-label="Display name" use:focus />
-      <button class="btn primary" type="submit" disabled={savingName || newName.trim().length < 2}>Save</button>
-      <button class="btn" type="button" onclick={() => (editingName = false)}>Cancel</button>
-    </form>
-  {:else}
-    <button class="li" onclick={startName} aria-label="Change display name, now {u.name}"><Icon name="pencil" size={19} />Display name<span class="go val">{u.name}</span></button>
+{#snippet you(big)}
+  <section class="me" class:big in:fly={{ y: 12, duration: 400, easing: cubicOut }}>
+    <Avatar name={u.name} look={u.look} size={big ? 96 : 64} />
+    <div class="me-text">
+      <h1 class:h2={!big}><NameTag name={u.name} look={u.look} level={false} /></h1>
+      <p class="muted">{u.guest ? "Guest" : "@" + u.username}</p>
+    </div>
+  </section>
+  {#if lv}
+    <div class="card level">
+      <div class="lv-row"><b>Level {lv.level}</b><span class="muted small">{(lv.to - lv.xp).toLocaleString()} XP to level {lv.level + 1}</span></div>
+      <div class="bar" role="progressbar" aria-label="Progress to level {lv.level + 1}" aria-valuenow={Math.round(pct)} aria-valuemin="0" aria-valuemax="100"><i style="width:{pct}%"></i></div>
+      <span class="muted small">{lv.xp.toLocaleString()} XP in total</span>
+    </div>
   {/if}
+  <div class="actions">
+    <a class="btn glass-pill" href="#/store"><Icon name="store" size={17} />Store</a>
+    <a class="btn glass-pill" href="#/settings"><Icon name="gear" size={17} />Settings</a>
+  </div>
 {/snippet}
 
 <div class="page narrow">
   {#if u && !u.guest}
-    <section class="me" in:fly={{ y: 12, duration: 400, easing: cubicOut }}>
-      <span class="big-av">{u.name[0].toUpperCase()}</span>
-      <h1>{u.name}</h1>
-      <p class="muted">@{u.username}</p>
-    </section>
+    {@render you(true)}
     <div class="stats">
       <div class="card"><span class="tile sm t-orange st-icon"><Icon name="flame" size={20} /></span><b>{u.streak}</b><span>day streak</span></div>
       <div class="card"><span class="tile sm t-blue st-icon"><Icon name="book" size={20} /></span><b>{u.unlocked.length}</b><span>{u.unlocked.length === 1 ? "library" : "libraries"}</span></div>
     </div>
+    <h3 class="section-title">Badges</h3>
+    {#if badges?.length}
+      <div class="badges">
+        {#each badges as b (b.id)}<span class="badge" class:shown={b.shown} title={b.shown ? "Shown next to your name" : ""}><Icon name={b.icon} size={16} />{b.label}</span>{/each}
+      </div>
+      <p class="muted small b-hint">{plural(badges.length, "badge")}. Choose up to 3 to show next to your name in <a href="#/store/badges">Store → Badges</a>.</p>
+    {:else if badges}
+      <p class="muted small b-hint">No badges yet. You earn them by playing: streaks, games, lessons, courses and levels. <a href="#/store/badges">See them all</a></p>
+    {/if}
     <VocabCard />
-    <div class="card list">
-      {@render nameRow()}
-      <a href="#/settings" class="li"><Icon name="gear" size={19} />Settings<span class="go"><Icon name="chevron" size={18} /></span></a>
-      <button class="li danger" onclick={signOut}><Icon name="door" size={19} />Sign out</button>
-    </div>
   {:else}
     <header class="page-head">
       <h1>{mode === "recover" ? "Reset your password" : u ? "Your account" : "Welcome back"}</h1>
@@ -184,33 +181,39 @@
     {/key}
     {#if !u}<p class="alt"><a href="#/">Play as a guest instead</a></p>{/if}
     {#if u}
+      <div class="guest-you">{@render you(false)}</div>
       <VocabCard />
-      <div class="card list">
-        {@render nameRow()}
-        <a href="#/settings" class="li"><Icon name="gear" size={19} />Settings<span class="go"><Icon name="chevron" size={18} /></span></a>
-      </div>
     {/if}
   {/if}
 </div>
 
 <style>
-  .me { display: grid; justify-items: center; text-align: center; gap: 0.3rem; padding: 1rem 0 1.5rem; }
-  .big-av { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 2.4rem; font-weight: 650; background: var(--accent); margin-bottom: 0.6rem; }
+  .me { display: flex; align-items: center; gap: 1rem; padding: 0.4rem 0 1rem; }
+  .me.big { flex-direction: column; text-align: center; gap: 0.8rem; padding: 1rem 0 1.2rem; }
+  .me-text { display: grid; gap: 0.2rem; min-width: 0; }
+  .me h1 { margin: 0; display: flex; justify-content: inherit; }
+  .me.big h1 { justify-content: center; }
+  .me h1.h2 { font-size: 1.4rem; }
+  .me p { margin: 0; }
+  .level { padding: 1rem 1.2rem; display: grid; gap: 0.5rem; }
+  .lv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .bar { height: 8px; border-radius: 999px; background: var(--fill-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.6s var(--ease); }
+  .actions { display: flex; gap: 0.6rem; margin: 0.9rem 0 1.1rem; flex-wrap: wrap; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem 0.4rem 0.6rem; border-radius: 999px; background: var(--fill); font-size: 0.86rem; font-weight: 560; color: var(--text-2); }
+  .badge :global(svg) { color: var(--text-3); }
+  .badge.shown { color: var(--text); }
+  .badge.shown :global(svg) { color: var(--accent); }
+  .b-hint { margin: 0.7rem 0.2rem 1.2rem; }
+  .guest-you { margin-top: 1.6rem; }
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-bottom: 1rem; }
   .stats .card { display: grid; justify-items: center; padding: 1rem; }
   .stats b { font-size: 1.5rem; font-family: var(--display); }
   .st-icon { margin-bottom: 0.45rem; }
   .stats span:not(.tile) { color: var(--text-2); font-size: 0.82rem; }
-  .list { padding: 0.3rem 0; margin-top: 1rem; }
-  .li { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.85rem 1.2rem; border: 0; background: none; color: var(--text); font-size: 1rem; text-align: left; }
-  .li + .li { border-top: 0.5px solid var(--line); }
-  .li.danger { color: var(--bad); }
-  .go { margin-left: auto; color: var(--text-3); }
   .segmented { margin-bottom: 1rem; }
   .form { display: grid; gap: 1rem; }
-  .go.val { display: flex; align-items: center; gap: 0.3rem; color: var(--text-2); }
-  .name-edit { gap: 0.5rem; }
-  .name-edit .field { flex: 1; min-width: 0; }
   .with-icon { position: relative; }
   .with-icon .field { width: 100%; padding-right: 2.8rem; }
   .status, .eye { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; }

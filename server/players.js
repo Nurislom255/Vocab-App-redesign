@@ -289,6 +289,8 @@ function publicUser(u) {
     rating: u.rating, streak: currentStreak(u), todayCount: u.today_day === dayKey() ? u.today_count : 0,
     dailyGoal: u.daily_goal, major: u.major || null, hasRecovery: !!u.recovery_hash, sessionDays: u.session_days, unlocked: unlockedIds(u.id), nextPrice: nextPrice(u),
     gamesPlayed: u.games_played, totalXp: u.total_xp || 0,
+    // Level and look (server/looks.js; required here, at call time, because looks.js uses this file).
+    level: require("./looks").levelOf(u.total_xp), look: require("./looks").lookOf(u),
   };
 }
 
@@ -674,5 +676,5 @@ module.exports = {
   UserError, cleanName, createGuest, register, checkUsername, setName, login, recover, newRecoveryCode, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, addCoins, addXP, library,
   searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer,
-  recordGame, personalBest, ratingChanges, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
+  recordGame, currentStreak, personalBest, ratingChanges, accuracy, metWords, markMet, cleanup, dueWords, setSessionDays, masteredSet, dashboard, leaderboard, dayKey, weekKey,
 };

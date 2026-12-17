@@ -9,7 +9,7 @@ import { api, session, route, refreshUser, invalidate } from "./app.svelte.js";
 // version goes up when a notice is closed, so the page behind it reloads its numbers (coins, XP).
 export const notices = $state({ list: [], version: 0 });
 
-const MENUS = new Set(["", "play", "learn", "ranks", "profile", "settings", "saved"]);
+const MENUS = new Set(["", "play", "learn", "ranks", "profile", "settings", "saved", "store"]);
 export const onMenu = () => MENUS.has(route.name) && route.args.length === 0;
 
 // The admin page changed the player (changedAt) without a notice: reload their numbers, but only on a menu page.

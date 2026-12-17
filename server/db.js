@@ -180,6 +180,20 @@ db.exec(`
   );
   -- Bug reports and suggestions from the app (server/feedback.js). The sender's name is copied, so a report stays
   -- readable after the player is deleted (user_id becomes NULL then).
+  -- Store (REDESIGN 3.16e): items a player bought, and badges they earned or bought (server/looks.js).
+  CREATE TABLE IF NOT EXISTS owned_items (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id TEXT    NOT NULL,
+    at      INTEGER NOT NULL,
+    PRIMARY KEY (user_id, item_id)
+  );
+  CREATE TABLE IF NOT EXISTS badges (
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    badge_id TEXT    NOT NULL,
+    at       INTEGER NOT NULL,
+    PRIMARY KEY (user_id, badge_id)
+  );
+
   -- Flashcards: which words already gave their small XP today (flashcards.js); older days are cleared.
   CREATE TABLE IF NOT EXISTS flashcard_xp (
     user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -235,6 +249,10 @@ if (!userCols.includes("recovery_hash")) {
   // Recovery code (REDESIGN 3.16a): resets a forgotten password without email. Only its SHA-256 is stored; the
   // code is shown once. NULL = no code yet (accounts made before codes existed, and guests).
   db.exec("ALTER TABLE users ADD COLUMN recovery_hash TEXT");
+}
+if (!userCols.includes("look")) {
+  // What the player chose in the Store (REDESIGN 3.16c-e), as JSON: { color, icon, frame, name, effect, badges }.
+  db.exec("ALTER TABLE users ADD COLUMN look TEXT");
 }
 const noticeCols = db.prepare("PRAGMA table_info(notices)").all().map((c) => c.name);
 // A change from the admin page other than coins and XP (progress reset, new rating, library, name), as one sentence.

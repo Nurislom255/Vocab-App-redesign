@@ -78,9 +78,13 @@ export async function chooseSessionDays(days) {
   return true;
 }
 
+// Also tells the player about a level up and any badge they just earned (REDESIGN 3.16b, 3.16d).
 export async function refreshUser() {
-  const { user } = await api("/api/me");
+  const { user, newBadges } = await api("/api/me");
+  const before = session.user?.id === user.id ? session.user.level?.level : null;
   session.user = user;
+  if (before && user.level && user.level.level > before) toast("Level up! You're now level " + user.level.level + ".");
+  for (const b of newBadges || []) toast("New badge: " + b.label + ". Show it from Store → Badges.");
   return user;
 }
 

@@ -9,6 +9,8 @@
     ChevronRight, Search, Sun, Moon, Monitor, Type, Contrast, LogOut, Sparkles, Globe, Bookmark, Folder, Plus, Pencil,
     Trash2, ChevronDown, WandSparkles, Ellipsis, Clock, Gift, CircleAlert, Smartphone, Copy, KeyRound,
     MessageSquareWarning, Bug, Send, Layers,
+    Atom, Cog, FlaskConical, Cpu, Ruler, Calculator, Code, Dna, HeartPulse, Microscope, Rocket, Magnet, Leaf, Mountain,
+    Music, Palette, Coffee, Wrench, Telescope, Feather, Heart, Library, Gem, Store,
   } from "lucide";
 
   let { name, size = 20, stroke = 2 } = $props();
@@ -23,6 +25,11 @@
     globe: Globe, bookmark: Bookmark, "bookmark-fill": Bookmark, folder: Folder, plus: Plus, pencil: Pencil,
     trash: Trash2, wand: WandSparkles, more: Ellipsis, clock: Clock, gift: Gift, alert: CircleAlert, phone: Smartphone, copy: Copy, key: KeyRound,
     feedback: MessageSquareWarning, bug: Bug, send: Send, layers: Layers,
+    // Avatar icons and badges (server/looks.js names them).
+    atom: Atom, cog: Cog, flask: FlaskConical, cpu: Cpu, ruler: Ruler, calculator: Calculator, bulb: Lightbulb, code: Code,
+    dna: Dna, "heart-pulse": HeartPulse, microscope: Microscope, rocket: Rocket, zap: Zap, magnet: Magnet, leaf: Leaf,
+    mountain: Mountain, music: Music, palette: Palette, puzzle: Puzzle, coffee: Coffee, wrench: Wrench, telescope: Telescope,
+    feather: Feather, heart: Heart, library: Library, gem: Gem, store: Store,
   };
   const nodes = $derived(ICONS[name] || []);
   // Callers pass strokes tuned for the old icons (1.8 normal, 2.2-3 bold); Lucide reads best at 2, a little heavier when asked.

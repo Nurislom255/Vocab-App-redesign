@@ -3,6 +3,7 @@
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
+  import Avatar from "./Avatar.svelte";
   import { session, route, prefetch, searchUI, isMac } from "../lib/app.svelte.js";
   import { openFeedback } from "../lib/feedback.svelte.js";
 
@@ -17,7 +18,8 @@
   const here = $derived(route.name === "saved" ? "learn" : route.name);
   const activeIndex = $derived(Math.max(0, items.findIndex((i) => i.key === here)));
   const onMain = $derived(items.some((i) => i.key === here));
-  const tabIndex = $derived(route.name === "settings" ? 4 : mobile.findIndex((i) => i.key === here));
+  // Settings and the Store belong to Profile on the phone tab bar.
+  const tabIndex = $derived(route.name === "settings" || route.name === "store" ? 4 : mobile.findIndex((i) => i.key === here));
   const u = $derived(session.user);
 </script>
 
@@ -34,14 +36,14 @@
   </nav>
   <div class="foot">
     <a class="me" class:on={route.name === "profile"} href="#/profile">
-      <span class="avatar">{(u.name[0] || "?").toUpperCase()}</span>
-      <span class="who"><b>{u.name}</b><small>{u.guest ? "Guest" : "@" + u.username}</small></span>
+      <Avatar name={u.name} look={u.look} size={32} />
+      <span class="who"><b>{u.name}</b><small>{u.guest ? "Guest" : "@" + u.username} · Level {u.level?.level ?? 1}</small></span>
     </a>
     <a class="gear" class:on={route.name === "settings"} href="#/settings" aria-label="Settings"><Icon name="gear" size={19} /></a>
   </div>
 </aside>
 
-<!-- Coins stay in sight on every page, top right; tapping them opens Learn, where courses are bought. -->
+<!-- Coins stay in sight on every page, top right; tapping them opens the Store. -->
 <div class="corner">
   <!-- Search: a round glass button (not on Home, which has the search field in the page). On hover it reacts like the coins pill and also stretches to show its name and shortcut. -->
   {#if route.name !== ""}
@@ -53,7 +55,7 @@
   <button class="find-fab glass-pill" onclick={() => openFeedback()} aria-label="Report a bug or suggest something" title="Report a bug or suggest something">
     <Icon name="feedback" size={18} /><span class="ff-label">Feedback</span>
   </button>
-  <a class="wallet glass-pill" href="#/learn" title="Your coins" aria-label="{u.coins} coins"><Icon name="coin" size={18} />{u.coins}</a>
+  <a class="wallet glass-pill" href="#/store" title="Your coins: open the Store" aria-label="{u.coins} coins. Open the Store"><Icon name="coin" size={18} />{u.coins}</a>
 </div>
 
 <nav class="tabbar glass" aria-label="Main">
@@ -105,7 +107,6 @@
   }
   .me { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.55rem; border-radius: 12px; color: var(--text); min-width: 0; transition: background 0.2s; }
   .me:hover, .me.on { background: var(--fill); }
-  .avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 650; color: #fff; background: var(--accent); }
   .who { display: grid; min-width: 0; line-height: 1.2; }
   .who b { font-size: 0.9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who small { color: var(--text-3); font-size: 0.75rem; }

@@ -21,6 +21,7 @@ const stats = require("./server/stats");
 const Notices = require("./server/notices");
 const Feedback = require("./server/feedback");
 const Flash = require("./server/flashcards");
+const Looks = require("./server/looks");
 
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -111,7 +112,12 @@ const routes = [
     return { token, user: P.publicUser(user), recoveryCode };
   }],
   ["POST", "/api/logout", true, (u, b, url, req) => { P.logout(tokenOf(req, url)); return { ok: true }; }],
-  ["GET", "/api/me", true, (u) => ({ user: P.publicUser(u) })],
+  // newBadges: milestone badges reached since the last check (the app shows a toast for each).
+  ["GET", "/api/me", true, (u) => { const newBadges = Looks.checkBadges(u); return { user: P.publicUser(u), newBadges }; }],
+  // Store (REDESIGN 3.16e): avatar colors and icons, frames, name colors, win effects, badges.
+  ["GET", "/api/store", true, (u) => Looks.store(u)],
+  ["POST", "/api/store/buy", true, (u, b) => Looks.buy(u, b.id)],
+  ["POST", "/api/store/use", true, (u, b) => Looks.use(u, b)],
   // Gifts and deductions from the admin page. The app asks every 45 s while open, so this also tells "online".
   ["GET", "/api/notices", true, (u) => ({ notices: Notices.unseen(u.id), changedAt: Notices.touched(u.id) })],
   ["POST", "/api/notices/seen", true, (u, b) => { Notices.markSeen(u.id, b.id); return { ok: true }; }],
