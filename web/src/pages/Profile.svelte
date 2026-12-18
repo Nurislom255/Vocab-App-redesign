@@ -120,6 +120,8 @@
     {/if}
     <VocabCard />
   {:else}
+    <!-- A guest: who they are first (like an account's Profile), then how to keep it. -->
+    {#if u}<div class="guest-you">{@render you(false)}</div>{/if}
     <header class="page-head">
       <h1>{mode === "recover" ? "Reset your password" : u ? "Your account" : "Welcome back"}</h1>
       <p class="muted">{mode === "recover" ? "Use the recovery code you saved when you made the account, and choose a new password." : u ? "You're playing as a guest, " + u.name + ". A guest unused for 30 days is removed with its progress. Create an account to keep it and appear in Ranks." : "Sign in to continue where you left off."}</p>
@@ -188,10 +190,7 @@
       </form>
     {/key}
     {#if !u}<p class="alt"><a href="#/">Play as a guest instead</a></p>{/if}
-    {#if u}
-      <div class="guest-you">{@render you(false)}</div>
-      <VocabCard />
-    {/if}
+    {#if u}<VocabCard />{/if}
   {/if}
 </div>
 
@@ -221,7 +220,7 @@
   .badge.shown { color: var(--text); }
   .badge.shown :global(svg) { color: var(--accent); }
   .b-hint { margin: 0.7rem 0.2rem 1.2rem; }
-  .guest-you { margin-top: 1.6rem; }
+  .guest-you + .page-head { margin-top: 1.4rem; }
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-bottom: 1rem; }
   .stats .card { display: grid; justify-items: center; padding: 1rem; }
   .stats b { font-size: 1.5rem; font-family: var(--display); }
