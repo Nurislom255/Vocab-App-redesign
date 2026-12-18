@@ -1,5 +1,5 @@
-<!-- Settings.svelte - everything to set, in one page (REDESIGN 3.16f): Account (display name, how long you stay signed
-     in, password, recovery code, signed-in devices, sign out), Learning (major; each game's options stay in its gear
+<!-- Settings.svelte - everything to set, in one page (REDESIGN 3.16f): Account (one card: display name, username,
+     password, recovery code, sign out; then Devices: how long you stay signed in, signed-in devices), Learning (major; each game's options stay in its gear
      on Play), App (appearance), Other (Store, Feedback, Contact developers) and Your data (clear or delete).
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
@@ -89,13 +89,21 @@
       <a class="li" href="#/profile"><Icon name="user" size={19} />Create an account<span class="go"><Icon name="chevron" size={18} /></span></a>
     {:else}
       <div class="li static"><Icon name="user" size={19} />Username<span class="go val">@{u?.username}</span></div>
+      <button class="li" onclick={() => (changingPassword = true)}><Icon name="lock" size={19} />
+        <span class="li-text">Change password<small>Signs you out on your other devices</small></span><span class="go"><Icon name="chevron" size={18} /></span></button>
+      <button class="li" onclick={() => (makingCode = true)}><Icon name="key" size={19} />
+        <span class="li-text">{session.user?.hasRecovery ? "Make a new recovery code" : "Make a recovery code"}<small>{session.user?.hasRecovery
+          ? "Resets your password if you forget it. A new one replaces the old one."
+          : "You don't have one yet. Without it, a forgotten password can't be reset."}</small></span><span class="go"><Icon name="chevron" size={18} /></span></button>
+      <button class="li danger" onclick={signOut}><Icon name="door" size={19} />Sign out</button>
     {/if}
   </div>
 
-  <h3 class="section-title">Stay signed in</h3>
+  <h3 class="section-title">Devices</h3>
   {#if session.user?.guest}
     <p class="muted small hint">Guests are removed after 30 days unused. <a href="#/profile">Create an account</a> to choose how long you stay signed in.</p>
   {:else}
+    <p class="muted small sub-label">Stay signed in</p>
     <div class="seg card" role="radiogroup" aria-label="Stay signed in">
       {#each SESSION_DAYS as d}
         <button role="radio" aria-checked={session.user?.sessionDays === d} class:on={session.user?.sessionDays === d}
@@ -103,25 +111,8 @@
       {/each}
     </div>
     <p class="muted small hint">If you don't open the app for this long on a device, it signs you out there. Your progress is always kept.</p>
-  {/if}
 
-  {#if !session.user?.guest}
-    <h3 class="section-title">Password</h3>
-    <div class="card list">
-      <button class="li" onclick={() => (changingPassword = true)}><Icon name="lock" size={19} />Change password<span class="go"><Icon name="chevron" size={18} /></span></button>
-    </div>
-    <p class="muted small hint">Changing it signs you out on your other devices.</p>
-
-    <h3 class="section-title">Recovery code</h3>
-    <div class="card list">
-      <button class="li" onclick={() => (makingCode = true)}><Icon name="key" size={19} />Make a new recovery code<span class="go"><Icon name="chevron" size={18} /></span></button>
-    </div>
-    <p class="muted small hint">{session.user?.hasRecovery
-      ? "You have a recovery code. It resets your password if you forget it. Lost it? Make a new one; the old one stops working."
-      : "You don't have a recovery code yet. Without one, a forgotten password can't be reset."}</p>
-
-    <h3 class="section-title">Signed-in devices</h3>
-    <div class="card list">
+    <div class="card list devices">
       {#if !devices}
         <div class="li dev"><span class="muted">Loading…</span></div>
       {:else}
@@ -143,10 +134,6 @@
       {/if}
     </div>
     <p class="muted small hint">{others ? "Don't recognize a device? Sign it out and change your password." : "You're signed in only on this device."}</p>
-  {/if}
-
-  {#if !u?.guest}
-    <div class="card list signout"><button class="li danger" onclick={signOut}><Icon name="door" size={19} />Sign out</button></div>
   {/if}
 
   <h2 class="sgroup">Learning</h2>
@@ -206,8 +193,11 @@
   .sgroup { font-size: 1.25rem; margin: 2.2rem 0 0.2rem 0.2rem; }
   .page-head + .sgroup { margin-top: 0.6rem; }
   .sgroup + .card, .sgroup + .themes { margin-top: 0.8rem; }
-  .signout { margin-top: 1.2rem; }
   .li.static { cursor: default; }
+  .li-text { flex: 1; display: grid; gap: 0.1rem; min-width: 0; text-align: left; }
+  .li-text small { font-size: 0.82rem; color: var(--text-2); font-weight: 400; }
+  .sub-label { margin: 0 0 0.5rem 0.2rem; }
+  .devices { margin-top: 1rem; }
   .li .go.val { display: flex; align-items: center; gap: 0.3rem; color: var(--text-2); min-width: 0; white-space: nowrap; }
   .name-edit { gap: 0.5rem; }
   .name-edit .field { flex: 1; min-width: 0; }
