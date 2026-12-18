@@ -164,7 +164,7 @@
   <p class="b-title">Scoreboard</p>
   {#each standings as p, i (p.id)}
     <div class="b-row" class:me={p.id === meId} animate:flip={{ duration: 550, easing: cubicOut }}>
-      <span class="b-rank">{i + 1}</span><span class="grow">{p.id === meId ? "You" : p.name}{#if p.left}<small class="muted"> left</small>{/if}</span>
+      <span class="b-rank">{i + 1}</span><span class="grow"><NameTag name={p.id === meId ? "You" : p.name} look={room.looks?.[p.id]} badges={false} />{#if p.left}<small class="muted"> left</small>{/if}</span>
       <b>{p.score}</b>
       {#if room.phase === "reveal" && pts(p.id)}{#key q.id}<span class="pop" class:neg={pts(p.id) < 0}>{pts(p.id) > 0 ? "+" : ""}{pts(p.id)}</span>{/key}{/if}
     </div>
@@ -179,7 +179,7 @@
       {#if room.phase === "question" && p.answering && p.answered}<span class="status done" in:scale={{ duration: 300, easing: backOut }}><Icon name="check" size={11} stroke={3} /></span>{/if}
       {#if r}<span class="status {r.correct ? 'good' : 'bad'}" in:scale={{ duration: 300, easing: backOut }}><Icon name={r.correct ? "check" : "x"} size={11} stroke={3} /></span>{/if}
     </span>
-    <span class="name">{#if p.id === meId}You{:else}<NameTag name={p.name} look={room.looks?.[p.id]} badges={false} />{/if}{#if p.left}<small> left</small>{/if}</span>
+    <span class="name"><NameTag name={p.id === meId ? "You" : p.name} look={room.looks?.[p.id]} badges={false} level={p.id !== meId} />{#if p.left}<small> left</small>{/if}</span>
     <span class="seat-score">{p.score}</span>
     {#if room.phase === "reveal" && pts(p.id)}{#key q.id}<span class="pop" class:neg={pts(p.id) < 0}>{pts(p.id) > 0 ? "+" : ""}{pts(p.id)}</span>{/key}{/if}
   </div>
@@ -303,8 +303,8 @@
                         <button class="duel-foe" style="--k:{i}" onclick={() => send({ card: duelCard, target: o.id })}
                           in:fly={{ x: i === 0 ? -220 : i === 2 ? 220 : 0, y: i === 1 ? -180 : 0, duration: 520, delay: 70 * i, easing: backOut }}
                           out:scale={{ start: 0.85, duration: 160 }}>
-                          <span class="foe-av">{o.name[0]}</span>
-                          <span class="foe-name">{o.name}</span>
+                          <span class="foe-av"><Avatar fill name={o.name} look={room.looks?.[o.id]} /></span>
+                          <span class="foe-name"><NameTag name={o.name} look={room.looks?.[o.id]} badges={false} /></span>
                           <span class="foe-score">{o.score} XP</span>
                         </button>
                       {/if}

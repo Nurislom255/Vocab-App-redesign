@@ -11,7 +11,7 @@
   import { session, api, toast, refreshUser, invalidate } from "../lib/app.svelte.js";
   import { playWin } from "../lib/winEffect.svelte.js";
 
-  const TABS = [["avatar", "Avatar"], ["frame", "Frame"], ["name", "Name color"], ["effect", "Win effect"], ["badges", "Badges"]];
+  const TABS = [["avatar", "Avatar"], ["frame", "Frame"], ["name", "Name color"], ["nfx", "Name effect"], ["effect", "Win effect"], ["badges", "Badges"]];
   let { args = [] } = $props();
   // #/store/badges (from Profile) opens on that tab.
   let tab = $state(TABS.some(([id]) => id === args[0]) ? args[0] : "avatar");
@@ -151,6 +151,20 @@
           </button>
         {/each}
       </div>
+    {:else if tab === "nfx"}
+      <p class="muted small hint">Shown on your name in Ranks and games, with your name color.</p>
+      <div class="list card">
+        <button class="row" class:on={!data.using.nfx} onclick={() => { chosen = null; if (data.using.nfx) useItem("nfx", null); }} aria-pressed={!data.using.nfx}>
+          <span class="fx-pv"><NameTag name={u.name} look={{ ...data.look, nfx: null, badges: [] }} level={false} /></span><span class="muted small grow">None</span>
+          {#if !data.using.nfx}<Icon name="check" size={18} stroke={2.6} />{/if}
+        </button>
+        {#each byKind("nfx") as i (i.id)}
+          <button class="row" class:on={inUse(i)} class:sel={chosen?.id === i.id} onclick={() => tap(i)} aria-pressed={inUse(i)}>
+            <span class="fx-pv"><NameTag name={u.name} look={{ ...data.look, nfx: i.value, badges: [] }} level={false} /></span><span class="muted small grow">{i.label}</span>
+            {#if inUse(i)}<Icon name="check" size={18} stroke={2.6} />{:else if !i.owned}<span class="price"><Icon name="coin" size={12} />{priceLabel(i)}</span>{/if}
+          </button>
+        {/each}
+      </div>
     {:else if tab === "effect"}
       <p class="muted small hint">Plays on the results screen when you win a game.</p>
       <div class="list card">
@@ -218,6 +232,7 @@
 
 <style>
   .store { padding-bottom: 7rem; }
+  .fx-pv { min-width: 9rem; font-weight: 650; font-size: 1.05rem; padding: 0.35rem 0; }
   .preview { display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 1.2rem; }
   .pv-text { display: grid; gap: 0.25rem; min-width: 0; }
   .pv-name { font-size: 1.2rem; }

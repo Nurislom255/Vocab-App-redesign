@@ -52,6 +52,10 @@ const NAMES = [
 const EFFECTS = [["confetti", "Confetti", 0], ["fireworks", "Fireworks", 500], ["coins", "Coin rain", 500], ["glow", "Too cool 😎", 500]]  // id kept from "Trophy glow" so buyers keep it
   .map(([id, label, price]) => item("effect", id, label, price));
 
+// Name effects (drawn in NameTag.svelte): flames behind the name, a bold outlined "gamer tag", or a glitch.
+const NFX = [["fire", "Fire", 1000], ["gamer", "Gamer tag", 1000], ["glitch", "Glitch", 1000]]
+  .map(([id, label, price]) => item("nfx", id, label, price));
+
 // Badges: milestones (earned) and Store badges (bought, 1,000 coins). icon: an app icon name.
 const MILESTONES = [
   ["streak-7", "7-day streak", "flame", (s) => s.streak >= 7], ["streak-30", "30-day streak", "flame", (s) => s.streak >= 30],
@@ -71,7 +75,7 @@ const STORE_BADGES = [["patron", "Patron", "heart"], ["scholar", "Scholar", "lib
   .map(([id, label, icon]) => ({ id, label, icon, price: 1000 }));
 const BADGES = new Map([...MILESTONES, ...STORE_BADGES].map((b) => [b.id, b]));
 
-const ITEMS = [...COLORS, ...ICONS, ...FRAMES, ...NAMES, ...EFFECTS,
+const ITEMS = [...COLORS, ...ICONS, ...FRAMES, ...NAMES, ...NFX, ...EFFECTS,
   ...STORE_BADGES.map((b) => ({ id: "badge:" + b.id, kind: "badge", label: b.label, price: b.price, value: b.icon }))];
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 const FREE_COLORS = COLORS.filter((c) => !c.price);
@@ -86,13 +90,13 @@ function lookOf(u) {
   const r = rawLook(u);
   const pick = (kind, id) => (id && BY_ID.get(kind + ":" + id)) || null;
   const color = pick("color", r.color) || FREE_COLORS[u.id % FREE_COLORS.length];
-  const icon = pick("icon", r.icon), frame = pick("frame", r.frame), name = pick("name", r.name);
+  const icon = pick("icon", r.icon), frame = pick("frame", r.frame), name = pick("name", r.name), nfx = pick("nfx", r.nfx);
   const effect = pick("effect", r.effect) || BY_ID.get("effect:confetti");
   const badges = (Array.isArray(r.badges) ? r.badges : []).filter((id) => BADGES.has(id)).slice(0, MAX_SHOWN_BADGES)
     .map((id) => ({ id, label: BADGES.get(id).label, icon: BADGES.get(id).icon }));
   return {
     color: color.value, icon: icon ? icon.value : null, frame: frame ? frame.value : null,
-    name: name ? name.value : null, effect: effect.value, badges, level: levelOf(u.total_xp).level,
+    name: name ? name.value : null, nfx: nfx ? nfx.value : null, effect: effect.value, badges, level: levelOf(u.total_xp).level,
   };
 }
 // Looks for many players at once (Ranks, game rooms): id -> look.
@@ -108,7 +112,7 @@ function botLook(levels) {
   const avg = levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : 3;
   const level = Math.max(1, Math.round(avg + (Math.random() * 6 - 3)));
   const color = FREE_COLORS[Math.floor(Math.random() * FREE_COLORS.length)].value;
-  return { color, icon: null, frame: null, name: null, effect: "confetti", badges: [], level };
+  return { color, icon: null, frame: null, name: null, nfx: null, effect: "confetti", badges: [], level };
 }
 
 // ---------------------------------------------------------------------------
@@ -151,6 +155,7 @@ function store(u) {
     icon: r.icon && BY_ID.has("icon:" + r.icon) ? "icon:" + r.icon : null,
     frame: r.frame && BY_ID.has("frame:" + r.frame) ? "frame:" + r.frame : null,
     name: r.name && BY_ID.has("name:" + r.name) ? "name:" + r.name : null,
+    nfx: r.nfx && BY_ID.has("nfx:" + r.nfx) ? "nfx:" + r.nfx : null,
     effect: "effect:" + (BY_ID.has("effect:" + r.effect) ? r.effect : "confetti"),
   };
   const haveBadge = new Set(earned.map((b) => b.badge_id));
@@ -190,7 +195,7 @@ function use(u, body) {
     r.badges = ids;
   } else {
     const kind = String(body.kind || "");
-    if (!["color", "icon", "frame", "name", "effect"].includes(kind)) throw new UserError("Choose something to use.");
+    if (!["color", "icon", "frame", "name", "nfx", "effect"].includes(kind)) throw new UserError("Choose something to use.");
     if (body.id == null) {
       if (kind === "color" || kind === "effect") throw new UserError("Pick one to use instead.");
       delete r[kind];
@@ -250,7 +255,7 @@ function adminSet(u, id, owned, refund) {
   const r = rawLook(u);
   let paid = 0, label;
   if (item) {
-    label = item.label + (item.kind === "name" ? " name color" : item.kind === "color" ? " avatar color" : item.kind === "icon" ? " avatar icon" : "");
+    label = item.label + (item.kind === "name" ? " name color" : item.kind === "nfx" ? " name effect" : item.kind === "color" ? " avatar color" : item.kind === "icon" ? " avatar icon" : "");
     const has = one("SELECT paid FROM owned_items WHERE user_id = ? AND item_id = ?", u.id, item.id);
     if (owned && has) throw new UserError("They already have " + item.label + ".");
     if (!owned && !has) throw new UserError("They don't have " + item.label + ".");

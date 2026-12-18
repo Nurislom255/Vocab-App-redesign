@@ -545,7 +545,7 @@ async function manageLooks(u) {
   const head = h("p", { class: "muted" });
   const refund = h("input", { type: "checkbox" });
   const box = h("div", { class: "libs" });
-  const KINDS = [["color", "Avatar colors"], ["icon", "Avatar icons"], ["frame", "Frames"], ["name", "Name colors"], ["effect", "Win effects"]];
+  const KINDS = [["color", "Avatar colors"], ["icon", "Avatar icons"], ["frame", "Frames"], ["name", "Name colors"], ["nfx", "Name effects"], ["effect", "Win effects"]];
   const date = (t) => new Date(t).toLocaleDateString();
   const how = (x) => !x.at ? "" : (x.paid ? " · bought for " + x.paid + " on " : " · given on ") + date(x.at);
   const row = (label, note, owned, onclick) => h("div", { class: "lib" },
