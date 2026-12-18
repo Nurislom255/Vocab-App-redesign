@@ -2,7 +2,7 @@
 // for the game first; in the room the host changes the game, game type, words and bots. A new game moves the room
 // to that game's screen: the server tells everyone in it ({ movedTo }) and each game's screen follows.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
-import { attempt, go, rememberGame } from "./app.svelte.js";
+import { attempt, go, rememberGame, toast } from "./app.svelte.js";
 import { playPrefs } from "./playPrefs.svelte.js";
 
 export const ROOM_GAMES = [
@@ -27,6 +27,17 @@ export async function changeRoom(changes) {
   const r = await attempt("/api/rooms/settings", changes);
   if (r && changes.game) followRoom({ movedTo: r.room.game });
   return r;
+}
+
+// The host removes a player (only in the lobby): the server tells that player { kicked: true }.
+export async function kickPlayer(id) {
+  return attempt("/api/rooms/kick", { id });
+}
+// Called by each game's stream: true when the host removed this player (the screen then leaves the room).
+export function kickedOut(update) {
+  if (!update || !update.kicked) return false;
+  toast("The host removed you from the room.");
+  return true;
 }
 
 // Called by each game's stream: true when the room went to another game (and the screen is on its way there).

@@ -212,8 +212,14 @@ const routes = [
     if (!at) throw new P.UserError("You're not in a room.");
     if (b.game && b.game !== at[0]) return { room: R.moveRoom(u, at[0], String(b.game), b.mode) };
     const changes = {};
-    for (const k of ["mode", "words", "bots"]) if (b[k] !== undefined) changes[k] = b[k];
+    for (const k of ["mode", "words", "bots", "locked"]) if (b[k] !== undefined) changes[k] = b[k];
     return { room: at[1].setRoom(u, changes) };
+  }],
+  // The host removes a player from their friends room before the game starts: { id }.
+  ["POST", "/api/rooms/kick", true, (u, b) => {
+    const at = [C, M, N].find((g) => g.current(u));
+    if (!at) throw new P.UserError("You're not in a room.");
+    return { room: at.kick(u, b.id) };
   }],
   ["POST", "/api/cards/join", true, (u, b) => ({ room: C.joinRoom(u, b.code) })],
   ["POST", "/api/cards/start", true, (u) => { C.startRoom(u); return { ok: true }; }],

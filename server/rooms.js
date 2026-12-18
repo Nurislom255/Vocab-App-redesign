@@ -132,6 +132,11 @@ function createHub(game) {
     v.levelAdjusted = !!room.scaled;
     v.game = game.id;
     v.bots = room.kind === "friends" ? room.bots === true : room.bots !== false;
+    // Friends rooms: only the host sees the code (they decide who's invited), and whether nobody new can join.
+    if (room.kind === "friends") {
+      v.locked = !!room.locked;
+      if (room.hostId !== viewerId) v.code = null;
+    }
     // How each player looks (REDESIGN 3.16b-e): avatar, frame, name color, level, shown badges. By player id.
     v.looks = Object.fromEntries(room.players.filter((p) => p.look).map((p) => [p.id, p.look]));
     if (v.replay === undefined) {
@@ -351,6 +356,8 @@ function createHub(game) {
       throw new UserError(other ? "That code is for " + other.gameName + ", not " + game.name + "." : "No room with that code. Check the four letters.");
     }
     if (room.players.some((p) => p.id === user.id && !p.left)) return view(room, user.id);
+    if (room.kicked && room.kicked.has(user.id)) throw new UserError("The host removed you from this room.");
+    if (room.locked) throw new UserError("This room is locked. Ask the host to unlock it.");
     if (room.phase !== "lobby") throw new UserError("That game has already started.");
     assertFree(user);
     addHuman(room, user);
@@ -380,6 +387,22 @@ function createHub(game) {
     room.mode = mode;
     room.words = words;
     if (changes.bots !== undefined) room.bots = changes.bots === true;
+    if (changes.locked !== undefined) room.locked = changes.locked === true;
+    broadcast(room);
+    return view(room, user.id);
+  }
+
+  // The host removes a player before the game starts. They're told, and can't come back with the code.
+  function kick(user, targetId) {
+    const room = hostRoom(user);
+    const p = byId(room, Number(targetId));
+    if (!p || p.bot) throw new UserError("That player isn't in the room.");
+    if (p.id === user.id) throw new UserError("You can't remove yourself. Leave the room instead.");
+    room.players = room.players.filter((x) => x !== p);
+    if (roomOf.get(p.id) === room.code) roomOf.delete(p.id);
+    (room.kicked ||= new Set()).add(p.id);
+    live.send(p.id, game.event, { kicked: true });
+    log(room, p.name + " was removed by the host.");
     broadcast(room);
     return view(room, user.id);
   }
@@ -396,6 +419,8 @@ function createHub(game) {
     const room = newRoom("friends", checkMode(mode), old.hostId, old.code);
     room.words = old.words;
     room.bots = old.bots;
+    room.locked = old.locked;
+    room.kicked = old.kicked;
     for (const p of old.players) if (!p.bot) addHuman(room, p);
     log(room, "Switched to " + game.name + ".");
     broadcast(room);
@@ -466,7 +491,9 @@ function createHub(game) {
   // Forget rooms nobody has touched for 15 minutes.
   setInterval(() => {
     for (const room of rooms.values()) {
-      if (now() - room.lastActive > 15 * 60 * 1000) {
+      // A friends room waiting in its lobby stays while someone in it is still online (the host may wait long).
+      const waiting = room.kind === "friends" && room.phase === "lobby" && humans(room).some((h) => live.isOnline(h.id));
+      if (!waiting && now() - room.lastActive > 15 * 60 * 1000) {
         clearTimers(room);
         // Screens still showing it switch to "You're not in a game" instead of failing on the next tap.
         room.players.forEach((p) => {
@@ -485,7 +512,7 @@ function createHub(game) {
     humans, active, byId, log, clearTimers, after, botAfter, broadcast, myRoom, finish,
     // for the routes
     sources: (user) => S.sources(user, game.need),
-    playBots, playSolo, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setRoom, startRoom, again, leave, current,
+    playBots, playSolo, joinQueue, skipQueue, leaveQueue, queueStatus, createRoom, joinRoom, setRoom, kick, startRoom, again, leave, current,
     detach, adopt, view,
   };
   hubs.push(hub);

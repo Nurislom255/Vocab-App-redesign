@@ -1,7 +1,8 @@
 <!-- FriendsRoom.svelte - a friends room before the game (REDESIGN 3P.4), shared by the three multiplayer games:
      the code with a copy button, the seats (an empty seat says whether a bot will take it), and the room's settings.
      The host picks the game, game type, words and whether bots take the empty seats (off at first), and can change
-     them while friends join; everyone else sees them in one line. "Start · N players" needs two players: a friend,
+     them while friends join; everyone else sees them in one line. Only the host sees the code; the host can also
+     lock the room (nobody new joins) and remove a player. "Start · N players" needs two players: a friend,
      or bots.
      Props: room (the game's view of the room), meId, onstart, onleave.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
@@ -12,7 +13,7 @@
   import Icon from "../lib/Icon.svelte";
   import WordSourcePicker from "./WordSourcePicker.svelte";
   import { toast } from "../lib/app.svelte.js";
-  import { ROOM_GAMES, changeRoom } from "../lib/friendsRoom.js";
+  import { ROOM_GAMES, changeRoom, kickPlayer } from "../lib/friendsRoom.js";
 
   let { room, meId, onstart, onleave } = $props();
 
@@ -36,6 +37,14 @@
     try { await changeRoom(c); } finally { busy = false; }
   }
 
+  const hostName = $derived(room.players.find((p) => p.id === room.hostId)?.name || "The host");
+
+  async function kick(p) {
+    if (busy || !confirm("Remove " + p.name + " from the room? They can't join it again.")) return;
+    busy = true;
+    try { await kickPlayer(p.id); } finally { busy = false; }
+  }
+
   async function copy() {
     try { await navigator.clipboard.writeText(room.code); toast("Code copied"); }
     catch { toast("Couldn't copy. The code is " + room.code + ".", "error"); }
@@ -44,12 +53,18 @@
 
 <div class="room" in:fade>
   <button class="close" onclick={onleave} aria-label="Leave the room"><Icon name="x" size={20} stroke={2.2} /></button>
-  <p class="muted small">Room code</p>
-  <div class="code-row">
-    <h1 class="code">{room.code}</h1>
-    <button class="icon-btn" onclick={copy} aria-label="Copy the room code"><Icon name="copy" size={18} /></button>
-  </div>
-  <p class="muted">Friends enter this code in Play → Join friends.</p>
+  {#if host && room.code}
+    <p class="muted small">Room code{room.locked ? " · locked" : ""}</p>
+    <div class="code-row">
+      <h1 class="code" class:locked={room.locked}>{room.code}</h1>
+      <button class="icon-btn" onclick={copy} aria-label="Copy the room code"><Icon name="copy" size={18} /></button>
+    </div>
+    <p class="muted">{room.locked ? "The room is locked: nobody new can join, even with the code." : "Friends enter this code in Play → Join friends."}</p>
+  {:else}
+    <p class="muted small">Friends room</p>
+    <h1 class="room-title">{hostName}'s room</h1>
+    <p class="muted">{room.locked ? "The host locked the room." : "Only the host can share the code."}</p>
+  {/if}
 
   <div class="seats">
     {#each Array(4) as _, i}
@@ -58,7 +73,8 @@
         {#if p}
           <span class="avatar" class:me={p.id === meId}><Avatar fill name={p.name} look={room.looks?.[p.id]} /></span>
           <span class="grow"><NameTag name={p.name} look={room.looks?.[p.id]} />{#if p.id === meId}<small class="muted"> (you)</small>{/if}</span>
-          {#if p.id === room.hostId}<span class="pill">Host</span>{/if}
+          {#if p.id === room.hostId}<span class="pill">Host</span>
+          {:else if host}<button class="icon-btn kick" onclick={() => kick(p)} disabled={busy} aria-label={"Remove " + p.name} title="Remove from the room"><Icon name="x" size={16} stroke={2.2} /></button>{/if}
         {:else if room.bots}
           <span class="avatar ghost"><Icon name="bot" size={14} /></span><span class="grow muted">Open seat · a bot plays here if nobody joins</span>
         {:else}
@@ -100,11 +116,16 @@
           <span class="muted small">{room.bots ? "Bots play in the seats nobody takes." : "Only the people in the room play."}</span></span>
         <span class="switch" class:on={room.bots} aria-hidden="true"><i></i></span>
       </button>
+      <button class="g-row bots" role="switch" aria-checked={!!room.locked} disabled={busy} onclick={() => change({ locked: !room.locked })}>
+        <span class="c-text"><b>Lock the room</b>
+          <span class="muted small">{room.locked ? "Nobody new can join, even with the code." : "Anyone with the code can join."}</span></span>
+        <span class="switch" class:on={room.locked} aria-hidden="true"><i></i></span>
+      </button>
     </div>
     <button class="btn primary big" onclick={onstart} disabled={players < 2}>Start · {players} {players === 1 ? "player" : "players"}<Icon name="arrow" size={18} stroke={2.2} /></button>
     {#if players < 2}<p class="muted small">Wait for a friend to join, or let bots take the empty seats.</p>{/if}
   {:else}
-    <p class="summary">{game.name}{modeName ? " · " + modeName : ""} · {room.words.label}{room.bots ? "" : " · No bots"}</p>
+    <p class="summary">{game.name}{modeName ? " · " + modeName : ""} · {room.words.label}{room.bots ? "" : " · No bots"}{room.locked ? " · Locked" : ""}</p>
     <p class="muted">Waiting for the host to start…</p>
   {/if}
   {#if room.replay}<p class="replay-note small">You've mastered almost all of these words, so this game gives you no coins or XP.</p>{/if}
@@ -118,6 +139,10 @@
   .icon-btn:hover { color: var(--text); }
   .grow { flex: 1; min-width: 0; }
   .code-row { display: flex; align-items: center; gap: 0.4rem; margin-right: -2.4rem; }
+  .room-title { font-size: 2rem; }
+  .code.locked { color: var(--text-3); }
+  .kick { width: 32px; height: 32px; }
+  .kick:hover { color: var(--bad, #e5484d); }
   .code { font-size: 3.6rem; letter-spacing: 0.25em; margin-right: -0.25em; font-variant-numeric: tabular-nums; }
   .seats { display: grid; gap: 0.5rem; width: 100%; margin: 0.6rem 0; }
   .seat-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem; text-align: left; }

@@ -2,8 +2,8 @@
 // matchmaking status) and the player's actions.
 // Drafted with help from Claude (AI); reviewed and modified by the team.
 import { playPrefs, wordsOf } from "./playPrefs.svelte.js";
-import { followRoom } from "./friendsRoom.js";
-import { session, api, attempt, invalidate, refreshUser, rememberGame } from "./app.svelte.js";
+import { followRoom, kickedOut } from "./friendsRoom.js";
+import { session, api, attempt, invalidate, refreshUser, rememberGame, toast } from "./app.svelte.js";
 
 export const mnemonics = $state({
   room: null,        // what the server lets this player see (see server/mnemonics.js view())
@@ -38,21 +38,27 @@ function apply(room) {
 export async function connect() {
   if (!stream && session.token) {
     stream = new EventSource("/api/stream?token=" + encodeURIComponent(session.token));
-    stream.addEventListener("mnemonics", (e) => { const d = JSON.parse(e.data); if (!followRoom(d)) apply(d); });
+    stream.addEventListener("mnemonics", (e) => { const d = JSON.parse(e.data); if (kickedOut(d) || followRoom(d)) apply(null); else apply(d); });
     stream.addEventListener("mnemonicsQueue", (e) => { mnemonics.queue = JSON.parse(e.data); });
     stream.addEventListener("ping", (e) => { api("/api/pong", { id: JSON.parse(e.data).id }).catch(() => {}); });
     // The stream says hello on every (re)connect. After a drop (phone in the background, server restart)
     // the room may have changed or closed meanwhile, so load it again.
     let first = true;
     stream.addEventListener("hello", () => { if (first) first = false; else load(); });
+    // A friends room waiting in its lobby checks it still exists (twice a minute, and when the app comes back
+    // to the front), so a closed room doesn't keep showing a code that no longer works.
+    const waiting = () => mnemonics.room && mnemonics.room.kind === "friends" && mnemonics.room.phase === "lobby";
+    setInterval(() => { if (waiting() && document.visibilityState === "visible") load(true); }, 30000);
+    document.addEventListener("visibilitychange", () => { if (waiting() && document.visibilityState === "visible") load(true); });
   }
   await load();
   mnemonics.loaded = true;
 }
 
-async function load() {
+async function load(check = false) {
   try {
     const r = await api("/api/mnemonics");
+    if (check && !r.room && mnemonics.room) toast("This room has closed. Open a new one to play with friends.");
     apply(r.room);
     mnemonics.queue = r.queue;
   } catch { /* shown as "not in a game" */ }
