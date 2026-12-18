@@ -7,7 +7,7 @@
   import { backOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
 
-  // items: [{ id, label, note?, over? }] (note: a short green text after the label; over: a small line above it). selected: ids (bindable). allLabel: shown when nothing is ticked. noun: "topics".
+  // items: [{ id, label, note?, over? }] (note: a short green text after the label; under: a small line below it). selected: ids (bindable). allLabel: shown when nothing is ticked. noun: "topics".
   let { items = [], selected = $bindable([]), allLabel = "All", noun = "items", onchange = () => {} } = $props();
   let open = $state(false);
   let query = $state("");
@@ -60,7 +60,7 @@
           {@const on = selected.includes(i.id)}
           <button type="button" class="opt" class:on onclick={() => flip(i.id)} role="option" aria-selected={on}>
             <span class="box">{#if on}<span in:scale={{ duration: 250, easing: backOut }}><Icon name="check" size={13} stroke={3} /></span>{/if}</span>
-            <span class="lbl">{#if i.over}<span class="when">{i.over}</span>{/if}{i.label}</span>{#if i.note}<span class="note">{i.note}</span>{/if}
+            <span class="lbl">{i.label}{#if i.under}<span class="when">{i.under}</span>{/if}</span>{#if i.note}<span class="note">{i.note}</span>{/if}
           </button>
         {:else}
           <p class="none">No {noun} match “{query}”.</p>

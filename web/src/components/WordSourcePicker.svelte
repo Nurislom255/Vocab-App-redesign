@@ -19,7 +19,7 @@
   const general = $derived(choice.from !== "courses" || noCourses);
   const mastered = (x) => x.mastered + "/" + x.total + " mastered";
   const themeItems = $derived((src.data?.themes || []).map((t) => ({ id: t.id, label: t.name, note: mastered(t) })));
-  const courseItems = $derived((src.data?.courses || []).map((c) => ({ id: c.id, over: courseWhen(c), label: c.name, note: mastered(c) })));
+  const courseItems = $derived((src.data?.courses || []).map((c) => ({ id: c.id, under: courseWhen(c), label: c.name, note: mastered(c) })));
 
   // Drop ticks for topics or courses that are gone (e.g. picked on another account on this device).
   $effect(() => {
