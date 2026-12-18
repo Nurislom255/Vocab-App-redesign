@@ -89,8 +89,16 @@
     </div>
   {/if}
   <div class="actions">
-    <a class="btn glass-pill" href="#/store"><Icon name="store" size={17} />Store</a>
-    <a class="btn glass-pill" href="#/settings"><Icon name="gear" size={17} />Settings</a>
+    <a class="card go-card" href="#/store">
+      <Icon name="store" size={22} />
+      <span class="go-text"><b>Store</b><small>{(session.user?.coins ?? 0).toLocaleString()} coins · looks and badges</small></span>
+      <Icon name="chevron" size={18} />
+    </a>
+    <a class="card go-card" href="#/settings">
+      <Icon name="gear" size={22} />
+      <span class="go-text"><b>Settings</b><small>Account and app</small></span>
+      <Icon name="chevron" size={18} />
+    </a>
   </div>
 {/snippet}
 
@@ -199,7 +207,14 @@
   .lv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
   .bar { height: 8px; border-radius: 999px; background: var(--fill-2); overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.6s var(--ease); }
-  .actions { display: flex; gap: 0.6rem; margin: 0.9rem 0 1.1rem; flex-wrap: wrap; }
+  .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.7rem; margin: 1rem 0 1.2rem; }
+  .go-card { display: flex; align-items: center; gap: 0.85rem; padding: 1rem 1.1rem; color: var(--text); text-decoration: none; min-height: 72px; }
+  .go-card > :global(svg:first-child) { color: var(--accent); flex: none; }
+  .go-card > :global(svg:last-child) { color: var(--text-3); flex: none; margin-left: auto; }
+  .go-card:hover { background: var(--fill); }
+  .go-text { display: grid; gap: 0.15rem; min-width: 0; }
+  .go-text b { font-size: 1.02rem; font-weight: 620; }
+  .go-text small { color: var(--text-2); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem 0.4rem 0.6rem; border-radius: 999px; background: var(--fill); font-size: 0.86rem; font-weight: 560; color: var(--text-2); }
   .badge :global(svg) { color: var(--text-3); }
