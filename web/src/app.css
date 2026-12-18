@@ -107,6 +107,8 @@ button { cursor: pointer; }
    Sizes: sm 34, (default) 44, lg 54, xl 72. Colors carry meaning and stay the same everywhere:
    Quiz blue, Card challenge orange, Matching green, Mnemonics purple, streak orange, coins/rank gold,
    courses and saved things blue; gray for neutral choices; red for leaving or wrong. */
+:root { --badge-bronze: #a5561d; --badge-gold: #e0a91f; --badge-gold-ink: #3b2800; }
+:root[data-theme="dark"] { --badge-bronze: #dc955d; --badge-gold: #f2c24a; --badge-gold-ink: #2e1f00; }
 :root { --c-blue: #007aff; --c-orange: #e8700a; --c-green: #1f9d47; --c-purple: #8e44c9; --c-gold: #c58a00; --c-red: #e0263a; --c-pink: #e0245e; }
 :root[data-theme="dark"] { --c-blue: #0a84ff; --c-orange: #ff9f0a; --c-green: #30d158; --c-purple: #bf5af2; --c-gold: #ffd60a; --c-red: #ff453a; --c-pink: #ff375f; }
 .tile {

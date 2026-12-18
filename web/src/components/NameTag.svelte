@@ -2,7 +2,7 @@
      level and (optionally) the badges they show.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
-  import Icon from "../lib/Icon.svelte";
+  import BadgeIcon from "./BadgeIcon.svelte";
 
   let { name = "", look = null, badges = true, level = true } = $props();
   // The gamer tag and fire need a bright fill; without a name color they get their own.
@@ -14,7 +14,7 @@
   {#if level && look?.level}<span class="lv" title="Level {look.level}">{look.level}</span>{/if}
   {#if badges && look?.badges?.length}
     <span class="bd">
-      {#each look.badges as b (b.id)}<span class="b" title={b.label}><Icon name={b.icon} size={13} stroke={2.2} /></span>{/each}
+      {#each look.badges as b (b.id)}<BadgeIcon icon={b.icon} tier={b.tier} size={18} title={b.label} />{/each}
     </span>
   {/if}
 </span>
@@ -91,6 +91,5 @@
     flex: none; font-size: 0.68rem; font-weight: 700; line-height: 1; padding: 0.18rem 0.32rem; border-radius: 6px;
     color: var(--text-2); background: var(--fill); font-variant-numeric: tabular-nums;
   }
-  .bd { display: inline-flex; gap: 0.15rem; color: var(--text-3); flex: none; }
-  .b { display: inline-grid; place-items: center; }
+  .bd { display: inline-flex; align-items: center; gap: 0.3rem; flex: none; padding: 2px; }
 </style>

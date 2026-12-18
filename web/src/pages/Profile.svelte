@@ -6,6 +6,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import BadgeIcon from "../components/BadgeIcon.svelte";
   import VocabCard from "../components/VocabCard.svelte";
   import Avatar from "../components/Avatar.svelte";
   import NameTag from "../components/NameTag.svelte";
@@ -112,7 +113,7 @@
     <h3 class="section-title">Badges</h3>
     {#if badges?.length}
       <div class="badges">
-        {#each badges as b (b.id)}<span class="badge" class:shown={b.shown} title={b.shown ? "Shown next to your name" : ""}><Icon name={b.icon} size={16} />{b.label}</span>{/each}
+        {#each badges as b (b.id)}<span class="badge" class:shown={b.shown} title={b.shown ? "Shown next to your name" : ""}><BadgeIcon icon={b.icon} tier={b.tier} size={24} />{b.label}</span>{/each}
       </div>
       <p class="muted small b-hint">{plural(badges.length, "badge")}. Choose up to 3 to show next to your name in <a href="#/store/badges">Store → Badges</a>.</p>
     {:else if badges}
@@ -215,10 +216,8 @@
   .go-text b { font-size: 1.02rem; font-weight: 620; }
   .go-text small { color: var(--text-2); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-  .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem 0.4rem 0.6rem; border-radius: 999px; background: var(--fill); font-size: 0.86rem; font-weight: 560; color: var(--text-2); }
-  .badge :global(svg) { color: var(--text-3); }
-  .badge.shown { color: var(--text); }
-  .badge.shown :global(svg) { color: var(--accent); }
+  .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem 0.3rem 0.35rem; border-radius: 999px; background: var(--fill); font-size: 0.86rem; font-weight: 560; color: var(--text-2); }
+  .badge.shown { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .b-hint { margin: 0.7rem 0.2rem 1.2rem; }
   .guest-you + .page-head { margin-top: 1.4rem; }
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-bottom: 1rem; }

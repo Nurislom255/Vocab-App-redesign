@@ -59,6 +59,9 @@ const NFX = [["fire", "Fire", 1000], ["gamer", "Gamer tag", 1000], ["glitch", "G
   .map(([id, label, price]) => item("nfx", id, label, price));
 
 // Badges: milestones (earned) and Store badges (bought, 1,000 coins). icon: an app icon name.
+// tier: how hard it is, which sets its look (1 plain, 2 bronze, 3 gold); Store badges are gold.
+const TIER = { "streak-30": 2, "streak-100": 3, "games-50": 2, "games-250": 3, "win-people": 2, "lessons-10": 2,
+  "lessons-50": 3, "course-1": 2, "courses-5": 3, "words-250": 2, "words-1000": 3, "level-25": 2, "level-50": 3 };
 const MILESTONES = [
   ["streak-7", "7-day streak", "flame", (s) => s.streak >= 7], ["streak-30", "30-day streak", "flame", (s) => s.streak >= 30],
   ["streak-100", "100-day streak", "flame", (s) => s.streak >= 100],
@@ -72,9 +75,9 @@ const MILESTONES = [
   ["words-1000", "1,000 words mastered", "brain", (s) => s.mastered >= 1000],
   ["level-10", "Level 10", "star", (s) => s.level >= 10], ["level-25", "Level 25", "star", (s) => s.level >= 25],
   ["level-50", "Level 50", "star", (s) => s.level >= 50],
-].map(([id, label, icon, test]) => ({ id, label, icon, test, price: 0 }));
+].map(([id, label, icon, test]) => ({ id, label, icon, test, price: 0, tier: TIER[id] || 1 }));
 const STORE_BADGES = [["patron", "Patron", "heart"], ["scholar", "Scholar", "library"], ["collector", "Collector", "gem"], ["night-owl", "Night owl", "moon"]]
-  .map(([id, label, icon]) => ({ id, label, icon, price: 1000 }));
+  .map(([id, label, icon]) => ({ id, label, icon, price: 1000, tier: 3 }));
 const BADGES = new Map([...MILESTONES, ...STORE_BADGES].map((b) => [b.id, b]));
 
 const ITEMS = [...COLORS, ...ICONS, ...FRAMES, ...NAMES, ...NFX, ...EFFECTS,
@@ -95,7 +98,7 @@ function lookOf(u) {
   const icon = pick("icon", r.icon), frame = pick("frame", r.frame), name = pick("name", r.name), nfx = pick("nfx", r.nfx);
   const effect = pick("effect", r.effect) || BY_ID.get("effect:confetti");
   const badges = (Array.isArray(r.badges) ? r.badges : []).filter((id) => BADGES.has(id)).slice(0, MAX_SHOWN_BADGES)
-    .map((id) => ({ id, label: BADGES.get(id).label, icon: BADGES.get(id).icon }));
+    .map((id) => ({ id, label: BADGES.get(id).label, icon: BADGES.get(id).icon, tier: BADGES.get(id).tier }));
   return {
     color: color.value, icon: icon ? icon.value : null, frame: frame ? frame.value : null,
     name: name ? name.value : null, nfx: nfx ? nfx.value : null, effect: effect.value, badges, level: levelOf(u.total_xp).level,
@@ -165,7 +168,7 @@ function store(u) {
     coins: u.coins, guest: !!u.is_guest, look, using,
     items: ITEMS.map((i) => ({ ...i, owned: !i.price || owned.has(i.id) || (i.kind === "badge" && haveBadge.has(i.id.slice(6))) })),
     badges: [...MILESTONES, ...STORE_BADGES].map((b) => ({
-      id: b.id, label: b.label, icon: b.icon, store: !!b.price,
+      id: b.id, label: b.label, icon: b.icon, tier: b.tier, store: !!b.price,
       earnedAt: earned.find((e) => e.badge_id === b.id)?.at ?? null,
       shown: look.badges.some((s) => s.id === b.id),
     })),

@@ -6,6 +6,7 @@
   import { fly, slide } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
+  import BadgeIcon from "../components/BadgeIcon.svelte";
   import Avatar from "../components/Avatar.svelte";
   import NameTag from "../components/NameTag.svelte";
   import { session, api, toast, refreshUser, invalidate } from "../lib/app.svelte.js";
@@ -184,7 +185,7 @@
         <div class="list card">
           {#each earned as b (b.id)}
             <button class="row" class:on={b.shown} onclick={() => toggleBadge(b)} aria-pressed={b.shown}>
-              <span class="bi on-b"><Icon name={b.icon} size={18} /></span>
+              <BadgeIcon icon={b.icon} tier={b.tier} />
               <span class="grow"><span class="nm">{b.label}</span><br /><span class="muted small">{b.store ? "Bought" : "Earned"} {fmtDate(b.earnedAt)}</span></span>
               <span class="muted small">{b.shown ? "Shown" : "Show"}</span>
               <span class="tick" class:shown={b.shown}>{#if b.shown}<Icon name="check" size={14} stroke={3} />{/if}</span>
@@ -198,13 +199,13 @@
           {@const i = data.items.find((x) => x.id === "badge:" + b.id)}
           {#if b.store}
             <button class="row" class:sel={chosen?.id === i.id} onclick={() => tap(i)}>
-              <span class="bi"><Icon name={b.icon} size={18} /></span>
+              <BadgeIcon icon={b.icon} tier={b.tier} />
               <span class="grow"><span class="nm">{b.label}</span><br /><span class="muted small">Store badge</span></span>
               <span class="price"><Icon name="coin" size={12} />{priceLabel(i)}</span>
             </button>
           {:else}
             <div class="row dim">
-              <span class="bi"><Icon name={b.icon} size={18} /></span>
+              <BadgeIcon icon={b.icon} tier={b.tier} locked />
               <span class="grow"><span class="nm">{b.label}</span></span>
               <Icon name="lock" size={15} />
             </div>
@@ -269,8 +270,6 @@
   .row-main { flex: 1; display: flex; align-items: center; gap: 0.8rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
   .nm { font-weight: 600; }
   .grow { flex: 1; min-width: 0; }
-  .bi { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--text-3); }
-  .bi.on-b { color: var(--accent); background: var(--accent-soft); }
   .tick { width: 22px; height: 22px; flex: none; border-radius: 6px; border: 1.5px solid var(--text-3); display: grid; place-items: center; color: #fff; }
   .tick.shown { background: var(--accent); border-color: var(--accent); }
 
