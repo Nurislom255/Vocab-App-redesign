@@ -5,8 +5,8 @@
   import BadgeIcon from "./BadgeIcon.svelte";
 
   let { name = "", look = null, badges = true, level = true } = $props();
-  // The gamer tag and fire need a bright fill; without a name color they get their own.
-  const fill = $derived(look?.name || (look?.nfx === "gamer" ? "#5be33b" : look?.nfx === "fire" ? "#ffd27a" : null));
+  // The gamer tag needs a bright fill; without a name color it gets its own (fire's is in the CSS, per theme).
+  const fill = $derived(look?.name || (look?.nfx === "gamer" ? "#5be33b" : null));
 </script>
 
 <span class="tag">
@@ -24,36 +24,33 @@
   .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nm[data-fx] { overflow: visible; position: relative; isolation: isolate; }
 
-  /* Fire: two layers of flame tongues rise and flicker behind the name. */
-  .nm[data-fx="fire"] { padding: 0 0.2em; text-shadow: 0 0 2px #7a1e00, 0 0 6px #ff6a00; }
-  .nm[data-fx="fire"]::before, .nm[data-fx="fire"]::after {
-    content: ""; position: absolute; left: -0.1em; right: -0.1em; bottom: -0.1em; height: 2.7em; z-index: -1;
-    transform-origin: 50% 100%; pointer-events: none; filter: blur(1.5px);
+  /* Fire: flames rise from each letter's own shape (stacked glows, yellow to red, going up) and flicker. */
+  .nm[data-fx="fire"] {
+    padding-top: 0.5em; margin-top: -0.5em;
+    text-shadow: 0 0 0.12em #fff3c4, 0 -0.08em 0.16em #ffd23a, 0.03em -0.18em 0.22em #ffa51f,
+      -0.04em -0.3em 0.3em #ff6a00, 0.04em -0.45em 0.4em #e8300a, 0 -0.6em 0.5em rgba(170, 20, 0, 0.6);
+    animation: flicker 0.9s steps(1) infinite;
   }
-  .nm[data-fx="fire"]::before {
-    background:
-      radial-gradient(20% 85% at 8% 100%, #ff3d00 0 50%, transparent 80%),
-      radial-gradient(19% 115% at 27% 100%, #ff8a00 0 50%, transparent 80%),
-      radial-gradient(20% 95% at 45% 100%, #ff4d00 0 50%, transparent 80%),
-      radial-gradient(19% 125% at 63% 100%, #ff9e00 0 50%, transparent 80%),
-      radial-gradient(20% 90% at 80% 100%, #ff3d00 0 50%, transparent 80%),
-      radial-gradient(19% 105% at 95% 100%, #ff7a00 0 50%, transparent 80%);
-    animation: flame-a 0.45s ease-in-out infinite alternate;
+  /* Without a name color: pale gold letters on dark, ember red on light (pale ones vanish there). */
+  .nm[data-fx="fire"]:not([style*="color"]) { color: #fff1c9; }
+  :global(:root:not([data-theme="dark"])) .nm[data-fx="fire"]:not([style*="color"]) { color: #a42400; }
+  /* On light backgrounds: no white core, flames start higher, so the letters stay sharp. */
+  :global(:root:not([data-theme="dark"])) .nm[data-fx="fire"] { animation-name: flicker-light; }
+  @keyframes flicker-light {
+    0% { text-shadow: 0 -0.14em 0.12em #ffc21a, 0.03em -0.26em 0.2em #ff8a00, -0.03em -0.4em 0.3em #f04a0a; }
+    25% { text-shadow: 0.02em -0.16em 0.11em #ffc21a, -0.03em -0.3em 0.18em #ff8a00, 0.04em -0.46em 0.28em #f04a0a; }
+    50% { text-shadow: -0.02em -0.13em 0.13em #ffc21a, 0.02em -0.24em 0.21em #ff8a00, -0.02em -0.37em 0.31em #f04a0a; }
+    75% { text-shadow: 0.01em -0.15em 0.11em #ffc21a, 0.04em -0.28em 0.19em #ff8a00, -0.04em -0.44em 0.29em #f04a0a; }
   }
-  .nm[data-fx="fire"]::after {
-    background:
-      radial-gradient(14% 60% at 18% 100%, #ffd54a 0 45%, transparent 80%),
-      radial-gradient(14% 80% at 50% 100%, #ffe27a 0 45%, transparent 80%),
-      radial-gradient(14% 65% at 82% 100%, #ffd54a 0 45%, transparent 80%);
-    animation: flame-b 0.6s ease-in-out infinite alternate;
-  }
-  @keyframes flame-a {
-    0% { transform: scaleY(0.82) skewX(-4deg); opacity: 0.85; }
-    100% { transform: scaleY(1.08) skewX(4deg); opacity: 1; }
-  }
-  @keyframes flame-b {
-    0% { transform: scaleY(1.05) translateX(1px); opacity: 0.9; }
-    100% { transform: scaleY(0.8) translateX(-1px); opacity: 0.7; }
+  @keyframes flicker {
+    0% { text-shadow: 0 0 0.12em #fff3c4, 0 -0.08em 0.16em #ffd23a, 0.03em -0.18em 0.22em #ffa51f,
+      -0.04em -0.3em 0.3em #ff6a00, 0.04em -0.45em 0.4em #e8300a, 0 -0.6em 0.5em rgba(170, 20, 0, 0.6); }
+    25% { text-shadow: 0 0 0.12em #fff3c4, 0.02em -0.1em 0.15em #ffd23a, -0.03em -0.22em 0.2em #ffa51f,
+      0.04em -0.34em 0.28em #ff6a00, -0.05em -0.5em 0.38em #e8300a, 0.02em -0.66em 0.48em rgba(170, 20, 0, 0.55); }
+    50% { text-shadow: 0 0 0.12em #fff3c4, -0.02em -0.07em 0.17em #ffd23a, 0.02em -0.16em 0.24em #ffa51f,
+      -0.02em -0.27em 0.32em #ff6a00, 0.03em -0.4em 0.42em #e8300a, -0.02em -0.55em 0.52em rgba(170, 20, 0, 0.6); }
+    75% { text-shadow: 0 0 0.12em #fff3c4, 0.01em -0.11em 0.15em #ffd23a, 0.04em -0.2em 0.21em #ffa51f,
+      -0.05em -0.33em 0.29em #ff6a00, 0.02em -0.48em 0.4em #e8300a, 0 -0.64em 0.5em rgba(170, 20, 0, 0.55); }
   }
 
   /* Gamer tag: heavy italic capitals, a thick dark outline and motion streaks behind. */
@@ -85,7 +82,7 @@
   }
   @keyframes glitch-shake { 0%, 77%, 100% { transform: none; } 79% { transform: translateX(1px); } 83% { transform: translateX(-1px); } 87% { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .nm[data-fx]::before, .nm[data-fx]::after, .nm[data-fx="glitch"] { animation: none; }
+    .nm[data-fx]::before, .nm[data-fx]::after, .nm[data-fx="glitch"], .nm[data-fx="fire"] { animation: none; }
   }
   .lv {
     flex: none; font-size: 0.68rem; font-weight: 700; line-height: 1; padding: 0.18rem 0.32rem; border-radius: 6px;
