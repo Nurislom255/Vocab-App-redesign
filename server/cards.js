@@ -31,9 +31,10 @@ const RISK_BONUS = { A: 5, B: 10, C: 15 };     // a harder card gives the people
 const STUMP_POINTS = { A: 10, B: 20, C: 30 };  // ...and the thrower more when nobody knows it
 const DUEL_POINTS = 10, SAFE_POINTS = 5;      // small powers, so knowing words decides games
 const STEAL_POINTS = 20;                       // Steal: from each player who misses the word (wrong or no answer)
+const TWIN_POINTS = 10;                        // Twin: to the thrower for each player who misses either word
 
 const POWERS = {
-  twin: { name: "Twin", text: "Throw this card and one more at once." },
+  twin: { name: "Twin", text: "Throw this card and one more. Only players who get both right score; each who misses either gives you +10." },
   duel: { name: "Duel", text: "Pick one opponent. Only they answer: a miss gives you +10, a right answer gives them +10." },
   lightning: { name: "Lightning", text: "Half the answer time (6 s)." },
   steal: { name: "Steal", text: "Take 20 from each player who misses it." },
@@ -235,7 +236,8 @@ function throwCards(room, p, { card: cardId, second, target }) {
     const c2 = p.hand.find((x) => x.id === second && x !== c);
     if (!c2) throw new UserError("Pick a second card to throw with Twin.");
     queue[0].twin = 1;
-    queue.push({ uuid: c2.uuid, power: c2.power === "twin" ? null : c2.power, twin: 2 });
+    // The second card keeps its power, except Twin and Duel (a Duel needs a target the pair doesn't have).
+    queue.push({ uuid: c2.uuid, power: c2.power === "twin" || c2.power === "duel" ? null : c2.power, twin: 2 });
     used.push(c2);
   }
   if (c.power === "duel") {
@@ -326,7 +328,22 @@ function finishQuestion(room) {
   };
   const right = [...q.answers.entries()].filter(([, a]) => a.correct).sort((x, y) => x[1].ms - y[1].ms).map(([id]) => id);
   const thrower = q.throwerId ? byId(room, q.throwerId) : null;
-  if (!thrower) {
+  // Twin: nobody scores on the first word; on the second, only players right on both do (points for the second
+  // word), and the thrower gets +10 for each player who missed either one.
+  const stillIn = (id) => !byId(room, id).left;
+  if (thrower && q.twin === 1) {
+    room.twinRight = new Set(right);
+    q.summary = (right.length ? byId(room, right[0]).name + " knew it first." : "Nobody knew it.") + " Twin: points come after the second word.";
+  } else if (thrower && q.twin === 2) {
+    const both = right.filter((id) => room.twinRight && room.twinRight.has(id));
+    both.slice(0, ORDER_POINTS.length).forEach((id, i) => add(id, V.scaledPoints(room, byId(room, id), q.uuid, ORDER_POINTS[i] + RISK_BONUS[g])));
+    if (both.length && q.power === "safe") add(thrower.id, SAFE_POINTS);
+    const missed = q.answerers.filter((id) => stillIn(id) && !both.includes(id));
+    missed.forEach(() => add(thrower.id, TWIN_POINTS));
+    q.summary = both.length ? byId(room, both[0]).name + " knew both first." : "Nobody knew both.";
+    if (missed.length) q.summary += " " + thrower.name + " gets +" + TWIN_POINTS * missed.length + ".";
+    room.twinRight = null;
+  } else if (!thrower) {
     right.slice(0, ORDER_POINTS.length).forEach((id, i) => add(id, V.scaledPoints(room, byId(room, id), q.uuid, ORDER_POINTS[i])));
     q.summary = right.length ? byId(room, right[0]).name + " was fastest." : "Nobody knew it.";
   } else if (q.power === "duel") {

@@ -19,7 +19,7 @@
       </ul>
       <h3>Power cards</h3>
       <ul>
-        <li><b>Twin:</b> throw this card and one more at once.</li>
+        <li><b>Twin:</b> throw this card and one more. Only players who get both right score; each one who misses either gives you +10.</li>
         <li><b>Duel:</b> pick one opponent; only they answer. A miss gives you +10, a right answer gives them +10.</li>
         <li><b>Lightning:</b> half the answer time (6 s).</li>
         <li><b>Steal:</b> take 20 from each player who misses it (+60 if all three miss), on top of the usual points. Nobody drops below 0.</li>
