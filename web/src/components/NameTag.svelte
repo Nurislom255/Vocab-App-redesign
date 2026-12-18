@@ -60,27 +60,33 @@
     text-shadow: -0.18em 0 0 color-mix(in srgb, currentColor 45%, transparent), -0.36em 0 0 color-mix(in srgb, currentColor 20%, transparent);
   }
 
-  /* Glitch: red and cyan copies jump out of place now and then. */
+  /* Glitch: red and cyan copies jump out of place about once a second, at uneven gaps (a short burst, then a long one). */
   .nm[data-fx="glitch"]::before, .nm[data-fx="glitch"]::after {
     content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0;
   }
-  .nm[data-fx="glitch"]::before { color: #ff2d55; animation: glitch-a 2.6s steps(1) infinite; }
-  .nm[data-fx="glitch"]::after { color: #00e5ff; animation: glitch-b 2.6s steps(1) infinite; }
-  .nm[data-fx="glitch"] { animation: glitch-shake 2.6s steps(1) infinite; }
+  .nm[data-fx="glitch"]::before { color: #ff2d55; animation: glitch-a 2.2s steps(1) infinite; }
+  .nm[data-fx="glitch"]::after { color: #00e5ff; animation: glitch-b 2.2s steps(1) infinite; }
+  .nm[data-fx="glitch"] { animation: glitch-shake 2.2s steps(1) infinite; }
   @keyframes glitch-a {
-    0%, 76%, 100% { opacity: 0; transform: none; clip-path: none; }
-    78% { opacity: 0.9; transform: translate(-2px, -1px); clip-path: inset(0 0 55% 0); }
-    82% { opacity: 0.9; transform: translate(2px, 1px); clip-path: inset(45% 0 0 0); }
-    86% { opacity: 0.8; transform: translate(-1px, 0); clip-path: inset(20% 0 40% 0); }
-    90% { opacity: 0; }
+    0%, 30%, 40%, 70%, 92%, 100% { opacity: 0; transform: none; clip-path: none; }
+    32% { opacity: 0.9; transform: translate(2px, 0); clip-path: inset(30% 0 35% 0); }
+    36% { opacity: 0.8; transform: translate(-1px, 1px); clip-path: inset(0 0 60% 0); }
+    72% { opacity: 0.9; transform: translate(-2px, -1px); clip-path: inset(0 0 55% 0); }
+    77% { opacity: 0.9; transform: translate(2px, 1px); clip-path: inset(45% 0 0 0); }
+    82% { opacity: 0.8; transform: translate(-1px, 0); clip-path: inset(20% 0 40% 0); }
+    87% { opacity: 0.9; transform: translate(1px, -1px); clip-path: inset(60% 0 0 0); }
   }
   @keyframes glitch-b {
-    0%, 77%, 100% { opacity: 0; transform: none; clip-path: none; }
-    79% { opacity: 0.9; transform: translate(2px, 1px); clip-path: inset(50% 0 0 0); }
-    83% { opacity: 0.9; transform: translate(-2px, 0); clip-path: inset(0 0 60% 0); }
-    88% { opacity: 0; }
+    0%, 31%, 39%, 71%, 90%, 100% { opacity: 0; transform: none; clip-path: none; }
+    33% { opacity: 0.9; transform: translate(-2px, 1px); clip-path: inset(0 0 50% 0); }
+    73% { opacity: 0.9; transform: translate(2px, 1px); clip-path: inset(50% 0 0 0); }
+    79% { opacity: 0.9; transform: translate(-2px, 0); clip-path: inset(0 0 60% 0); }
+    85% { opacity: 0.8; transform: translate(1px, 0); clip-path: inset(35% 0 25% 0); }
   }
-  @keyframes glitch-shake { 0%, 77%, 100% { transform: none; } 79% { transform: translateX(1px); } 83% { transform: translateX(-1px); } 87% { transform: none; } }
+  @keyframes glitch-shake {
+    0%, 31%, 37%, 71%, 89%, 100% { transform: none; }
+    33% { transform: translateX(-1px); } 73% { transform: translateX(1px); } 78% { transform: translateX(-1px); } 84% { transform: translateX(1px); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .nm[data-fx]::before, .nm[data-fx]::after, .nm[data-fx="glitch"], .nm[data-fx="fire"] { animation: none; }
   }
