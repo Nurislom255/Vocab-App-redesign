@@ -1,5 +1,5 @@
-<!-- WinEffect.svelte - the celebration when a player wins (REDESIGN 3.16e): confetti (free), fireworks, coin rain or a
-     gold glow, whichever they chose in the Store. Started with playWin() (lib/winEffect.svelte.js) from a results
+<!-- WinEffect.svelte - the celebration when a player wins (REDESIGN 3.16e): confetti (free), fireworks, coin rain or
+     "Too cool" (a big 😎 drops in among smug faces; id "glow"), whichever they chose in the Store. Started with playWin() (lib/winEffect.svelte.js) from a results
      screen or the Store's preview. Plain DOM particles with CSS animations; skipped when reduced motion is asked for.
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
@@ -28,7 +28,11 @@
         k: run + "-" + i, style: `left:${r(2, 96)}%;--rot:${r(-200, 200)}deg;animation-duration:${r(1.6, 2.6)}s;animation-delay:${r(0, 0.9)}s`,
       }));
     } else if (e === "glow") {
-      parts = [{ k: run + "-g", style: "" }, ...Array.from({ length: 12 }, (_, i) => ({ k: run + "-r" + i, style: `--a:${i * 30}deg` }))];
+      const FACES = ["😏", "🤭", "😎", "💅", "😏", "🤭"];
+      parts = [{ k: run + "-big", big: true, face: "😎", style: "" }, ...Array.from({ length: 16 }, (_, i) => ({
+        k: run + "-f" + i, face: FACES[i % FACES.length],
+        style: `left:${r(4, 92)}%;font-size:${r(28, 46)}px;--rot:${r(-25, 25)}deg;animation-duration:${r(2.2, 3.2)}s;animation-delay:${r(0.3, 1.2)}s`,
+      }))];
     } else {
       parts = Array.from({ length: 70 }, (_, i) => ({
         k: run + "-" + i,
@@ -45,7 +49,7 @@
   <div class="layer {win.effect}" aria-hidden="true">
     {#each parts as p (p.k)}
       {#if win.effect === "coins"}<span class="p coin" style={p.style}><Icon name="coin" size={26} /></span>
-      {:else if win.effect === "glow"}<span class="p {p.style ? 'ray' : 'halo'}" style={p.style}></span>
+      {:else if win.effect === "glow"}<span class="p {p.big ? 'big' : 'face'}" style={p.style}>{p.face}</span>
       {:else}<span class="p" style={p.style}></span>{/if}
     {/each}
   </div>
@@ -73,10 +77,25 @@
     to { transform: translateY(110vh) rotate(var(--rot)); }
   }
 
-  .glow .halo { left: 50%; top: 38%; width: 70vmin; height: 70vmin; translate: -50% -50%; border-radius: 50%;
-    background: radial-gradient(circle, rgba(245, 197, 66, 0.55), rgba(245, 197, 66, 0) 65%); animation: pulse 3.4s ease-out forwards; }
-  .glow .ray { left: 50%; top: 38%; width: 4px; height: 42vmin; margin-left: -2px; transform-origin: 50% 0;
-    background: linear-gradient(rgba(245, 197, 66, 0.7), rgba(245, 197, 66, 0)); rotate: var(--a); animation: rays 3.4s ease-out forwards; }
-  @keyframes pulse { 0% { opacity: 0; scale: 0.4; } 25% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.15; } }
-  @keyframes rays { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; rotate: calc(var(--a) + 40deg); } }
+  /* "Too cool": a big 😎 drops in, lands with a bounce, gives a smug little tilt, then fades;
+     smaller smug faces float up from the bottom around it. */
+  .glow .big { left: 50%; top: 36%; font-size: min(34vmin, 220px); line-height: 1; translate: -50% -50%;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35)); animation: cool 3.6s forwards; }
+  @keyframes cool {
+    0% { transform: translateY(-70vh) rotate(-8deg); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    22% { transform: translateY(0) scale(1.08, 0.92) rotate(0deg); animation-timing-function: ease-out; }
+    30% { transform: translateY(-4%) scale(0.97, 1.03); }
+    38% { transform: translateY(0) scale(1); }
+    52% { transform: rotate(-9deg); }
+    64% { transform: rotate(7deg); }
+    76% { transform: rotate(0deg); opacity: 1; }
+    100% { transform: scale(1.06); opacity: 0; }
+  }
+  .glow .face { bottom: -60px; line-height: 1; opacity: 0; animation: rise ease-out forwards; }
+  @keyframes rise {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    15% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(-75vh) rotate(var(--rot)); opacity: 0; }
+  }
 </style>
