@@ -31,7 +31,7 @@ const PUBLIC = path.join(__dirname, "web", "dist");
 if (!fs.existsSync(path.join(PUBLIC, "index.html"))) console.warn("web/dist is missing. Run: pnpm install && pnpm build");
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json",
+  ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf",
 };
 

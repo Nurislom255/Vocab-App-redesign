@@ -49,7 +49,9 @@ const NAMES = [
   ["red", "Red", "#e5484d"], ["orange", "Orange", "#f07a1a"], ["gold", "Gold", "#d4a514"], ["green", "Green", "#2fa864"],
   ["teal", "Teal", "#12a5a5"], ["blue", "Blue", "#3b82f6"], ["purple", "Purple", "#9b6cf0"], ["pink", "Pink", "#e5559a"],
 ].map(([id, label, hex]) => item("name", id, label, 300, hex));
-const EFFECTS = [["confetti", "Confetti", 0], ["fireworks", "Fireworks", 500], ["coins", "Coin rain", 500], ["glow", "Too cool 😎", 500]]  // id kept from "Trophy glow" so buyers keep it
+// Memes (2,000): "glow" was Trophy glow, kept as the id so anyone who bought it has the raccoon now.
+const EFFECTS = [["confetti", "Confetti", 0], ["fireworks", "Fireworks", 500], ["coins", "Coin rain", 500],
+  ["glow", "Hehehe raccoon", 2000], ["cat", "Smug cat", 2000]]
   .map(([id, label, price]) => item("effect", id, label, price));
 
 // Name effects (drawn in NameTag.svelte): flames behind the name, a bold outlined "gamer tag", or a glitch.
