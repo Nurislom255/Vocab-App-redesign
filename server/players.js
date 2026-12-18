@@ -93,6 +93,17 @@ function checkUsername(username) {
   return { ok: true, reason: "" };
 }
 
+// An account picks a new username (Settings). Same rules as register; the old one is free for others from then on.
+function setUsername(user, username) {
+  if (user.is_guest) throw new UserError("Guests have no username. Create an account first.");
+  const uname = String(username || "").trim().toLowerCase().replace(/^@/, "");
+  if (uname === user.username) throw new UserError("That's already your username.");
+  if (!/^[a-z0-9_]{3,20}$/.test(uname)) throw new UserError("Usernames use 3–20 letters, numbers or _.");
+  if (one("SELECT id FROM users WHERE username = ?", uname)) throw new UserError("That username is taken.");
+  run("UPDATE users SET username = ? WHERE id = ?", uname, user.id);
+  return getUser(user.id);
+}
+
 function register(user, username, password, name) {
   const uname = String(username || "").trim().toLowerCase();
   if (!/^[a-z0-9_]{3,20}$/.test(uname)) throw new UserError("Usernames use 3–20 letters, numbers or _.");
@@ -674,6 +685,7 @@ function accuracy(userId) {
 }
 
 module.exports = {
+  setUsername,
   UserError, cleanName, createGuest, register, checkUsername, setName, login, recover, newRecoveryCode, logout, changePassword, clearData, deleteAccount, deleteUser, signOutAll, setPassword, userFromToken, noteSession, devices, signOutDevice, signOutOthers, deviceLabel, getUser, publicUser, setMajor,
   unlockedIds, nextPrice, chooseStarter, buyLibrary, addCoins, addXP, library,
   searchWords, folders, createFolder, renameFolder, deleteFolder, saveWord, savedIn, folderWords, recordAnswer,

@@ -1,4 +1,4 @@
-<!-- Settings.svelte - everything to set, in one page (REDESIGN 3.16f): Account (one card: display name, username,
+<!-- Settings.svelte - everything to set, in one page (REDESIGN 3.16f): Account (one card: display name, username (both changeable),
      password, recovery code, sign out; then Devices: how long you stay signed in, signed-in devices), Learning (major; each game's options stay in its gear
      on Play), App (appearance), Other (Store, Feedback, Contact developers) and Your data (clear or delete).
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
@@ -51,7 +51,7 @@
   // Display name, changed on its own (moved here from Profile)
   const u = $derived(session.user);
   let editingName = $state(false), newName = $state(""), savingName = $state(false);
-  function startName() { newName = u.name; editingName = true; }
+  function startName() { newName = u.name; editingName = true; editingUser = false; }
   async function saveName(e) {
     e.preventDefault();
     if (newName.replace(/\s+/g, " ").trim() === u.name) { editingName = false; return; }   // nothing changed
@@ -61,10 +61,44 @@
     savingName = false;
   }
   function focus(node) { node.focus(); node.select(); }
+
+  // Username, checked as it's typed (same check as creating an account). Signing in uses the new one at once.
+  let editingUser = $state(false), newUser = $state(""), savingUser = $state(false), userCheck = $state({ state: "idle", reason: "" });
+  function startUser() { newUser = u.username; userCheck = { state: "idle", reason: "" }; editingUser = true; editingName = false; }
+  let userSeq = 0;
+  $effect(() => {
+    if (!editingUser) return;
+    const value = newUser.trim().toLowerCase().replace(/^@/, "");
+    const seq = ++userSeq;
+    if (!value || value === u?.username) { userCheck = { state: "idle", reason: "" }; return; }
+    userCheck = { state: "checking", reason: "" };
+    const t = setTimeout(async () => {
+      if (!/^[a-z0-9_]{3,20}$/.test(value)) { userCheck = { state: "bad", reason: "Use 3–20 letters, numbers or _." }; return; }
+      try {
+        const r = await api("/api/username-check?u=" + encodeURIComponent(value));
+        if (seq === userSeq) userCheck = { state: r.ok ? "ok" : "bad", reason: r.ok ? "@" + value + " is available." : r.reason };
+      } catch { if (seq === userSeq) userCheck = { state: "idle", reason: "" }; }
+    }, 300);
+    return () => clearTimeout(t);
+  });
+  async function saveUser(e) {
+    e.preventDefault();
+    if (userCheck.state !== "ok") return;
+    savingUser = true;
+    const r = await attempt("/api/username", { username: newUser });
+    if (r) { await refreshUser(); editingUser = false; toast("Your username is now @" + r.user.username + ". Use it to sign in."); }
+    savingUser = false;
+  }
+  let userForm = $state(null);
+  function userBlur(e) { if (e.relatedTarget && !savingUser && !userForm.contains(e.relatedTarget)) editingUser = false; }
+  function userKey(e) { if (e.key === "Escape") { e.preventDefault(); editingUser = false; } }
   // Clicking or tabbing anywhere outside the editor, or Escape, closes it without saving.
   let nameForm = $state(null);
   function nameBlur(e) { if (e.relatedTarget && !savingName && !nameForm.contains(e.relatedTarget)) editingName = false; }
-  function outside(e) { if (editingName && !savingName && nameForm && !nameForm.contains(e.target)) editingName = false; }
+  function outside(e) {
+    if (editingName && !savingName && nameForm && !nameForm.contains(e.target)) editingName = false;
+    if (editingUser && !savingUser && userForm && !userForm.contains(e.target)) editingUser = false;
+  }
   function nameKey(e) { if (e.key === "Escape") { e.preventDefault(); editingName = false; } }
 </script>
 
@@ -88,7 +122,17 @@
     {#if u?.guest}
       <a class="li" href="#/profile"><Icon name="user" size={19} />Create an account<span class="go"><Icon name="chevron" size={18} /></span></a>
     {:else}
-      <div class="li static"><Icon name="user" size={19} />Username<span class="go val">@{u?.username}</span></div>
+      {#if editingUser}
+        <form class="li name-edit user-edit" bind:this={userForm} onsubmit={saveUser} onfocusout={userBlur} onkeydown={userKey}>
+          <span class="at-field"><span class="at">@</span><input class="field" bind:value={newUser} maxlength="21" aria-label="Username"
+            autocapitalize="none" autocomplete="username" spellcheck="false" use:focus /></span>
+          <button class="btn primary" type="submit" disabled={savingUser || userCheck.state !== "ok"}>Save</button>
+          <button class="btn" type="button" onclick={() => (editingUser = false)}>Cancel</button>
+          {#if userCheck.reason}<p class="small check" class:ok={userCheck.state === "ok"} class:bad={userCheck.state === "bad"} aria-live="polite">{userCheck.reason}</p>{/if}
+        </form>
+      {:else}
+        <button class="li" onclick={startUser} aria-label="Change username, now @{u?.username}"><Icon name="user" size={19} />Username<span class="go val">@{u?.username}<Icon name="chevron" size={18} /></span></button>
+      {/if}
       <button class="li" onclick={() => (changingPassword = true)}><Icon name="lock" size={19} />
         <span class="li-text">Change password<small>Signs you out on your other devices</small></span><span class="go"><Icon name="chevron" size={18} /></span></button>
       <button class="li" onclick={() => (makingCode = true)}><Icon name="key" size={19} />
@@ -201,6 +245,13 @@
   .li .go.val { display: flex; align-items: center; gap: 0.3rem; color: var(--text-2); min-width: 0; white-space: nowrap; }
   .name-edit { gap: 0.5rem; }
   .name-edit .field { flex: 1; min-width: 0; }
+  .user-edit { flex-wrap: wrap; }
+  .at-field { flex: 1; min-width: 0; display: flex; align-items: center; position: relative; }
+  .at-field .at { position: absolute; left: 0.75rem; color: var(--text-3); pointer-events: none; }
+  .at-field .field { padding-left: 1.6rem; }
+  .check { flex-basis: 100%; margin: 0; color: var(--text-3); }
+  .check.ok { color: var(--c-green); }
+  .check.bad { color: var(--c-red); }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem; padding: 0.3rem; }
   .seg button { border: 0; background: none; color: inherit; font: inherit; font-weight: 560; font-size: 0.92rem; padding: 0.7rem 0.5rem; border-radius: 12px; cursor: pointer; transition: background 0.2s, color 0.2s; }
   .seg button.on { background: var(--accent); color: #fff; }

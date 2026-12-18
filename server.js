@@ -139,6 +139,11 @@ const routes = [
   ["GET", "/api/vocab", true, (u) => V.saved(u)],
   ["POST", "/api/vocab/update", true, (u) => V.update(u)],
   ["POST", "/api/name", true, (u, b) => ({ user: P.publicUser(P.setName(u, b.name)) })],
+  // A new username: at most 5 changes a day, so names can't be churned through or held back for others.
+  ["POST", "/api/username", true, (u, b) => {
+    limit("username-change", u.id, 5, 24 * 60 * 60 * 1000, "You've changed your username a lot today. Try again tomorrow.");
+    return { user: P.publicUser(P.setUsername(u, b.username)) };
+  }],
   ["GET", "/api/dashboard", true, (u) => P.dashboard(u)],
 
   ["GET", "/api/library", true, (u) => {
