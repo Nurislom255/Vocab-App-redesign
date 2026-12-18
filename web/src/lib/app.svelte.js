@@ -199,3 +199,6 @@ export function greeting() {
   const h = new Date().getHours();
   return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
+
+// When a course is taken, for the player's major: "Year 1, Semester 2" (courses carry year and semester).
+export const courseWhen = (c) => (c && c.year ? `Year ${c.year}, Semester ${c.semester}` : "");

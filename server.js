@@ -167,7 +167,8 @@ const routes = [
     const s = W.SUBJECT_BY_ID.get(url.searchParams.get("id"));
     if (!s) throw new P.UserError("That course doesn't exist.");
     if (!P.unlockedIds(u.id).includes(s.id)) throw new P.UserError("Unlock this course first.");
-    return { id: s.id, name: s.name, year: s.year, semester: s.semester, weeks: L.courseLessons(u.id, s.id, u.major),
+    const at = W.placement(s.id, u.major) || s;
+    return { id: s.id, name: s.name, year: at.year, semester: at.semester, weeks: L.courseLessons(u.id, s.id, u.major),
       needsMajor: !u.major && L.needsMajor(s.id) };
   }],
   ["GET", "/api/lesson", true, (u, b, url) => {

@@ -3,7 +3,7 @@
      Drafted with help from Claude (AI); reviewed and modified by the team. -->
 <script>
   import Icon from "../lib/Icon.svelte";
-  import { resource, attempt, refreshUser, toast, session, MAJORS, chooseMajor } from "../lib/app.svelte.js";
+  import { resource, attempt, refreshUser, toast, session, MAJORS, chooseMajor, courseWhen } from "../lib/app.svelte.js";
 
   let lib = $state(resource("/api/library"));
   let picked = $state([]);
@@ -52,7 +52,7 @@
         {#each firstYear as s (s.id)}
           <button class="g-row pick" class:on={picked.includes(s.id)} onclick={() => toggle(s.id)} aria-pressed={picked.includes(s.id)}>
             <span class="tile sm t-blue"><Icon name="book" size={18} /></span>
-            <span class="p-text"><b>{s.name}</b><span class="muted small">Semester {s.semester} · {s.words} words</span></span>
+            <span class="p-text"><b>{s.name}</b><span class="muted small">{courseWhen(s)} · {s.words} words</span></span>
             <span class="check" aria-hidden="true">{#if picked.includes(s.id)}<Icon name="check" size={15} stroke={2.6} />{/if}</span>
           </button>
         {/each}

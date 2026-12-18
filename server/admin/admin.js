@@ -513,8 +513,8 @@ async function manageLibraries(u) {
   const box = h("div", { class: "libs" });
   const draw = () => {
     const byYear = {};
-    libs.forEach((l) => (byYear[l.year] ||= []).push(l));
-    box.replaceChildren(...Object.entries(byYear).flatMap(([y, ls]) => [h("p", { class: "yr", text: "Year " + y }),
+    libs.forEach((l) => (byYear["Year " + l.year + ", Semester " + l.semester] ||= []).push(l));
+    box.replaceChildren(...Object.entries(byYear).flatMap(([y, ls]) => [h("p", { class: "yr", text: y }),
       ...ls.map((l) => h("div", { class: "lib" }, h("span", {}, l.name, l.owned ? h("span", { class: "muted", text: " · owned" }) : null),
         h("button", { type: "button", class: "btn" + (l.owned ? " danger" : ""), onclick: () => toggle(l) }, l.owned ? "Take" : "Give")))]));
   };

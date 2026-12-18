@@ -61,7 +61,10 @@ function sources(user, need) {
   const owned = new Set(P.unlockedIds(user.id));
   return {
     themes: themes().map((t) => { const l = [...new Set(W.THEMES.get(t))]; return { id: t, name: t, total: l.length, mastered: count(l) }; }),
-    courses: W.SUBJECTS.filter((c) => owned.has(c.id)).map((c) => ({ id: c.id, name: c.name, total: c.words.length, mastered: count(c.words) })),
+    courses: W.SUBJECTS.filter((c) => owned.has(c.id)).map((c) => {
+      const at = W.placement(c.id, user.major) || c;
+      return { id: c.id, name: c.name, year: at.year, semester: at.semester, total: c.words.length, mastered: count(c.words) };
+    }).sort((a, b) => a.year - b.year || a.semester - b.semester),
     need,
   };
 }

@@ -118,7 +118,8 @@ function setLibrary(id, subjectId, owned) {
 }
 function libraries(id) {
   const owned = new Set(P.unlockedIds(Number(id)));
-  return W.SUBJECTS.map((s) => ({ id: s.id, name: s.name, year: s.year, owned: owned.has(s.id) }));
+  return W.SUBJECTS.map((s) => ({ id: s.id, name: s.name, year: s.year, semester: s.semester, owned: owned.has(s.id) }))
+    .sort((a, b) => a.year - b.year || a.semester - b.semester);
 }
 
 // ---------------------------------------------------------------------------

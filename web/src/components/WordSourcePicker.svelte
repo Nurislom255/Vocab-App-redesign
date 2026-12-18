@@ -10,7 +10,7 @@
   import { fly } from "svelte/transition";
   import Icon from "../lib/Icon.svelte";
   import MultiSelect from "./MultiSelect.svelte";
-  import { resource } from "../lib/app.svelte.js";
+  import { resource, courseWhen } from "../lib/app.svelte.js";
 
   let { path, mode, choice = $bindable(), label = $bindable(""), replay = $bindable(false), note = "", onchange = () => {} } = $props();
 
@@ -19,7 +19,7 @@
   const general = $derived(choice.from !== "courses" || noCourses);
   const mastered = (x) => x.mastered + "/" + x.total + " mastered";
   const themeItems = $derived((src.data?.themes || []).map((t) => ({ id: t.id, label: t.name, note: mastered(t) })));
-  const courseItems = $derived((src.data?.courses || []).map((c) => ({ id: c.id, label: c.name, note: mastered(c) })));
+  const courseItems = $derived((src.data?.courses || []).map((c) => ({ id: c.id, label: c.name, note: courseWhen(c) + " · " + mastered(c) })));
 
   // Drop ticks for topics or courses that are gone (e.g. picked on another account on this device).
   $effect(() => {

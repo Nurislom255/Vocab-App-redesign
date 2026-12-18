@@ -4,7 +4,7 @@
 <script>
   import Icon from "../lib/Icon.svelte";
   import RulesInfo from "../components/RulesInfo.svelte";
-  import { resource, attempt, refreshUser, invalidate, toast, go, session, MAJORS, chooseMajor } from "../lib/app.svelte.js";
+  import { resource, attempt, refreshUser, invalidate, toast, go, session, MAJORS, chooseMajor, courseWhen } from "../lib/app.svelte.js";
   import { quizPrefs, saveQuizPrefs, quizFrom } from "../lib/quizPrefs.svelte.js";
   import Course from "./Course.svelte";
   // The lesson screen carries the math renderer (KaTeX), so it loads only when a lesson opens.
@@ -103,6 +103,7 @@
           <a class="open" href={"#/learn/" + s.id} aria-label={"Open " + s.name}></a>
           <span class="tile sm t-blue"><Icon name="book" size={19} /></span>
           <div class="c-main">
+            <span class="when">{courseWhen(s)}</span>
             <span class="c-name">{s.name}</span>
             {#if s.lessons}
               <div class="row c-prog"><div class="bar" style="flex: 1"><i style="width: {(100 * s.lessonsPassed) / s.lessons}%"></i></div><span class="muted small">{s.lessonsPassed}/{s.lessons} lessons</span></div>
@@ -117,7 +118,7 @@
   {#snippet lockedRow(s, own)}
     <div class="g-row item">
       <span class="tile sm gray"><Icon name="lock" size={18} /></span>
-      <div class="c-main"><span class="c-name">{s.name}</span><span class="muted small">{own ? `Year ${s.year}, semester ${s.semester}` : s.majors.map(majorName).join(", ")} · {s.words} words{s.elective && own ? " · elective" : ""}</span></div>
+      <div class="c-main"><span class="c-name">{s.name}</span><span class="muted small">{courseWhen(s)}{own ? "" : " · " + s.majors.map(majorName).join(", ")} · {s.words} words{s.elective && own ? " · elective" : ""}</span></div>
       <button class="btn small" class:primary={lib.data.coins >= lib.data.price} onclick={() => unlock(s)}>
         <Icon name="coin" size={16} />{lib.data.price}
       </button>
@@ -162,5 +163,6 @@
   .flip.up { transform: rotate(180deg); }
   .c-main { flex: 1; display: grid; gap: 0.25rem; min-width: 0; }
   .c-name { font-weight: 560; }
+  .when { font-size: 0.76rem; color: var(--text-2); font-weight: 560; }
   .c-prog { gap: 0.6rem; flex-wrap: nowrap; }
 </style>

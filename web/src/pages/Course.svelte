@@ -5,7 +5,7 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import Icon from "../lib/Icon.svelte";
-  import { resource, go, plural, MAJORS, chooseMajor } from "../lib/app.svelte.js";
+  import { resource, go, plural, MAJORS, chooseMajor, courseWhen } from "../lib/app.svelte.js";
   import { quizPrefs, saveQuizPrefs, quizFrom } from "../lib/quizPrefs.svelte.js";
 
   let { id } = $props();
@@ -38,7 +38,7 @@
     <header class="page-head">
       <h1>{course.data?.name ?? " "}</h1>
       <p class="muted">
-        {#if course.data}Year {course.data.year}{all.length ? ` · ${passed} of ${plural(all.length, "lesson")} finished` : ""}{/if}
+        {#if course.data}{courseWhen(course.data)}{all.length ? ` · ${passed} of ${plural(all.length, "lesson")} finished` : ""}{/if}
       </p>
       {#if all.length}<div class="bar top-bar"><i style="width: {(100 * passed) / all.length}%"></i></div>{/if}
     </header>
