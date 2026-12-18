@@ -118,7 +118,7 @@
   {#snippet lockedRow(s, own)}
     <div class="g-row item">
       <span class="tile sm gray"><Icon name="lock" size={18} /></span>
-      <div class="c-main"><span class="c-name">{s.name}</span><span class="muted small">{courseWhen(s)}{own ? "" : " · " + s.majors.map(majorName).join(", ")} · {s.words} words{s.elective && own ? " · elective" : ""}</span></div>
+      <div class="c-main"><span class="when">{courseWhen(s)}</span><span class="c-name">{s.name}</span><span class="muted small">{own ? "" : s.majors.map(majorName).join(", ") + " · "}{s.words} words{s.elective && own ? " · elective" : ""}</span></div>
       <button class="btn small" class:primary={lib.data.coins >= lib.data.price} onclick={() => unlock(s)}>
         <Icon name="coin" size={16} />{lib.data.price}
       </button>
@@ -163,6 +163,5 @@
   .flip.up { transform: rotate(180deg); }
   .c-main { flex: 1; display: grid; gap: 0.25rem; min-width: 0; }
   .c-name { font-weight: 560; }
-  .when { font-size: 0.76rem; color: var(--text-2); font-weight: 560; }
   .c-prog { gap: 0.6rem; flex-wrap: nowrap; }
 </style>

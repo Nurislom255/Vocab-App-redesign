@@ -36,9 +36,10 @@
     <div class="card empty"><p>{course.error}</p><a class="btn" href="#/learn">Back to Learn</a></div>
   {:else}
     <header class="page-head">
+      {#if course.data}<span class="when">{courseWhen(course.data)}</span>{/if}
       <h1>{course.data?.name ?? " "}</h1>
       <p class="muted">
-        {#if course.data}{courseWhen(course.data)}{all.length ? ` · ${passed} of ${plural(all.length, "lesson")} finished` : ""}{/if}
+        {#if course.data && all.length}{passed} of {plural(all.length, "lesson")} finished{/if}
       </p>
       {#if all.length}<div class="bar top-bar"><i style="width: {(100 * passed) / all.length}%"></i></div>{/if}
     </header>
