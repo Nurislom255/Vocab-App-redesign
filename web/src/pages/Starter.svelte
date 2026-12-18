@@ -52,7 +52,7 @@
         {#each firstYear as s (s.id)}
           <button class="g-row pick" class:on={picked.includes(s.id)} onclick={() => toggle(s.id)} aria-pressed={picked.includes(s.id)}>
             <span class="tile sm t-blue"><Icon name="book" size={18} /></span>
-            <span class="p-text"><span class="when">{courseWhen(s)}</span><b>{s.name}</b><span class="muted small">{s.words} words</span></span>
+            <span class="p-text"><span class="when">{courseWhen(s)} - {s.words} words</span><b>{s.name}</b></span>
             <span class="check" aria-hidden="true">{#if picked.includes(s.id)}<Icon name="check" size={15} stroke={2.6} />{/if}</span>
           </button>
         {/each}

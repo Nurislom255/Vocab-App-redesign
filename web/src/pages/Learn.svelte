@@ -103,11 +103,11 @@
           <a class="open" href={"#/learn/" + s.id} aria-label={"Open " + s.name}></a>
           <span class="tile sm t-blue"><Icon name="book" size={19} /></span>
           <div class="c-main">
-            <span class="when">{courseWhen(s)}</span>
+            <span class="when">{courseWhen(s)} - {s.words} words{s.elective ? " - elective" : ""}</span>
             <span class="c-name">{s.name}</span>
             {#if s.lessons}
               <div class="row c-prog"><div class="bar" style="flex: 1"><i style="width: {(100 * s.lessonsPassed) / s.lessons}%"></i></div><span class="muted small">{s.lessonsPassed}/{s.lessons} lessons</span></div>
-            {:else}<span class="muted small">Lessons coming soon · {s.words} words to practise</span>{/if}
+            {:else}<span class="muted small">Lessons coming soon</span>{/if}
           </div>
           <button class="btn small" onclick={() => quiz(s.id)}><Icon name="quiz" size={15} />Quiz</button>
         </div>
@@ -118,7 +118,7 @@
   {#snippet lockedRow(s, own)}
     <div class="g-row item">
       <span class="tile sm gray"><Icon name="lock" size={18} /></span>
-      <div class="c-main"><span class="when">{courseWhen(s)}</span><span class="c-name">{s.name}</span><span class="muted small">{own ? "" : s.majors.map(majorName).join(", ") + " · "}{s.words} words{s.elective && own ? " · elective" : ""}</span></div>
+      <div class="c-main"><span class="when">{courseWhen(s)} - {s.words} words{s.elective && own ? " - elective" : ""}</span><span class="c-name">{s.name}</span>{#if !own}<span class="muted small">{s.majors.map(majorName).join(", ")}</span>{/if}</div>
       <button class="btn small" class:primary={lib.data.coins >= lib.data.price} onclick={() => unlock(s)}>
         <Icon name="coin" size={16} />{lib.data.price}
       </button>
